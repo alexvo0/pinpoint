@@ -123,7 +123,7 @@ export async function setWay(listId: string, way: Way | null, from: string): Pro
   return { ok: !error };
 }
 
-/** Shows a list you follow on Home, or keeps it away from there. You go on following it. */
+/** Puts a list you follow among your lists on Home, or under Other lists at the bottom. */
 export async function setListOnHome(listId: string, shown: boolean): Promise<{ ok: boolean }> {
   if (!idOk(listId)) return { ok: false };
   const { supabase, user } = await requireUser("/");

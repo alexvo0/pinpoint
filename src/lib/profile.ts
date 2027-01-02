@@ -295,7 +295,7 @@ export async function getComparison(username: string, slug: string, tab: Compare
 
 export type ThisDay = { id: string; entityId: string; name: string; slug: string; type: string; years: number; rating: number | null; private: boolean };
 
-/** What you did on this day in earlier years, newest first. Only logs with a whole date; nothing when it can't be read. */
+/** What you did on this day in earlier years, newest first. Only logs with a whole date that are worth a memory (`memory_kind()`); nothing when it can't be read. */
 export const getThisDay = cache(async (): Promise<ThisDay[]> => {
   if (!await getUser()) return [];
   const [supabase, today] = await Promise.all([createClient(), todayHere()]);

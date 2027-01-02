@@ -12,5 +12,8 @@ export function FitName({ name, className = "" }: { name: string; className?: st
 /** Branches of one chain differ only in the address: "McDonald's Amsterdam, Damrak 8" gives the address a line of its own. */
 export function branchOf(type: string, name: string): { name: string; address: string | null } {
   const at = type === "mcdonalds" ? name.indexOf(", ") : -1;
-  return at < 0 ? { name, address: null } : { name: name.slice(0, at), address: name.slice(at + 2) };
+  if (at < 0) return { name, address: null };
+  // "Muntplein, Muntplein 9": what people call it says nothing the address doesn't.
+  const address = name.slice(at + 2), [known, street] = [address.slice(0, address.indexOf(", ")), address.slice(address.indexOf(", ") + 2)];
+  return { name: name.slice(0, at), address: street.startsWith(`${known} `) ? street : address };
 }

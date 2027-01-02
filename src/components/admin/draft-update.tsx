@@ -38,7 +38,7 @@ export function DraftUpdate({ first, added, changed, gone, aside }: { first: Dra
       <fieldset disabled={!!going || saved || away} className="min-w-0">
         <Rows draft={first} kind="new" title="New" first={added} tell={setError} />
         <Rows draft={first} kind="changed" title="Changed" first={changed} tell={setError} />
-        <Rows draft={first} kind="gone" title="No longer in the source" note="They stay on the list unless you take them off" first={gone} tell={setError} />
+        <Rows draft={first} kind="gone" title="No longer in the source" note={first.leaves ? "They go off the list unless you keep them" : "They stay on the list unless you take them off"} first={gone} tell={setError} />
         <Rows draft={first} kind="aside" title="No home of this sport" note="Off the list. Who saw it there can still add it, and who logged it keeps it" first={aside} tell={setError} />
       </fieldset>
       <Bar>

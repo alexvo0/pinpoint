@@ -16,7 +16,7 @@ const SEEN = "status <> 'draft' and created_by is null";
 /** Everything a load, a migration or a trigger looks at, with the rows that are ours. What follows from these is worked out by `fill`. */
 export const COPIED: Record<string, string> = {
   entity_types: "true", themes: "true", entity_type_themes: "true", organisations: "true", catalogues: "true",
-  lists: OURS, list_themes: OUR_LIST, list_types: OUR_LIST, list_log_fields: OUR_LIST, list_sizes: OUR_LIST, list_closed: OUR_LIST, list_searches: OUR_LIST,
+  lists: OURS, list_themes: OUR_LIST, list_types: OUR_LIST, list_log_fields: OUR_LIST, list_sizes: OUR_LIST, list_closed: OUR_LIST, list_past: OUR_LIST, list_searches: OUR_LIST,
   entities: SEEN, entity_aliases: `entity_id in (select id from public.entities where ${SEEN})`, entity_merges: "true", entity_images: "true", entity_locations: "true",
   containment_edges: "true", list_members: OUR_LIST, category_facts: "true", category_types: "true", detail_answers: "true",
   shelves: "true", shelf_counts: "true", shelf_places: "true",

@@ -14,7 +14,7 @@ const own = { headers: { "Cache-Control": "private, no-store" } }, OFF = () => N
 export async function POST(request: Request) {
   if (!liveOn()) return OFF();
   const body = await request.json().catch(() => null) as { q?: unknown; list?: unknown } | null;
-  const q = String(body?.q ?? "").replace(/\s+/g, " ").trim().slice(0, 100), list = typeof body?.list === "string" && /^\d{1,18}$/.test(body.list) ? body.list : null;
+  const q = String(body?.q ?? "").replace(/\s+/g, " ").trim().slice(0, 160), list = typeof body?.list === "string" && /^\d{1,18}$/.test(body.list) ? body.list : null;
   if (!(await getUser())) return new NextResponse(null, { status: 401 });
   if (q.length < 3) return NextResponse.json([], own);
   // Enough for somebody who adds ten in a row; the free questions of a day are for everybody.

@@ -15,7 +15,7 @@ import { showToast } from "@/components/toast";
 /** Put this where the card stands on a computer. On a phone it is a panel over the page. */
 export const Beside = () => <div id="beside" className="hidden desk:block desk:empty:hidden" />;
 const wide = "(min-width: 1000px)";
-const useBeside = () => useSyncExternalStore(
+export const useBeside = () => useSyncExternalStore(
   (on) => { const m = matchMedia(wide); m.addEventListener("change", on); return () => m.removeEventListener("change", on); },
   () => (matchMedia(wide).matches ? document.getElementById("beside") : null), () => null);
 

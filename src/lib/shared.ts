@@ -36,7 +36,7 @@ type Client = SupabaseClient;
 type Org = { name: string; website: string | null };
 export type ListFacts = MakerFacts & ListLook & {
   tick_word: string | null; left_at: string | null; taken_down_at: string | null; /** Its maker made it one to do together. */ together_at: string | null;
-  id: number; name: string; slug: string; /** After the username of its maker. */ address: string | null; /** The city the whole list is about. */ city_id: number | null; description: string | null; default_order: string | null; show_total: boolean | null; /** Its maker chose large photos. */ guide: boolean; /** Since when it misses something it needs for that. */ short_since: string | null; /** The photo on top of it. */ cover_id: number | null; /** Its maker is paid for it. */ paid: boolean; /** Private, but friends of its maker see it. */ for_friends: boolean; /** Off: its ranks are only an order. */ numbers: boolean; /** Kinds of parts people can follow; null is all. */ follow_parts: string[] | null; /** A place that is missing can be added. */ takes_missing: boolean;
+  id: number; name: string; slug: string; /** After the username of its maker. */ address: string | null; /** The city the whole list is about. */ city_id: number | null; description: string | null; default_order: string | null; show_total: boolean | null; /** Its maker chose large photos. */ guide: boolean; /** Since when it misses something it needs for that. */ short_since: string | null; /** The photo on top of it. */ cover_id: number | null; /** Its maker is paid for it. */ paid: boolean; /** Private, but friends of its maker see it. */ for_friends: boolean; /** Off: its ranks are only an order. */ numbers: boolean; /** Kinds of parts people can follow; null is all. */ follow_parts: string[] | null; /** A place that is missing can be added. */ takes_missing: boolean; /** What happens with what leaves it, see leave_list(). */ left_rule: "shows" | "counts" | null; /** "Had a star". */ left_as: string | null; /** The year of the version that is live. */ edition: number | null;
   based_on_note: string | null; based_on_url: string | null; maker: Org | null; based_on: Org | null; /** The bigger list of ours it stands in: Books, for Booker. */ part_of: { name: string; slug: string } | null; /** Its own category, when its things don't say it. */ own: { key: string } | null; /** What a log asks because of this list. */ list_log_fields: { field_key: string }[];
   catalogues: { attribution: string | null; licence: string | null; source_url: string | null; entity_types: { key: string; /** What sort of thing it is, see byItsName(). */ primitive: string; /** What somebody can track, see src/lib/ways.ts. */ ways: string[] | null } | null } | null;
 };
@@ -50,7 +50,7 @@ const partsOf = (rows: unknown): Part[] => ((rows ?? []) as PartRow[]).map((p) =
 export async function readListBase(db: Client, slug: string): Promise<ListBase | null> {
   // Both by the name in the address, so neither waits for the other.
   const [{ data, error }, start] = await Promise.all([db.from("lists")
-    .select(`id,name,slug,address,icon,hue,tick_word,left_at,taken_down_at,together_at,city_id,description,default_order,show_total,guide,short_since,paid,cover_id,for_friends,numbers,follow_parts,takes_missing,${MARK_COLS},based_on_note,based_on_url,`
+    .select(`id,name,slug,address,icon,hue,tick_word,left_at,taken_down_at,together_at,city_id,description,default_order,show_total,guide,short_since,paid,cover_id,for_friends,numbers,follow_parts,takes_missing,left_rule,left_as,edition,${MARK_COLS},based_on_note,based_on_url,`
       + "maker:organisations!lists_maker_org_id_fkey(name,website),based_on:organisations!lists_based_on_org_id_fkey(name,website),"
       + "part_of:part_of_id(name,slug),own:entity_types!lists_category_id_fkey(key),list_log_fields(field_key),catalogues(attribution,licence,source_url,entity_types(key,primitive,ways,category_facts(key,category)))")
     .eq("slug", slug).maybeSingle(), db.rpc("list_start", { p_slug: slug })]);
@@ -102,7 +102,7 @@ export async function sharedPart(listId: number, part: string) {
   return readPart(publicClient(), listId, part);
 }
 
-export type SharedFn = "my_list_page" | "my_long_list_page" | "my_list_points" | "list_facts" | "my_part_pills" | "list_same_place" | "list_map_view";
+export type SharedFn = "my_list_page" | "my_long_list_page" | "my_list_points" | "list_facts" | "my_part_pills" | "list_same_place" | "list_map_view" | "list_new_ones";
 /** One page of a list, or the points of its map, as somebody without an account sees them. Not for searches. */
 export async function sharedRpc(fn: SharedFn, args: Record<string, string | number | null>): Promise<unknown> {
   "use cache: remote";

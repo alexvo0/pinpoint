@@ -2,14 +2,16 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowBendUpRight, Bell, CaretRight, ChatText, EyeSlash, ImageSquare, Lightbulb, Prohibit, SealCheck, UserCircle, UserPlus, UsersThree } from "@phosphor-icons/react";
+import { ArrowBendUpRight, Bell, CalendarStar, CaretRight, ChatText, EyeSlash, ImageSquare, Lightbulb, Prohibit, SealCheck, UserCircle, UserPlus, UsersThree } from "@phosphor-icons/react";
 import { newsSeen } from "@/app/profile-actions";
 import { AnswerButtons, inCommon } from "@/components/profile/friend-button";
 import { FriendsSee } from "@/components/profile/friends-see";
 import { Round } from "@/components/profile/round";
 import type { Asks, News } from "@/lib/news";
 import type { FriendsGet } from "@/lib/who-sees";
+import { category, countWord } from "@/lib/categories";
 import { APP_NAME } from "@/lib/site";
+import { CategoryIcon } from "@/components/icon";
 
 /** "McDonald's Zaandam, Ankersmidplein 17" on McDonald's is "Ankersmidplein 17". */
 const short = (thing: string | null | undefined, list: string) => !thing ? "A place" : thing.startsWith(`${list} `) && thing.includes(", ") ? thing.slice(thing.indexOf(", ") + 2) : thing;
@@ -27,6 +29,7 @@ function show(x: Exclude<News, { kind: "yes" }>) {
     case "suggested": return { Icon: ChatText, title: n === 1 ? `Somebody suggested something for ${list.name}` : `${n} ideas for ${list.name}`, line: null, href: `${edit}?tab=people` };
     case "left_off": return { Icon: Prohibit, title: `${short(thing, list.name)} is not on ${list.name}`, line: `${reason ?? "It doesn\u2019t belong there"}. It stays in your diary`, href: `/l/${list.slug}` };
     case "moved": return { Icon: ArrowBendUpRight, title: `${thing} is on ${list.name} now`, line: reason, href: `/l/${list.slug}` };
+    case "renewed": return { Icon: CalendarStar, title: [`${list.name} ${n} is out`, haveOf(x.been ?? 0, countWord(x.category ?? null, x.word ?? null))].filter(Boolean).join(". "), line: null, href: `/l/${list.slug}` };
     case "visual": return { Icon: ImageSquare, title: `${list.name} misses something for its large photos`, line: "After a week it shows as a checklist", href: edit };
     case "given": return { Icon: UserPlus, title: `${list.name} is yours now`, line: null, href: edit };
     case "invited": return { Icon: UserPlus, title: `A friend asks you to help with ${list.name}`, line: null, href: `/l/${list.slug}` };
@@ -35,6 +38,8 @@ function show(x: Exclude<News, { kind: "yes" }>) {
   }
 }
 
+/** "You’ve been to 4", "4 watched". */
+const haveOf = (n: number, word: string) => (!n ? null : word === "visited" ? `You\u2019ve been to ${n}` : `${n} ${word}`);
 const Group = ({ title, below, children }: { title: string; below?: ReactNode; children: ReactNode }) => <section aria-label={title} className="mt-5"><h2 className="mb-2.5 heading">{title}</h2><ul className="card">{children}</ul>{below}</section>;
 /** How many stand in the small panel. */
 const FEW = 6;
@@ -56,7 +61,7 @@ export function NewsList({ at, asks, news, see, small = false }: { at: string; a
       <li key={x.id} className={`border-b border-line last:border-b-0 ${small ? "rounded-tile hover:bg-ink/5" : ""} ${tint(x.id)}`}>
         <Link href={yes ? `/u/${yes.username}` : said!.href} className={`${ROW} focus-visible:-outline-offset-2`}>
           {yes ? <Round name={yes.name} username={yes.username} photo={yes.photo} size={42} />
-            : <span aria-hidden className="inline-flex size-[42px] shrink-0 items-center justify-center rounded-tile bg-tint text-tk">{said && <said.Icon size={23} />}</span>}
+            : <span aria-hidden className="inline-flex size-[42px] shrink-0 items-center justify-center rounded-tile bg-tint text-tk">{x.kind === "renewed" && x.category ? <CategoryIcon name={category(x.category).icon} size={23} /> : said && <said.Icon size={23} />}</span>}
           <span className="min-w-0 flex-1 leading-snug [overflow-wrap:anywhere]">
             <span className="block font-medium">{yes ? `${yes.name} said yes` : said!.title}</span>
             <span className="block text-sm text-mut">{[said?.line, x.when].filter(Boolean).join(" \u00b7 ")}</span>

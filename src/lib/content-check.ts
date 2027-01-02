@@ -18,7 +18,7 @@ export function checkLines(d: Pick<Draft, "check" | "credit" | "source" | "on" |
       ...(c.picked_by === undefined ? { open: "Say who chose what is on it" } : c.picked_by && !c.picked_url ? { open: "A link to their list is missing" } : {}) },
     { key: "source", label: "Source", text: [d.source, d.credit?.licence].filter(Boolean).join(", "), ...(d.credit?.url && { href: d.credit.url }), ...(/\b(NC|ND|SA)\b|ODbL/.test(d.credit?.licence ?? "") && { open: "We can\u2019t use this licence" }) },
     { key: "size", label: "Size", text: `${n.toLocaleString("en")} ${things(n)}, ${mb < 0.01 ? "under 0.01" : mb.toFixed(mb < 1 ? 2 : 1)} MB` },
-    { key: "changes", label: "Changes", text: c.changes || "Not filled in", ...(!c.changes && { open: "Say when we look again" }) },
+    { key: "changes", label: "Changes", text: c.changes ? `${c.changes}${c.leaves === "shows" ? ". What leaves it counts no more" : c.leaves === "counts" ? ". What leaves it keeps counting for who had it" : ""}` : "Not filled in", ...(!c.changes && { open: "Say when we look again" }) },
     { key: "missing", label: "Missing ones", text: c.missing === undefined ? "Not filled in" : c.missing ? "People can add them" : "Can\u2019t be added",
       ...(c.missing === undefined ? { open: "Say whether people can add one" } : c.missing && c.picked_by ? { open: "Somebody else decides what is on it" } : {}) },
   ];

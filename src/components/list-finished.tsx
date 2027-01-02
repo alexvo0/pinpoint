@@ -6,7 +6,7 @@ import { CategoryTile } from "@/components/icon";
 import { Row, rowsClass, type RowList } from "@/components/list-row";
 import { Badge } from "@/components/profile/pins";
 import { countWord, hueVars, listLook } from "@/lib/categories";
-import type { getList } from "@/lib/data";
+import { getLeft, type getList } from "@/lib/data";
 import { fewTitle, finishedLine } from "@/lib/finished";
 import { listHref } from "@/lib/list-parts";
 import { showsTotal } from "@/lib/total";
@@ -53,6 +53,16 @@ export async function FewLeft({ list, rows: forRows, all }: { list: List; rows: 
     <section aria-label={title} className="mt-4">
       <p className={HEAD}><span>{title}</span>{list.toGo > rows.length && <Link href={all} scroll={false} className="tap-tall relative text-acc">See all</Link>}</p>
       <ul className={rowsClass()}>{rows.map((r, i) => <Row key={r.entityId} r={r} list={{ ...forRows, few: null, guide: false }} i={i} />)}</ul>
+    </section>
+  );
+}
+/** At the bottom of a list that changes with the years: what you logged and is no longer on it. */
+export async function LeftRows({ list, rows: forRows }: { list: List; rows: RowList }) {
+  const rows = await getLeft(list.id, !!list.sport);
+  return rows.length > 0 && (
+    <section aria-label="No longer on it" className="mt-5">
+      <p className={HEAD}>No longer on it</p>
+      <ul className={rowsClass()}>{rows.map((r, i) => <Row key={r.entityId} r={r} list={{ ...forRows, same: null, ranked: false, few: null, glow: undefined, own: false }} i={i} />)}</ul>
     </section>
   );
 }

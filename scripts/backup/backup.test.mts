@@ -265,9 +265,12 @@ test("the photos of ticks taken off a whole list stay a month, and one that came
   await db.query("insert into public.log_photos (log_id, storage_path) values ($1, $2)", [l.id, at(2)]);
   await db.query("insert into public.removed_ticks (id, user_id, things, saved, removed_at) values (gen_random_uuid(), $1, 1, $2, '2026-01-01T12:00:00Z')",
     [ANNA, JSON.stringify({ photos: [at(1), at(2), theirs].map((f) => ({ storage_path: f })), way_photos: [] })]);
+  // What somebody took off one list that changes with the years goes after the same month.
+  await db.query("insert into public.list_had (user_id, list_id, entity_id, at) select $1, (select min(id) from public.lists), min(id), '2026-01-01T12:00:00Z' from public.entities", [ANNA]);
   await night(30);
   assert.ok(store.files.has(`log-photos/${at(1)}`));
   await night(33);
   assert.deepEqual([at(1), at(2), theirs].map((f) => store.files.has(`log-photos/${f}`)), [false, true, true]);
   assert.equal((await db.query("select count(*)::int as n from public.removed_ticks")).rows[0].n, 0);
+  assert.equal((await db.query("select count(*)::int as n from public.list_had")).rows[0].n, 0);
 });

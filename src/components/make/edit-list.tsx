@@ -119,6 +119,12 @@ export const Line = ({ icon, name, value, onClick }: { icon?: ReactNode; name: s
 export const Toggle = ({ icon, name, on, onClick }: { icon?: ReactNode; name: string; on: boolean; onClick: () => void }) => (
   <button type="button" role="switch" aria-checked={on} onClick={onClick} className={lineClass}>{icon && <span aria-hidden className="text-mut">{icon}</span>}<span className="flex-1 font-medium">{name}</span><Switch on={on} /></button>
 );
+/** A choice that stands in a line, as quiet as the others. */
+export const Choose = ({ name, value, onChange, children }: { name: string; value: string; onChange: (v: string) => void; children: ReactNode }) => (
+  <label className={`${lineClass} relative`}><span className="shrink-0 font-medium">{name}</span>
+    <select value={value} onChange={(e) => onChange(e.target.value)} className="ml-auto min-h-11 min-w-0 cursor-pointer appearance-none truncate bg-transparent pr-6 text-right text-[15px] text-mut [field-sizing:content]">{children}</select>
+    <CaretDown size={14} className="pointer-events-none absolute right-4 text-mut" aria-hidden /></label>
+);
 
 type Fields = Parameters<typeof saveOwnList>[1];
 /** What is set on a list, as it is the moment somebody taps. Each change saves at once. */
@@ -135,7 +141,25 @@ export function useSettings(list: OwnList, options: CategoryOption[], headings: 
     const next = options.find((o) => o.key === k.category)?.key ?? (was ? "other" : v.category), own = next === "other" ? k.themes ?? null : null;
     save({ category: next, themes: own }, { category: next, themes: own });
   };
-  return { v, set, save, run, error, pending, option, stands, standard, numbers, total, number, pickKind };
+  const [about, setAbout] = useState(list.description ?? "");
+  const saveAbout = () => { if (about.trim() !== (list.description ?? "")) save({ description: about }, { description: about.trim() || null }); };
+  const setup: Setup = { look: v, about, details: v.details ?? [], numbers, order: v.default_order && v.default_order !== "rank" ? v.default_order : "", total: v.show_total, sees: seesOf(v), themes: v.themes, word: v.tick_word };
+  const change = (c: Partial<Setup>) => {
+    if (c.about !== undefined) setAbout(c.about);
+    const f: Fields = {}, l: Partial<OwnList> = {};
+    if (c.look) { Object.assign(f, c.look); Object.assign(l, c.look); }
+    if (c.details) f.details = l.details = c.details;
+    if (c.numbers !== undefined && c.numbers !== numbers) { f.numbers = l.numbers = c.numbers; l.ranked = c.numbers || v.ranked; }
+    if (c.order !== undefined) f.default_order = l.default_order = c.order || null;
+    if (c.total !== undefined) f.show_total = l.show_total = c.total;
+    if (c.themes !== undefined) f.themes = l.themes = c.themes;
+    if (c.word !== undefined) f.tick_word = l.tick_word = c.word;
+    if (c.sees) { f.visibility = c.sees; l.public = c.sees === "public"; l.friends = c.sees === "friends"; }
+    if (Object.keys(f).length) save(f, l);
+    // Never put in an order before: it gets the one it stands in now.
+    if (c.order === "" && !v.ranked && list.rows.length > 1) run(() => moveOnOwnList(list.id, list.rows[0].id, 1), null, undefined, () => set({ ranked: true }));
+  };
+  return { about, setAbout, saveAbout, setup, change, v, set, save, run, error, pending, option, stands, standard, numbers, total, number, pickKind };
 }
 type Settings = ReturnType<typeof useSettings>;
 
@@ -151,24 +175,9 @@ export const OrderOptions = ({ now }: { now: string | null }) => (
 
 /** Everything about the list itself. Each change saves at once. */
 export function EditSettings({ list, people, options, headings, themes, address, visual }: { visual: Visual | null; list: OwnList; address: { start: string; address: string } | null; /** Who helps with it. */ people: Person[]; options: CategoryOption[]; headings: Heading[]; themes: { key: string; name: string }[] }) {
-  const s = useSettings(list, options, headings), { v, set, save, run, error, option, stands, standard, numbers, total, number } = s;
-  const [open, setOpen] = useState<"about" | "look" | "asks" | "address" | null>(null), [about, setAbout] = useState(list.description ?? "");
+  const s = useSettings(list, options, headings), { about, setAbout, saveAbout, setup, change, v, save, error, option, stands, standard, numbers, total, number } = s;
+  const [open, setOpen] = useState<"about" | "look" | "asks" | "address" | null>(null);
   const [step, setStep] = useState(0), [merging, setMerging] = useState(false);
-  const saveAbout = () => { if (about.trim() !== (list.description ?? "")) save({ description: about }, { description: about.trim() || null }); };
-  const setup: Setup = { look: v, about, details: v.details ?? [], numbers, order: v.default_order && v.default_order !== "rank" ? v.default_order : "", total: v.show_total, sees: seesOf(v) };
-  const change = (c: Partial<Setup>) => {
-    if (c.about !== undefined) setAbout(c.about);
-    const f: Fields = {}, l: Partial<OwnList> = {};
-    if (c.look) { Object.assign(f, c.look); Object.assign(l, c.look); }
-    if (c.details) f.details = l.details = c.details;
-    if (c.numbers !== undefined && c.numbers !== numbers) { f.numbers = l.numbers = c.numbers; l.ranked = c.numbers || v.ranked; }
-    if (c.order !== undefined) f.default_order = l.default_order = c.order || null;
-    if (c.total !== undefined) f.show_total = l.show_total = c.total;
-    if (c.sees) { f.visibility = c.sees; l.public = c.sees === "public"; l.friends = c.sees === "friends"; }
-    if (Object.keys(f).length) save(f, l);
-    // Never put in an order before: it gets the one it stands in now.
-    if (c.order === "" && !v.ranked && list.rows.length > 1) run(() => moveOnOwnList(list.id, list.rows[0].id, 1), null, undefined, () => set({ ranked: true }));
-  };
   if (step) return <div className="fixed inset-0 z-40 overflow-y-auto bg-bg px-4 pt-4"><SetUp value={setup} onChange={change} category={option} categoryKey={v.category} step={step} onStep={(s) => { saveAbout(); setStep(s); }} onClose={() => { saveAbout(); setStep(0); }} onDone={() => { saveAbout(); setStep(0); }} done="Done" canOpen={v.things > 0 && !v.taken_down} /><div className="mt-2 pb-4"><Wrong text={error} /></div></div>;
   return (
     <div className="mt-4 grid gap-3">

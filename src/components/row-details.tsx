@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { CaretRight, Trash } from "@phosphor-icons/react";
+import { CaretRight, Trash, X } from "@phosphor-icons/react";
 import type { LogFormData } from "@/app/log-actions";
 import { Panel } from "@/components/panel";
 import { formOf, QuickLog as Line } from "@/components/quick-log";
@@ -65,8 +65,10 @@ export function DetailsHere({ listId, id, name, href, yours, off, onClose, onFil
     return () => stop.abort();
   }, [id]);
   const visits = form?.visits ?? 0, remove = () => removeWith({ form, saver, filled: filled.current, off, close: onClose });
+  const shut = () => { onClose(); (box.current?.previousElementSibling?.querySelector("a") as HTMLElement | null)?.focus({ preventScroll: true }); };
   return (
-    <li ref={box} data-unfolded={listId} onKeyDown={(e) => { if (e.key === "Escape" && !e.defaultPrevented) { onClose(); (box.current?.previousElementSibling?.querySelector("a") as HTMLElement | null)?.focus(); } }} className="pb-2.5">
+    <li ref={box} data-unfolded={listId} onKeyDown={(e) => { if (e.key === "Escape" && !e.defaultPrevented) shut(); }} className="relative pb-2.5">
+      <button type="button" onClick={shut} aria-label={`Close ${name}`} className="absolute right-0 top-0 inline-flex size-10 items-center justify-center rounded-full text-mut hover:text-ink"><X size={18} aria-hidden /></button>
       {about && (about.photo || about.facts.length > 0) && (
         <div className="flex items-center gap-4 px-4 pb-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}

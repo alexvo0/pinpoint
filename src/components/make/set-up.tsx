@@ -9,7 +9,7 @@ import { countWord, listLook, type ListLook } from "@/lib/categories";
 import { askWords, type CategoryOption, type Sees } from "@/lib/own-lists";
 
 /** Everything the steps ask. A new list keeps it on the page, a list that is there saves each answer at once. */
-export type Setup = { look: ListLook; about: string; details: string[]; numbers: boolean; /** Empty: your own order. */ order: string; total: boolean | null; sees: Sees };
+export type Setup = { look: ListLook; about: string; details: string[]; numbers: boolean; /** Empty: your own order. */ order: string; total: boolean | null; sees: Sees; /** Asked once everyone sees it: where it stands in Explore, the word of a tick, and whether its maker is paid. */ themes?: string[] | null; word?: string | null; paid?: boolean };
 export const STEPS = 6;
 export const ORDERS: [string, string, string][] = [["", "Your own order", "Drag them where you want them"], ["newest", "Newest first", "By the year of each thing"], ["az", "A to Z", "By name"], ["logged", "Last logged", "What you ticked last on top"]];
 

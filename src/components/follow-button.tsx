@@ -3,7 +3,7 @@
 import { useEffect, useId, useOptimistic, useRef, useState, useTransition, type KeyboardEvent, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { CaretDown } from "@phosphor-icons/react";
-import { setFollow, setListOnHome, setPartFollow, setShowTotal, setWay } from "@/app/actions";
+import { setFollow, setPartFollow, setShowTotal, setWay } from "@/app/actions";
 import { setListHidden } from "@/app/profile-actions";
 import { FollowSheet } from "@/components/follow-sheet";
 import { Sheet } from "@/components/profile/sheet";
@@ -19,13 +19,13 @@ export type Tracks = { ways: string[]; way: Way | null } | null;
 export const failed = () => showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
 
 /**
- * Follow a list. Once you do, the button opens a small menu: keep the list off Home, show a total or only your number, or stop following it.
+ * Follow a list. Once you do, the button opens a small menu: show a total or only your number, or stop following it.
  * `asks`: following may ask something first (which part, or what they track), so the button waits for the answer.
  * `leaves`: you cannot find this list again once you stop following it, so that takes a second tap.
  */
-export function FollowButton({ listId, name, part, asks, followed, onHome, total, tracks = null, hidden = null, leaves = false, wide = false }: {
+export function FollowButton({ listId, name, part, asks, followed, total, tracks = null, hidden = null, leaves = false, wide = false }: {
   listId: string; name: string; /** The part on screen, the first choice when it asks. */ part: string | null;
-  asks: boolean; /** All of it, not only parts. */ followed: boolean; onHome: boolean; total: Total; tracks?: Tracks; hidden?: Hidden; leaves?: boolean; /** The one large button of the page. */ wide?: boolean;
+  asks: boolean; /** All of it, not only parts. */ followed: boolean; total: Total; tracks?: Tracks; hidden?: Hidden; leaves?: boolean; /** The one large button of the page. */ wide?: boolean;
 }) {
   const path = usePathname();
   const router = useRouter();
@@ -44,7 +44,6 @@ export function FollowButton({ listId, name, part, asks, followed, onHome, total
     <>
       <FollowMenu wide={wide} on={on} pending={pending} label={name} onFollow={() => follow(true)} onClose={() => setSure(false)}>
         <TracksWhat listId={listId} tracks={tracks} />
-        <OnHome listId={listId} now={onHome} />
         <ShowTotal listId={listId} {...total} />
         <OthersSee listId={listId} hidden={hidden} />
         {leaves && !sure ? <Choice ends stays onSelect={() => setSure(true)}>Stop following</Choice> : <Choice ends onSelect={() => follow(false)}>{sure ? "Leave for good?" : "Stop following"}</Choice>}
@@ -69,13 +68,13 @@ export function FollowPartButton({ listId, name, part, called, followed, whole, 
     if (position !== null || ("stopped" in r && r.stopped)) return;
     const undo = { label: "Undo", run: () => follow(true, r.position ?? -1, r.way) };
     if (yes) showToast(onHome || !followed ? { title: `${called} is on Home`, ...(whole ? { line: `Below ${name}` } : {}), ...(path === "/" ? {} : { action: { label: "See it", run: () => router.push("/") } }) } : { title: `You follow ${called}` });
-    else showToast({ title: whole ? `${called} is off Home` : `You don\u2019t follow ${called} any more`, line: whole ? `You still follow ${name}` : "What you ticked stays", action: undo });
+    else showToast({ title: whole ? `${called} is hidden on Home` : `You don\u2019t follow ${called} any more`, line: whole ? `You still follow ${name}` : "What you ticked stays", action: undo });
   });
   return (
     <FollowMenu on={on} pending={pending} label={called} onFollow={() => follow(true)}>
       <TracksWhat listId={listId} tracks={tracks} />
-      {!whole && <><OnHome listId={listId} now={onHome} /><ShowTotal listId={listId} {...total} /><OthersSee listId={listId} hidden={hidden} /></>}
-      <Choice ends onSelect={() => follow(false)}>{whole ? "Take it off Home" : "Stop following"}</Choice>
+      {!whole && <><ShowTotal listId={listId} {...total} /><OthersSee listId={listId} hidden={hidden} /></>}
+      <Choice ends onSelect={() => follow(false)}>{whole ? "Hide it on Home" : "Stop following"}</Choice>
     </FollowMenu>
   );
 }
@@ -103,16 +102,16 @@ function TracksWhat({ listId, tracks }: { listId: string; tracks: Tracks }) {
     </li>
   );
 }
-export type Settings = { /** You made it. */ yours: boolean; followed: boolean; onHome: boolean; total: Total; tracks: Tracks; hidden: Hidden };
+export type Settings = { /** You made it. */ yours: boolean; followed: boolean; total: Total; tracks: Tracks; hidden: Hidden };
 /** On a list of your own Add and Edit stand where others have Follow, so this is behind the three dots. */
-export function OwnSettings({ listId, yours, onHome, total, tracks, hidden, onClose }: { listId: string; onClose: () => void } & Settings) {
+export function OwnSettings({ listId, yours, total, tracks, hidden, onClose }: { listId: string; onClose: () => void } & Settings) {
   const path = usePathname();
   const [pending, start] = useTransition();
   const stop = () => start(async () => { const r = await setFollow(listId, false, [], path).catch(() => ({ ok: false })); if (r.ok) { showToast({ title: "You don\u2019t follow it any more", line: yours ? "It is still yours, on your profile" : "What you ticked stays" }); onClose(); } else failed(); });
   return (
     <Sheet title={yours ? "On your Home" : "Following"} onClose={onClose}>
       <ul className="overflow-hidden rounded-card border border-edge bg-card">
-        <TracksWhat listId={listId} tracks={tracks} /><OnHome plain listId={listId} now={onHome} /><ShowTotal plain listId={listId} {...total} /><OthersSee plain listId={listId} hidden={hidden} />
+        <TracksWhat listId={listId} tracks={tracks} /><ShowTotal plain listId={listId} {...total} /><OthersSee plain listId={listId} hidden={hidden} />
       </ul>
       <button type="button" disabled={pending} onClick={stop} className="mt-2 min-h-11 w-full font-medium text-bad disabled:opacity-50">Stop following</button>
     </Sheet>
@@ -132,16 +131,6 @@ function ShowTotal({ listId, now, usual, plain }: { listId: string; plain?: bool
   return <li role="none"><button type="button" role={plain ? "switch" : "menuitemcheckbox"} tabIndex={plain ? 0 : -1} aria-checked={goal} onClick={() => show(!goal)} className={ITEM}>Show the total<Switch on={goal} /></button></li>;
 }
 
-function OnHome({ listId, now, plain }: { listId: string; now: boolean; plain?: boolean }) {
-  const [home, setHome] = useOptimistic(now);
-  const [, start] = useTransition();
-  const show = (yes: boolean) => start(async () => {
-    setHome(yes);
-    const r = await setListOnHome(listId, yes);
-    if (!r.ok) failed();
-  });
-  return <li role="none"><button type="button" role={plain ? "switch" : "menuitemcheckbox"} tabIndex={plain ? 0 : -1} aria-checked={home} onClick={() => show(!home)} className={ITEM}>Show on Home<Switch on={home} /></button></li>;
-}
 /** You hid the list from everybody else. Null: others never see it anyway, so there is nothing to choose. */
 export type Hidden = boolean | null;
 function OthersSee({ listId, hidden, plain }: { listId: string; hidden: Hidden; plain?: boolean }) {

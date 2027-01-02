@@ -20,8 +20,8 @@ import { newKey } from "@/lib/waiting";
 
 const BringIn = lazy(() => import("@/components/make/bring-in").then((m) => ({ default: m.BringIn })));
 /** Null when it didn't load. */
-const rowsToAdd = (list: string, q: string, fact: string | null, runs: boolean): Promise<AddAnswer | null> =>
-  fetch("/places/to-add", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ list, q, fact, runs }) })
+const rowsToAdd = (list: string, q: string, fact: string | null, runs: boolean, past: boolean): Promise<AddAnswer | null> =>
+  fetch("/places/to-add", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ list, q, fact, runs, past }) })
     .then((r) => (r.ok ? r.json() as Promise<AddAnswer> : null), () => null).catch(() => null);
 
 /** A list with only what you logged grows here: search all we know, or start from what is near or from a type. Stays open, so several go in a row. */
@@ -53,11 +53,11 @@ function AddPanel({ list, word, name, total, names: known, types, typed, closed,
     const t = setTimeout(async () => {
       await Promise.race([turn.current, new Promise((r) => setTimeout(r, 4000))]);
       if (gone) return;
-      const asked = turn.current = rowsToAdd(list.id, find, fact, !!list.sport), data = await asked;
+      const asked = turn.current = rowsToAdd(list.id, find, fact, !!list.sport, !!list.past), data = await asked;
       if (!gone) setGot({ key, data });
     }, find ? 220 : 0);
     return () => { gone = true; clearTimeout(t); };
-  }, [key, list.id, find, fact, list.sport]);
+  }, [key, list.id, find, fact, list.sport, list.past]);
   // Artists, films and so on that we only know by name: they become a thing, on this list, with the first tap.
   const kind = list.categoryKey ?? "", byName = kind === "artist" || TITLES.includes(kind);
   const [names, setNames] = useState<{ find: string; rows: KnownTitle[] }>({ find: "", rows: [] });
@@ -102,13 +102,13 @@ function AddPanel({ list, word, name, total, names: known, types, typed, closed,
   const byType = !find && !chosen && types.length > 1 && !data?.near;
   // Ticked here: the row stays where it is, now with a check.
   const mark = (id: string, on: boolean) => (r: ListRow) => (r.entityId === id ? { ...r, done: on, logged: on, via: null } : r);
-  const ticked = (id: string) => (on: boolean) => { count(id, on); setGot((g) => g?.data ? { ...g, data: { ...g.data, rows: g.data.rows.map(mark(id, on)), guests: g.data.guests?.map(mark(id, on)) } } : g); };
-  const guests = find ? data?.guests ?? [] : [];
-  const rows = (all: ListRow[]) => (
+  const ticked = (id: string) => (on: boolean) => { count(id, on); setGot((g) => g?.data ? { ...g, data: { ...g.data, rows: g.data.rows.map(mark(id, on)), guests: g.data.guests?.map(mark(id, on)), had: g.data.had?.map(mark(id, on)) } } : g); };
+  const guests = find ? data?.guests ?? [] : [], had = find ? data?.had ?? [] : [];
+  const rows = (all: ListRow[], lost = false) => (
     <ul className="overflow-hidden rounded-card border border-edge bg-card">
       {all.map((r, i) => (
         <Fragment key={r.entityId}>
-          <Row r={r} list={{ ...list, plus: true, own: false, few: null, ranked: false }} i={i} onTicked={ticked(r.entityId)} />
+          <Row r={r} list={{ ...list, plus: true, had: lost, own: false, few: null, ranked: false }} i={i} onTicked={ticked(r.entityId)} />
           {r.entityId === asking && question?.answers && <li className="border-b border-line px-4 pb-4 pt-3 last:border-b-0"><OneQuestion key={asking} thing={asking} ask={question} /></li>}
         </Fragment>
       ))}
@@ -147,7 +147,7 @@ function AddPanel({ list, word, name, total, names: known, types, typed, closed,
                 ))}
               </ul>
             )
-            : !data.rows.length && (more.length || guests.length) ? null
+            : !data.rows.length && (more.length || guests.length || had.length) ? null
             : !data.rows.length ? <p className="px-1 py-3 text-[15px] text-mut">{find ? <>Nothing here is called &ldquo;{find}&rdquo;.{closed?.why && <span className="mt-1 block">{closed.why}.</span>}</> : "You have them all."}</p>
             : (
               <>
@@ -156,6 +156,8 @@ function AddPanel({ list, word, name, total, names: known, types, typed, closed,
                 {data.more && <p className="px-1 pt-3 text-center text-sm text-mut">{find ? "Type more to find the rest" : "Search to find the rest"}</p>}
               </>
             )}
+          {/* It lost its star. Who went while it had one has it on theirs from now on. */}
+          {had.length > 0 && <div className={data?.rows.length ? "mt-3" : ""}>{rows(had, true)}</div>}
           {/* No home of this sport, so not on the list. Who saw it there has it on theirs from now on. */}
           {guests.length > 0 && <div className={data?.rows.length ? "mt-4" : ""}><h3 className="px-1 pb-1.5 text-sm font-medium text-mut">Other venues</h3>{rows(guests)}</div>}
           {data && more.length > 0 && (
@@ -171,7 +173,7 @@ function AddPanel({ list, word, name, total, names: known, types, typed, closed,
               ))}
             </ul>
           )}
-          {closed && data && !data.missing && find && !stale && !data.rows.length && !more.length && !guests.length && <div className="mt-2"><LogAnyway name={find} onOpen={() => box.current?.close()} /></div>}
+          {closed && data && !data.missing && find && !stale && !data.rows.length && !more.length && !guests.length && !had.length && <div className="mt-2"><LogAnyway name={find} onOpen={() => box.current?.close()} /></div>}
           {data?.missing && find && !stale && (
             <>
               {ours.length > 0 && <div className="mt-3"><MissingRows rows={ours} list={list} adding={adding} /></div>}
