@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CaretRight, Check, Export, LinkSimple, X } from "@phosphor-icons/react";
+import { CaretRight, Check, Export, LinkSimple, PencilSimple, X } from "@phosphor-icons/react";
 import { explained, untickOnList, whyTicked, type Through } from "@/app/actions";
 import { Panel } from "@/components/panel";
 import { CategoryTile } from "@/components/icon";
@@ -144,15 +144,17 @@ export function ListThroughLine({ listId, count, show }: { listId: string; count
   );
 }
 
-/** On a list you just opened up to everyone. Only the first time. */
-export function ShareLine({ listId, name, path, show }: { listId: string; name: string; path: string; show: boolean }) {
+/** On a list you just opened up to everyone: share it, and give it notes and photos (Alex, 2 Jan 2027). Only the first time. */
+export function ShareLine({ listId, name, path, things, show }: { listId: string; name: string; path: string; /** There is something on it to write about. */ things: boolean; show: boolean }) {
   const { visible, ref } = useOnce(show, "share", listId);
   if (!visible) return null;
   return (
-    <div ref={ref} className="mt-4 flex min-h-14 items-center gap-3 rounded-card border border-edge bg-card py-2.5 pl-3.5">
-      <span className="inline-flex size-[26px] shrink-0 items-center justify-center text-acc"><Export size={16} weight="bold" aria-hidden /></span>
-      <p className="min-w-0 flex-1"><b className="font-semibold">Everyone can find it now</b></p>
-      <button type="button" onClick={() => sharePath(path, name)} className="min-h-11 px-4 font-semibold text-acc">Share</button>
+    <div ref={ref} className="mt-4 max-w-xl rounded-card border border-edge bg-card p-4">
+      <p className="flex items-center gap-2 font-semibold"><Check size={18} weight="bold" className="shrink-0 text-acc" aria-hidden />Everyone can find it now</p>
+      <div className="mt-3 flex gap-2">
+        <button type="button" onClick={() => sharePath(path, name)} className="btn flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full!"><Export size={17} weight="bold" aria-hidden />Share</button>
+        {things && <Link href={`/make/${listId}`} className="flex min-h-11 flex-[1.5] items-center justify-center gap-2 rounded-full bg-tint px-3 font-semibold text-tk"><PencilSimple size={17} weight="bold" aria-hidden />Notes and photos</Link>}
+      </div>
     </div>
   );
 }

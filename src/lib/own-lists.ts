@@ -138,6 +138,8 @@ export function kindOf(category: string, themes: string[]): string {
   return KINDS.find((k) => k.category === category)?.key
     ?? (category === "other" ? KINDS.find((k) => k.themes?.some((t) => themes.includes(t)))?.key : themes.includes("travel") ? "places" : undefined) ?? "else";
 }
+/** What a list of this kind says it asks. What and who you saw is only asked of the few landmarks with concerts (the Colosseum), so a list of landmarks says nothing about it. A stadium is for that. */
+export const asksOf = (key: string, asks: CategoryOption["asks"]): CategoryOption["asks"] => (key !== "stadium" && asks.some((a) => a.key === "saw") ? asks.filter((a) => a.key !== "saw" && a.key !== "acts") : asks);
 const ASK: Record<string, string> = { date: "date", companions: "who with", acts: "who you saw", visibility: "" };
 /** "venue, date, who with": what is asked at once, and what the maker added. */
 export function askWords(category: CategoryOption | undefined, details: string[]): string[] {

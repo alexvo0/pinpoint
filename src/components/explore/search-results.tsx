@@ -49,7 +49,7 @@ export function SearchResults({ q, cat, found, href }: {
   q: string; cat: string | null; found: Awaited<ReturnType<typeof search>>; href: (cat: string | null) => string;
 }) {
   const { best, things, groups, few, categories, close, failed } = found;
-  const single = things.filter((t) => !BRANCHES.has(t.type)), branches = things.filter((t) => BRANCHES.has(t.type));
+  const all = things.filter((t) => BRANCHES.has(t.type)), branches = all.length > 1 ? all : [], single = branches.length ? things.filter((t) => !BRANCHES.has(t.type)) : things;
   const chip = (on: boolean) => `tap-tall inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium ${on ? "bg-ink text-bg" : "border border-edge bg-pill text-ink"}`;
   return (
     <>

@@ -36,8 +36,8 @@ async function Edit({ params, searchParams }: Pick<PageProps<"/make/[id]">, "par
   const phone = await onPhone();
   const [list, about, people, look, visual, unplaced] = await Promise.all([getOwnList(id, q, page),
     tab === "settings" ? Promise.all([getCategoryOptions(), getHeadings(), getThemes(), getListLinks(id), getAddress(id)]) : null,
-    tab === "people" ? Promise.all([getListSuggestions(id), getListLinks(id), getListIdeas(id), getListChanges(id), getMyFriends()]) : null,
-    tab === "things" || !phone ? getListLook(id) : null, tab === "people" && phone ? null : getVisual(id), tab === "things" || !phone ? getUnplaced(id) : null]);
+    tab === "people" ? Promise.all([getListSuggestions(id), getListLinks(id), getListIdeas(id), getListChanges(id), getMyFriends(), getCategoryOptions(), getHeadings(), getThemes()]) : null,
+    tab === "things" || !phone ? getListLook(id) : null, getVisual(id), tab === "things" || !phone ? getUnplaced(id) : null]);
   if (!list) notFound();
   const things = (
     <>
@@ -48,7 +48,7 @@ async function Edit({ params, searchParams }: Pick<PageProps<"/make/[id]">, "par
   );
   const maker = list.role === "maker";
   const other = about && maker ? <EditSettings list={list} people={about[3]?.people ?? []} options={about[0]} headings={about[1]} themes={about[2]} address={about[4]} visual={visual} />
-    : people && maker ? <EditPeople list={list} suggested={people[0]} links={people[1]} ideas={people[2]} changes={people[3]} friends={people[4].friends} /> : null;
+    : people && maker ? <EditPeople list={list} opened={{ options: people[5], headings: people[6], themes: people[7], paid: !!visual?.paid }} suggested={people[0]} links={people[1]} ideas={people[2]} changes={people[3]} friends={people[4].friends} /> : null;
   const cover = list.guide && visual?.cover ? listPhoto(visual.cover.path, true) : null;
   return (
     <div className="desk:flex desk:min-h-[calc(100dvh-20px)]">

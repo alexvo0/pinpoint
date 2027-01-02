@@ -60,6 +60,8 @@ export async function nightly(db: Client, store: Store, now = new Date()): Promi
       and exists (select 1 from storage.objects o where o.bucket_id = 'log-photos' and o.name = p ->> 'storage_path')`, [now]);
   if (off.length) await store.remove(off.map(({ path }) => `log-photos/${path}`));
   await db.query(`delete from public.removed_ticks where removed_at < $1::timestamptz - interval '${KEEP_DAYS} days'`, [now]);
+  // What somebody took off one list that changes with the years goes after the same time (list_had).
+  await db.query(`delete from public.list_had where at < $1::timestamptz - interval '${KEEP_DAYS} days'`, [now]);
 
   const oldest = new Date(now.getTime() - KEEP_DAYS * 86_400_000).toISOString().slice(0, 10);
   const old = [...await files(db, BUCKET, "rows/"), ...await files(db, BUCKET, "gone/")].filter((f) => f.split("/")[1].slice(0, 10) <= oldest);

@@ -6,6 +6,7 @@ import { CaretDown, Warning } from "@phosphor-icons/react";
 import { CategoryTile } from "@/components/icon";
 import { CountRing, OfTotal } from "@/components/progress";
 import { MadeBy, type Person } from "@/components/profile/round";
+import { fitList } from "@/lib/name-width";
 import type { ProfileList } from "@/lib/profile";
 
 /** How many show before "See all", so the diary has room too (Alex, 24 Dec 2026). */
@@ -24,8 +25,8 @@ export function ListRows({ lists, who, others = false, compareWith, look }: { li
           <li key={l.id} className={`relative border-t border-line first:border-t-0 desk:border-b desk:border-t-0 ${!all && i >= FEW ? "hidden desk:block" : ""}`}>
             <Link href={compareWith ? `/u/${compareWith}/l/${l.slug}` : `/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4 py-2 hover:bg-bg desk:px-1 focus-visible:-outline-offset-2">
               <span className="relative flex shrink-0"><CategoryTile categoryKey={l.categoryKey} look={l.look} />{l.rule.made && <MadeBy who={who} />}</span>
-              <span className="min-w-0 flex-1 [li:has([data-look])_&]:pr-9">
-                <span className="line-clamp-2 font-medium leading-snug">{l.name}</span>
+              <span className="min-w-0 flex-1 [container-type:inline-size] [li:has([data-look])_&]:pr-9">
+                <span className="line-clamp-2 font-medium leading-snug" style={{ fontSize: fitList(l.name) }}>{l.name}</span>
                 <OfTotal done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} word={l.word} note={note} />
               </span>
               <CountRing done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} look={l.look} />

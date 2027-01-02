@@ -180,6 +180,19 @@ export function plainTopic(name: string): string | null {
   return m && t.length <= 60 ? m[3].toLowerCase() : null;
 }
 
+const FILLER = /\b(nights?|visits?|outings?|log|list|diary|history|tracker|lijst|dagboek)\b/g;
+/**
+ * Whether a list of somebody is the same as one of ours, by its name: "Musicals", "Theatre nights". Anything more in it is an idea of their own
+ * ("Amsterdam on a rainy day", "Shows with Mum"), so that one is never offered to merge (Alex, 2 Jan 2027). `names`: what ours is called.
+ */
+export function sameTopic(name: string, type: string, names: string[]): boolean {
+  const topic = plainTopic(name), word = topic && plain(topic).replace(FILLER, " ").replace(/\s+/g, " ").trim();
+  if (!word) return false;
+  if (names.some((n) => plain(n) === word)) return true;
+  const sort = word.includes(" ") ? null : sortOf(word, null);
+  return Array.isArray(sort) && sort.some((k) => groupOf(k).includes(type));
+}
+
 /** The same out of the file of another app (lib/history.ts), which says who made it as well. */
 export function toldOf(cells: string[][], name = 0, year = 1, by = 2): Map<string, Told> {
   return new Map(cells.slice(1).map((r) => [r[name].slice(0, 200), { ...(/^\d{4}$/.test(r[year]) && { year: Number(r[year]) }), ...(r[by] && { by: r[by] }) }]));

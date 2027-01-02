@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ListPlus } from "@phosphor-icons/react/dist/ssr";
 import { BackButton } from "@/components/back-button";
 import { KeptPage, LastPage } from "@/components/last-page";
 import { LoadingRows } from "@/components/loading";
 import { MadeTable } from "@/components/made-table";
+import { NewListIcon } from "@/components/new-list-icon";
 import { getUser } from "@/lib/data";
 import { getMade } from "@/lib/own-lists-data";
 
@@ -19,7 +19,7 @@ export default function MadePage() {
       <div className="flex items-center justify-between gap-3">
         <BackButton />
         <h1 className="page-title min-w-0 flex-1">Made by you</h1>
-        <Link href="/make" className="btn inline-flex min-h-11! shrink-0 items-center gap-2 px-4.5 text-[15px]!"><ListPlus size={19} weight="bold" aria-hidden /><span className="sr-only desk:not-sr-only">New list</span></Link>
+        <Link href="/make" className="btn inline-flex min-h-11! shrink-0 items-center gap-2 px-4.5 text-[15px]!"><NewListIcon size={20} /><span className="sr-only desk:not-sr-only">New list</span></Link>
       </div>
       <Suspense fallback={<LastPage><LoadingRows rows={4} className="mt-6" /></LastPage>}><KeptPage><Content /></KeptPage></Suspense>
     </main>

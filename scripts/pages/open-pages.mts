@@ -155,6 +155,7 @@ async function fill(db: Client): Promise<void> {
   await db.query("insert into friend_links (user_id, code) values ($1, $2)", [PEOPLE[0]!.id, INVITE]);
   // Noor added a place that wasn't on a list, which waits for the back-end.
   await db.query("update lists set takes_missing = true where slug in ('mcdonalds', 'ski-resorts')");
+  await db.query(`update entities set canonical_name = 'McDonald''s Chicago, 70 E Garfield', attributes = attributes || '{"brand": "McDonald''s", "city": "Chicago", "address": "70 E Garfield"}' where natural_key = 'mcdonalds:4321'`);
   // Ten ski areas of six resorts: enough for the one pill that opens them.
   await db.query(`update entities set attributes = attributes || jsonb_build_object('ski_areas', jsonb_build_array('Made-up area ' || id % 10)) where entity_type_id = (select id from entity_types where key = 'ski_resort')`);
   // Birds go by their name: the two we have are not offered again.
@@ -809,22 +810,38 @@ async function theBell(page: Page) {
   await page.getByText(/^You and .* are friends$/).waitFor({ timeout: 10_000 });
 }
 
-/** On Home: a list to the left is unfollowed and comes back with Undo, and your own list that somebody helps with stays. */
+/** On Home: a list to the left is unfollowed and comes back with Undo, to the right it goes to Other lists and back up, and your own list that somebody helps with stays. */
 async function swipeAway(page: Page) {
   const phone = await page.context().newCDPSession(page);
   const row = (slug: string) => page.locator(`main li:has(a[href="/l/${slug}"]) [data-swipe]:visible`).first();
-  const left = async (slug: string) => {
-    await row(slug).scrollIntoViewIfNeeded();
-    const at = (await row(slug).boundingBox())!, y = at.y + at.height / 2, from = at.x + at.width - 60;
+  const swipe = async (slug: string, way: 1 | -1) => {
+    await row(slug).evaluate((e) => e.scrollIntoView({ block: "center" }));
+    const at = (await row(slug).boundingBox())!, y = at.y + at.height / 2, from = way < 0 ? at.x + at.width - 60 : at.x + 60;
     const touch = (type: string, x?: number) => phone.send("Input.dispatchTouchEvent" as never, { type, touchPoints: x === undefined ? [] : [{ x, y }] } as never);
     await touch("touchStart", from);
-    for (let dx = 10; dx <= 150; dx += 10) await touch("touchMove", from - dx);
+    for (let dx = 10; dx <= 150; dx += 10) await touch("touchMove", from + way * dx);
     await touch("touchEnd");
   };
+  const left = (slug: string) => swipe(slug, -1), right = (slug: string) => swipe(slug, 1);
   await left("books");
   await page.getByText("Unfollowed").waitFor({ timeout: 10_000 });
   await row("books").waitFor({ state: "detached", timeout: 10_000 });
   await page.getByRole("button", { name: "Undo" }).click();
+  await row("books").waitFor({ timeout: 10_000 });
+  // To the right it goes under Other lists, folded at the bottom. Unfollowed there and back with Undo it is there still, and to the right again it moves up.
+  await right("books");
+  await page.getByText("books moved to Other lists").waitFor({ timeout: 10_000 });
+  await row("books").waitFor({ state: "detached", timeout: 10_000 });
+  await page.getByRole("button", { name: /^Other lists/ }).click();
+  const other = page.getByRole("region", { name: "Other lists" }).locator("a[href='/l/books']");
+  await other.waitFor({ timeout: 10_000 });
+  await left("books");
+  await page.getByText("Unfollowed").waitFor({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Undo" }).click();
+  await other.waitFor({ timeout: 10_000 });
+  await right("books");
+  await page.getByText("books moved up").waitFor({ timeout: 10_000 });
+  await other.waitFor({ state: "detached", timeout: 10_000 });
   await row("books").waitFor({ timeout: 10_000 });
   await left("own-public");
   await page.getByRole("heading", { name: "This list stays" }).waitFor({ timeout: 10_000 });
@@ -937,6 +954,9 @@ async function firstTicks(page: Page) {
 async function addMissing(page: Page) {
   await page.getByRole("button", { name: /^Add a/ }).first().click();
   const box = page.locator("dialog[open]");
+  // An address as a map gives it, with more words than ours has: what is there already comes up.
+  await box.locator("input").first().fill("70 E Garfield Blvd, Chicago, IL 60615, United States");
+  await box.getByText("70 E Garfield", { exact: true }).first().waitFor({ timeout: 10_000 });
   await box.locator("input").first().fill("nowhere at all");
   await box.getByRole("button", { name: "Search the map" }).waitFor({ timeout: 10_000 });
   await box.getByRole("button", { name: "Add it yourself" }).click();
@@ -1100,6 +1120,41 @@ async function logThere(page: Page) {
   await page.getByRole("button", { name: "Yes", exact: true }).click();
   await page.waitForURL(/\/l\/musicals$/, { timeout: 15_000 });
 }
+/** A list for everyone: the pop-up asks what others see, all of it is kept, and the list then offers notes and photos. */
+async function forEveryone(page: Page) {
+  await page.getByLabel("Name of your list").fill("Amsterdam on a rainy day");
+  await page.getByLabel(/^Add things to the list/).fill("The little reading room");
+  await page.getByRole("button", { name: /^Add .*The little reading room/ }).click();
+  await page.getByText("1 on your list").waitFor({ timeout: 15_000 });
+  await page.getByRole("button", { name: /^Who sees it/ }).click();
+  const box = page.locator("dialog[open]").last();
+  await box.getByRole("radio", { name: /^Everyone/ }).click();
+  await box.getByLabel("One line about it").fill("Where it stays dry");
+  await box.getByText("Advanced settings").click();
+  await box.getByRole("switch", { name: "I\u2019m paid for this list" }).click();
+  await box.getByLabel("A tick means").selectOption("seen");
+  await box.getByRole("button", { name: "Done", exact: true }).click();
+  await page.getByRole("button", { name: "Make the list" }).click();
+  await page.waitForURL(/\/l\/amsterdam-on-a-rainy-day/, { timeout: 15_000 });
+  for (const t of ["Everyone can find it now", "Where it stays dry", "Sponsored", "seen"]) await page.locator("main:visible").getByText(t).first().waitFor({ timeout: 10_000 });
+  await page.getByRole("link", { name: "Notes and photos" }).click();
+  await page.waitForURL(/\/make\/\d+$/, { timeout: 15_000 });
+  // An older list asks the same when it goes to everyone, and keeps what it has.
+  await page.goto(`${page.url()}?tab=people`, { waitUntil: "networkidle" });
+  const who = page.getByRole("radiogroup", { name: "Who sees it" });
+  await who.locator("label:visible", { hasText: "Only me" }).first().click();
+  await page.getByText("Only you see it now").first().waitFor({ timeout: 10_000 });
+  await who.locator("label:visible", { hasText: "Everyone" }).first().click();
+  await box.getByLabel("One line about it").waitFor({ timeout: 10_000 });
+  if ((await box.getByLabel("One line about it").inputValue()) !== "Where it stays dry") throw new Error("the line is gone");
+  await box.getByLabel("One line about it").fill("Dry all day");
+  await box.getByRole("button", { name: "Done", exact: true }).click();
+  await box.waitFor({ state: "hidden", timeout: 10_000 });
+  await page.waitForTimeout(1500);
+  await page.reload({ waitUntil: "networkidle" });
+  await page.goto(page.url().replace("people", "settings"), { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /Dry all day/ }).waitFor({ timeout: 10_000 });
+}
 /** A name from a file: without Wikidata nothing is filled in, so it is answered by hand. */
 async function mergeShows(page: Page) {
   await page.getByText("Merge with Musicals").waitFor({ timeout: 10_000 });
@@ -1220,7 +1275,7 @@ try {
     ...(await act(browser, "a star that was lost", "/l/stars?all=1", lostStar)), ...(await act(browser, "a new version of a list", "/l/yearly", newVersion)),
     ...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "the venue of a concert", "/l/artists", venueAtOnce)), ...(await act(browser, "a lap time", "/l/karting", typedTime("sec", "45312", "0 45 312"))), ...(await act(browser, "a lap on a track somebody drove", "/l/tracks", typedTime("min", "83214", "8 32 14"))), ...(await act(browser, "a finish time", "/l/runs", typedTime("h", "35820", "3 58 20"))), ...(await act(browser, "the theatre of a musical", "/explore", theatreAtOnce)), ...(await act(browser, "following after a tick", "/l/ranked", followAfter)), ...(await act(browser, "a row that stays where it is", "/l/ski-resorts?all=1", staysPut)), ...(await act(browser, "finishing a list", "/l/finish", finishList)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
     ...(await act(browser, "closing a row", "/l/stadiums", closeTheRow)), ...(await act(browser, "from Explore to a list and back", "/explore", straightToList, null)), ...(await act(browser, "following without a tick", "/sam/l/own-public", followFirst, null)), ...(await act(browser, "an invitation", `/i/${INVITE}`, invited, null)), ...(await act(browser, "what friends see", "/settings#friends", whoSees)), ...(await act(browser, "hiding a list", "/l/stadiums", hideOne)), ...(await act(browser, "the bell", "/", theBell)), ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "a closed list", "/l/heritage?q=zaanse", logAnyway("Only UNESCO\u2019s own sites are on this list"))), ...(await act(browser, "the pop-up of a closed list", "/l/stadiums", logAnyway(null))), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
-    ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "bringing in Letterboxd", "/explore", fromLetterboxd)), ...(await act(browser, "pasting films with a score", "/l/films?filter=logged", pasteFilms)), ...(await act(browser, "the card to paste a list", "/l/films", cardOnce, PEOPLE[1])), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "suggesting several edits", `/e/${things[0]}`, severalEdits)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)), ...(await act(browser, "adding an animal", "/l/birds?filter=logged", addBird)), ...(await act(browser, "adding a musical by name", "/l/musicals?filter=logged", addNamed("a musical", "The Village Show"))), ...(await act(browser, "adding a film by name", "/l/films?filter=logged", addNamed("a film", "Our Holiday Film"))), ...(await act(browser, "adding a car by name", "/l/cars?filter=logged", addCar)),
+    ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "bringing in Letterboxd", "/explore", fromLetterboxd)), ...(await act(browser, "pasting films with a score", "/l/films?filter=logged", pasteFilms)), ...(await act(browser, "the card to paste a list", "/l/films", cardOnce, PEOPLE[1])), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "a new list for everyone", "/make", forEveryone)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "suggesting several edits", `/e/${things[0]}`, severalEdits)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)), ...(await act(browser, "adding an animal", "/l/birds?filter=logged", addBird)), ...(await act(browser, "adding a musical by name", "/l/musicals?filter=logged", addNamed("a musical", "The Village Show"))), ...(await act(browser, "adding a film by name", "/l/films?filter=logged", addNamed("a film", "Our Holiday Film"))), ...(await act(browser, "adding a car by name", "/l/cars?filter=logged", addCar)),
     ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];
   let opened = 0;
   for (const phone of [true, false]) {

@@ -22,7 +22,7 @@ import { LogAnyway } from "@/components/log-anyway";
 import { AfterTick, NoteOpened } from "@/components/after-tick";
 import { NearYou } from "@/components/near-you";
 import { sizeText } from "@/lib/explore";
-import { addWord, countWord, hueVars, listLook } from "@/lib/categories";
+import { addWord, countWord, headingOf, hueVars, listLook, plural } from "@/lib/categories";
 import { Round } from "@/components/profile/round";
 import { AddTo } from "@/components/make/add-panel";
 import { SuggestTo, Waiting } from "@/components/make/suggest-to";
@@ -36,7 +36,7 @@ import { TogetherHead, TogetherHost, TogetherLine } from "@/components/together"
 import { ListMap } from "@/components/list-map";
 import { ListFacts } from "@/components/list-facts";
 import { MergeLine } from "@/components/merge-line";
-import { isPick } from "@/lib/import-goes";
+import { isPick, sameTopic } from "@/lib/import-goes";
 import { KnownLine } from "@/components/known-now";
 import { ListArrival } from "@/components/list-arrival";
 import { OpenTicking, OursBar, OursCount, OursLine, SaveBar, type OpenInfo } from "@/components/open/open-ticking";
@@ -58,7 +58,7 @@ async function Facts({ list }: { list: List }) {
 /** One line at most on your own list: that nearly all of it fits one of ours, else what we know of it by now. */
 async function KnownNow({ id, name }: { id: string; name: string }) {
   const [known, offer] = await Promise.all([getKnown(id), isPick(name) ? null : getMergeOffer(id)]);
-  if (offer) return <MergeLine listId={id} name={name} offer={offer} />;
+  if (offer && sameTopic(name, offer.type, [offer.name, plural(offer.type, 2), headingOf(offer.type)])) return <MergeLine listId={id} name={name} offer={offer} />;
   return known.length ? <KnownLine key={known.map((k) => k.id).join()} listId={id} known={known} /> : null;
 }
 
@@ -136,12 +136,12 @@ export function ListView({ list, ours = null }: { list: List; /** Its boxes tick
             {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="shrink-0" />}</p>}
         </div>
         {(inMenu || list.mine) && eye && <span className="mt-1 flex min-h-11 items-center">{eye}</span>}
-        <span className="mt-1"><ListMenu listId={list.id} name={list.name} category={list.categoryKey} share={{ path: own ? listHref(list.slug, own.part) : list.path, name, whole: !own }} mark={list.mark} about={list.about} settings={(list.mine || inMenu) && !own ? { yours: list.mine, followed: list.followsWhole || list.followed, onHome: list.listOnHome, total: { now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }, tracks: list.tracks, hidden } : null} hides={!inMenu && !list.mine && !list.followsWhole && !(own && own.part?.on) && (count.done > 0 || !!hidden) ? hidden : null} adds={list.canAdd} mine={list.mine} onlyMe={list.onlyMe} left={list.left} guest={list.guest} signedIn={list.signedIn} parts={list.partsToFollow} part={list.part?.id ?? null} partName={list.part?.name ?? null} typeId={list.typeId} fact={list.fact} copyable={list.copyable} ticks={list.signedIn && !ours && !list.failed ? { some: count.done > 0, part: own ? own.part?.id ?? null : null, fact: own && !own.part ? list.fact : null } : null} /></span>
+        <span className="mt-1"><ListMenu listId={list.id} name={list.name} category={list.categoryKey} share={{ path: own ? listHref(list.slug, own.part) : list.path, name, whole: !own }} mark={list.mark} about={list.about} settings={(list.mine || inMenu) && !own ? { yours: list.mine, followed: list.followsWhole || list.followed, total: { now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }, tracks: list.tracks, hidden } : null} hides={!inMenu && !list.mine && !list.followsWhole && !(own && own.part?.on) && (count.done > 0 || !!hidden) ? hidden : null} adds={list.canAdd} mine={list.mine} onlyMe={list.onlyMe} left={list.left} guest={list.guest} signedIn={list.signedIn} parts={list.partsToFollow} part={list.part?.id ?? null} partName={list.part?.name ?? null} typeId={list.typeId} fact={list.fact} copyable={list.copyable} ticks={list.signedIn && !ours && !list.failed ? { some: count.done > 0, part: own ? own.part?.id ?? null : null, fact: own && !own.part ? list.fact : null } : null} /></span>
       </div>
       {list.mine && list.onlyMe && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut">{list.forFriends ? <UsersThree size={15} aria-hidden /> : <LockSimple size={15} aria-hidden />}{list.takenDown ? "We took this list out of sight. Only you see it" : list.forFriends ? "Your friends see this list" : list.shared ? "Only you and people with the link" : "Only you see this list"}</p>}
       {list.guest && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.about.by.name} shared this with you</p>}
       {list.left && <p className="mt-3 text-sm text-mut">Its maker took this list back. You keep a copy.</p>}
-      {!own && list.mine && <ShareLine key={list.id} listId={list.id} name={list.name} path={list.path} show={list.showShare} />}
+      {!own && list.mine && <ShareLine key={list.id} listId={list.id} name={list.name} path={list.path} things={list.count.total > 0} show={list.showShare} />}
       {!own && list.mine && <Suspense><KnownNow id={list.id} name={list.name} /></Suspense>}
       {!own && list.mine && !list.onlyMe && list.followers > 0 && (
         <Link href={`/make/${list.id}/followers`} className="-mb-2 mt-1.5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-acc"><UsersThree size={17} aria-hidden />{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</Link>
@@ -154,7 +154,7 @@ export function ListView({ list, ours = null }: { list: List; /** Its boxes tick
           <Link href={`/make/${list.id}`} className="tap-tall relative flex min-h-10 items-center gap-1.5 rounded-full border border-edge bg-pill px-4 text-sm font-semibold"><PencilSimple size={16} aria-hidden />Edit</Link>
         </span>}
         {list.guest && !list.canAdd && !own && <span className="ml-auto"><SuggestTo list={{ id: list.id, name: list.name, category: list.categoryKey, by: list.about.by.name, on: list.rows.map((r) => r.entityId), open: false }} /></span>}
-        {ours ? <SaveBar list={ours} look="follow" /> : own ? <span className="ml-auto flex shrink-0 items-center gap-2">{!list.mine && eye}<FollowPart list={list} at={own} /></span> : !(list.mine && !list.left) && <span className="ml-auto flex shrink-0 items-center gap-2">{eye}<FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? list.typeId} asks={list.asksPart || !!list.tracks} tracks={list.tracks} followed={list.followsWhole} onHome={list.listOnHome} total={{ now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }} leaves={(list.guest && !list.forFriends) || list.left} hidden={hidden} /></span>}
+        {ours ? <SaveBar list={ours} look="follow" /> : own ? <span className="ml-auto flex shrink-0 items-center gap-2">{!list.mine && eye}<FollowPart list={list} at={own} /></span> : !(list.mine && !list.left) && <span className="ml-auto flex shrink-0 items-center gap-2">{eye}<FollowButton key={list.id} listId={list.id} name={list.name} part={list.part?.id ?? list.typeId} asks={list.asksPart || !!list.tracks} tracks={list.tracks} followed={list.followsWhole} total={{ now: showsTotal(count, list.rule), usual: usualTotal(count, list.rule) }} leaves={(list.guest && !list.forFriends) || list.left} hidden={hidden} /></span>}
       </div>}
       {showsTotal(count, list.rule) && !short && !fin && <div className="mt-2">{ours ? <OursLine list={ours} /> : <Bar {...count} />}</div>}
       {list.soon.next && <Suspense fallback={<LastPage piece="next">{null}</LastPage>}><Piece name="next"><NextList list={list} /></Piece></Suspense>}

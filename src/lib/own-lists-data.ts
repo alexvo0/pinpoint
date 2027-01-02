@@ -12,7 +12,7 @@ import { CATALOGUE, EXPLORE, shared } from "@/lib/shared";
 import { publicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { todayHere } from "@/lib/today";
-import { type Held, EXTRA_DETAILS, type CategoryOption, type Heading, type Found, type ListChange, type ListIdea, type ListLinks, type ListCare, type ListStats, type ListSuggestion, type OwnList, type Person, type MakerProfile, type Source, type Unplaced, type Visual } from "@/lib/own-lists";
+import { asksOf, type Held, EXTRA_DETAILS, type CategoryOption, type Heading, type Found, type ListChange, type ListIdea, type ListLinks, type ListCare, type ListStats, type ListSuggestion, type OwnList, type Person, type MakerProfile, type Source, type Unplaced, type Visual } from "@/lib/own-lists";
 
 /** Rows on one page of the edit screen. */
 export const OWN_PAGE = 200;
@@ -222,7 +222,7 @@ export async function getCategoryOptions(): Promise<CategoryOption[]> {
     .filter((f) => f.entity_type_id === id && f.field_key !== "status" && f.field_key !== "visibility")
     .map((f) => ({ key: f.field_key, label: f.label_override ?? label.get(f.field_key) ?? f.field_key, first: f.placement === "first" }));
   return rows.filter((r) => r.used_for !== "lists" && r.key !== "whs_component" && r.key !== "continent" && r.key !== "state")
-    .map((r) => ({ key: r.key, name: r.name, under: rows.find((x) => x.id === r.shown_under_id)?.key ?? null, asks: asks(r.id),
+    .map((r) => ({ key: r.key, name: r.name, under: rows.find((x) => x.id === r.shown_under_id)?.key ?? null, asks: asksOf(r.key, asks(r.id)),
       // A category that shows under another one stands where that one stands.
       themes: ((themes ?? []) as unknown as { entity_type_id: number; themes: { key: string } | null }[]).flatMap((x) => (x.entity_type_id === (r.shown_under_id ?? r.id) && x.themes ? [x.themes.key] : [])) }));
 }

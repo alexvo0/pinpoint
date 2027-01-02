@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { useOptimistic, useState } from "react";
 import { ArrowCounterClockwise, CaretDown, ChartBar, CaretRight, Check, Export, UserPlus, UsersThree } from "@phosphor-icons/react";
-import { askCheck, askFriends, doTogether, personMay, putBack, removePerson, saveOwnList, setLink, settleIdea } from "@/app/own-list-actions";
-import { Suggestions, useChange, Wrong } from "@/components/make/edit-list";
+import { askCheck, askFriends, changeVisual, doTogether, personMay, putBack, removePerson, saveOwnList, setLink, settleIdea } from "@/app/own-list-actions";
+import { Suggestions, useChange, useSettings, Wrong } from "@/components/make/edit-list";
+import { EveryoneSheet, ForEveryone } from "@/components/make/for-everyone";
 import { WhoSees } from "@/components/make/parts";
 import { CategoryTile } from "@/components/icon";
 import { Flag } from "@/components/flag";
 import { Round } from "@/components/profile/round";
 import { Sheet } from "@/components/profile/sheet";
 import { Switch } from "@/components/switch";
-import { kindLook, seesOf, type ListChange, type ListIdea, type ListLinks, type ListSuggestion, type OwnList, type Person } from "@/lib/own-lists";
+import { countWord } from "@/lib/categories";
+import { kindLook, seesOf, type CategoryOption, type Heading, type ListChange, type ListIdea, type ListLinks, type ListSuggestion, type OwnList, type Person } from "@/lib/own-lists";
 import type { Friend } from "@/lib/profile";
 import { sharePath } from "@/lib/share";
 import { APP_NAME } from "@/lib/site";
@@ -21,11 +23,11 @@ const line = "flex min-h-14 w-full items-center gap-3 border-b border-line px-4 
 const pill = "tap-tall relative min-h-10 rounded-full px-4 text-sm font-semibold disabled:opacity-50";
 
 /** Ideas of others, who sees the list, who helps, and what they changed. */
-export function EditPeople({ list, links, ideas, changes, friends, suggested }: { list: OwnList; links: ListLinks | null; ideas: ListIdea[]; changes: ListChange[]; friends: Friend[]; suggested: ListSuggestion[] }) {
+export function EditPeople({ list, opened, links, ideas, changes, friends, suggested }: { list: OwnList; /** What the pop-up asks when it goes to everyone. */ opened: Opened; links: ListLinks | null; ideas: ListIdea[]; changes: ListChange[]; friends: Friend[]; suggested: ListSuggestion[] }) {
   return (
     <div className="mt-4 grid gap-5">
       <IdeasOfOthers items={ideas} />
-      {!list.taken_down && <Seen list={list} />}
+      {!list.taken_down && <Seen list={list} opened={opened} />}
       {list.public && <Link href={`/make/${list.id}/followers`} className={`${card} ${line}`}><ChartBar size={20} className="text-mut" aria-hidden /><span className="flex-1 font-medium">How it’s doing</span><span className="text-[15px] text-mut">{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</span><CaretRight size={15} className="text-mut" aria-hidden /></Link>}
       {links && !list.taken_down && <Helpers list={list} links={links} friends={friends} />}
       <Changes items={changes} />
@@ -34,12 +36,25 @@ export function EditPeople({ list, links, ideas, changes, friends, suggested }: 
   );
 }
 
+export type Opened = { options: CategoryOption[]; headings: Heading[]; themes: { key: string; name: string }[]; paid: boolean };
+/** An older list goes to everyone: the same questions as for a new one, with what it says already. Each answer saves at once. */
+function NowPublic({ list, options, headings, themes, paid, onClose }: Opened & { list: OwnList; onClose: () => void }) {
+  const s = useSettings(list, options, headings), [pays, setPays] = useOptimistic(paid);
+  return (
+    <EveryoneSheet sees={s.setup.sees} onSees={(sees) => s.change({ sees })} onClose={() => { s.saveAbout(); onClose(); }}>
+      <ForEveryone value={{ ...s.setup, paid: pays }} category={s.option} standard={s.standard} usual={countWord(s.v.category)} themes={themes} onLeave={s.saveAbout}
+        onChange={({ paid: to, ...rest }) => { if (to !== undefined) s.run(() => changeVisual(list.id, { paid: to }), null, undefined, () => setPays(to)); else s.change(rest); }} />
+      <Wrong text={s.error} />
+    </EveryoneSheet>
+  );
+}
+
 /** Who sees it, with what that means now. */
-export function Seen({ list, bare = false }: { list: OwnList; /** In a card that says what it is already. */ bare?: boolean }) {
-  const { error, pending, run } = useChange(), sees = seesOf(list);
+export function Seen({ list, opened, bare = false }: { list: OwnList; /** Only on a phone: a computer has all of it beside the list. */ opened?: Opened; /** In a card that says what it is already. */ bare?: boolean }) {
+  const { error, pending, run } = useChange(), sees = seesOf(list), [asks, setAsks] = useState(false);
   return (
     <div>
-      <WhoSees bare={bare} value={sees} disabled={pending} onChange={(to) => run(() => saveOwnList(list.id, { visibility: to }), { private: "Only you see it now", friends: "Your friends can see it now", public: "Everyone can find it now" }[to])} />
+      <WhoSees bare={bare} value={sees} disabled={pending} onChange={(to) => run(() => saveOwnList(list.id, { visibility: to }), { private: "Only you see it now", friends: "Your friends can see it now", public: opened ? null : "Everyone can find it now" }[to], () => { if (to === "public" && opened) setAsks(true); })} />
       <p className="mt-2 text-sm text-mut">
         {sees === "private" ? null
           : sees === "friends" ? "Friends find it on your profile."
@@ -49,6 +64,7 @@ export function Seen({ list, bare = false }: { list: OwnList; /** In a card that
           : <>It shows in Explore.{" "}<button type="button" disabled={pending} className="tap-tall relative font-medium text-acc" onClick={() => run(() => askCheck(list.id), "Asked. It is on our list to check")}>Ask for a check</button></>}
       </p>
       <Wrong text={error} />
+      {asks && opened && <NowPublic list={list} {...opened} onClose={() => setAsks(false)} />}
     </div>
   );
 }

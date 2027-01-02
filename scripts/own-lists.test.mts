@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { autoPick, fitOf, guessCategory, pickVenue, sameWords, sortOf, splitNames, type CategoryOption, type Found, type NameMatch } from "../src/lib/own-lists.ts";
+import { askLine, asksOf, autoPick, fitOf, guessCategory, pickVenue, sameWords, sortOf, splitNames, type CategoryOption, type Found, type NameMatch } from "../src/lib/own-lists.ts";
 
 const opt = (key: string, under: string | null = null): CategoryOption => ({ key, name: key, under, asks: [], themes: [] });
 const options = [opt("country"), opt("city"), opt("restaurant"), opt("mcdonalds", "restaurant"), opt("other")];
@@ -82,4 +82,11 @@ test("a theatre is the one in that city, however it was typed", () => {
   assert.equal(at("Queens Theatre", { ...f("1", "Sondheim Theatre"), also: ["Queen's Theatre"] } as never), "1");
   assert.equal(pickVenue({ name: "Theatre", city: "London", found: [f("1", "Bridge Theatre")] }), null);
   assert.equal(pickVenue({ name: "Carré", found: [f("1", "Carré Theatre")] }), null);
+});
+
+test("a landmark doesn't ask who you saw in a list you make, a festival and a stadium do", () => {
+  const of = (key: string, ...asks: string[]) => askLine({ key, name: key, under: null, asks: asksOf(key, asks.map((k) => ({ key: k, label: k, first: true }))), themes: [] }, []);
+  assert.equal(of("wonder", "acts", "saw"), null);
+  assert.equal(of("festival", "acts"), "Add date and who you saw");
+  assert.equal(of("stadium", "acts", "saw"), "Add date and who you saw");
 });

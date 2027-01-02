@@ -6,13 +6,13 @@ import { setHomeLayout, setHomeOrder, setHomeTheme, setListOnHome } from "@/app/
 import { EditRows, OffRows } from "@/components/edit-rows";
 import { showToast } from "@/components/toast";
 import type { HomeList } from "@/lib/data";
-import { groupByTheme, inOrder, themesAs, type HomeLayout, type HomeTheme, type ThemesAs } from "@/lib/home-themes";
+import { groupByTheme, inOrder, themesAs, THEMES_FROM, type HomeLayout, type HomeTheme, type ThemesAs } from "@/lib/home-themes";
 
 const CARD = "rounded-card border border-edge bg-card";
 const HEAD = "text-sm font-medium text-mut";
 
 /**
- * Home while you rearrange it: the same lists under the same themes, now to drag, to take off Home and to put back.
+ * Home while you rearrange it: the same lists under the same themes, now to drag, and to move to Other lists and back up.
  * `used`: the themes that have a public list; another one is of no use here, unless you have it already. Every change is kept at once.
  */
 const AS: [ThemesAs, string][] = [["headings", "As headings"], ["folded", "Folded"], ["none", "Not"]];
@@ -42,7 +42,7 @@ export function HomeEdit({ lists: nowLists, themes: nowThemes, layout: nowLayout
   /** Do the lists of a theme stand together in this order? */
   const kept = (all: HomeList[]) => { const on = all.filter((l) => l.onHome); return groupByTheme(on, themes).flatMap((g) => g.ids).join() === on.map((l) => l.id).join(); };
   // Without themes one row of lists, in the order they stand on Home.
-  const groups = as === "none" ? [{ theme: null, ids: layout.themes === null ? byTheme.flatMap((g) => g.ids) : shown.map((l) => l.id) }] : byTheme, named = groups.filter((g) => g.theme);
+  const groups = as === "none" ? [{ theme: null, ids: layout.themes === null && shown.length < THEMES_FROM ? byTheme.flatMap((g) => g.ids) : shown.map((l) => l.id) }] : byTheme, named = groups.filter((g) => g.theme);
   const inUse = (all: HomeTheme[]) => new Set(groupByTheme(shown, all).flatMap((g) => g.theme?.id ?? []));
   const on = inUse(themes);
   const toggle = (t: HomeTheme) => {
@@ -68,9 +68,9 @@ export function HomeEdit({ lists: nowLists, themes: nowThemes, layout: nowLayout
           </div>
         </section>
       )}
-      {!shown.length && <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>Your lists are all off Home. Put one back below.</p>}
+      {!shown.length && <p className={`${CARD} mt-4 px-4 py-4 text-sm text-mut`}>Your lists are all under Other lists.</p>}
       {groups.map((g, i) => {
-        const name = g.theme?.name ?? (named.length ? "Other lists" : "Lists"), at = g.theme ? named.indexOf(g) : -1;
+        const name = g.theme?.name ?? (named.length ? "No theme" : "Lists"), at = g.theme ? named.indexOf(g) : -1;
         return (
           <section key={g.theme?.key ?? ""} aria-label={name} className="mt-4">
             <div className="mb-1 flex min-h-11 items-center">
@@ -85,15 +85,14 @@ export function HomeEdit({ lists: nowLists, themes: nowThemes, layout: nowLayout
         );
       })}
       {off.length > 0 && (
-        <section aria-labelledby="off-home" className="mt-6">
-          <h2 id="off-home" className={HEAD}>Not on Home</h2>
-          <p className="mb-2 mt-0.5 px-1 text-sm text-mut">You still follow these, and they still count.</p>
+        <section aria-labelledby="other-lists" className="mt-6">
+          <h2 id="other-lists" className={`${HEAD} mb-2`}>Other lists</h2>
           <OffRows place="Home" lists={off} onOn={(l) => put(l, true)} />
         </section>
       )}
       <section aria-labelledby="edit-themes" className="mt-6 pb-4">
         <h2 id="edit-themes" className={HEAD}>Themes</h2>
-        <p className="mt-0.5 px-1 text-sm text-mut">They follow from your lists. Lists of a theme you take off go under Other lists.</p>
+        <p className="mt-0.5 px-1 text-sm text-mut">They follow from your lists. Lists of a theme you take off go under No theme.</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {offer.map((t) => (
             <button key={t.id} type="button" aria-pressed={on.has(t.id)} onClick={() => toggle(t)}

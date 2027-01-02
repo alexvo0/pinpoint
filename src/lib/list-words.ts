@@ -55,8 +55,9 @@ export type Found<T> = { l: T; /** Every word was typed whole: this is what they
 /**
  * Best first. Every word typed has to belong to the list. `loose` is for when nothing else is found: it takes
  * words with a typing mistake, and is content with some of the words when they say what the list is about ("european capitals").
+ * `mistakes` off leaves out the first half: for the name somebody gives a list of their own, where "places" are no planes.
  */
-export function findLists<T extends Wordy>(index: Indexed<T>[], q: string, { cityId = null, loose = false }: { cityId?: string | null; loose?: boolean } = {}): Found<T>[] {
+export function findLists<T extends Wordy>(index: Indexed<T>[], q: string, { cityId = null, loose = false, mistakes = loose }: { cityId?: string | null; loose?: boolean; mistakes?: boolean } = {}): Found<T>[] {
   const typed = plain(q), s = fold(q);
   if (typed.length < 2) return [];
   const here = /\b(near me|nearby|around me)\b/.test(typed);
@@ -71,7 +72,7 @@ export function findLists<T extends Wordy>(index: Indexed<T>[], q: string, { cit
       const best = words.reduce((m, [p, n]) => (n > m && p.startsWith(last) ? n : m), 0);
       if (best) { score += best * 0.8; hit = true; whole = false; left = left.slice(0, -1); itself ||= [...must!].some((p) => p.startsWith(last)); }
     }
-    if (loose && left.length) left = left.filter((t) => {
+    if (mistakes && left.length) left = left.filter((t) => {
       const near = words.filter(([p]) => p.split(" ").some((x) => close(t, x)));
       if (near.length) { score += Math.max(...near.map((x) => x[1])) * 0.5; hit = true; whole = false; about ||= near.some((x) => x[2]); itself ||= near.some((x) => must!.has(x[0])); }
       return !near.length;

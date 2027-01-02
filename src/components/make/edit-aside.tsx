@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { CaretDown, CaretRight } from "@phosphor-icons/react";
 import { AddressSheet } from "@/components/make/address-sheet";
-import { AsksSheet, Line, lineClass, OrderOptions, Suggestions, Toggle, useSettings, Wrong } from "@/components/make/edit-list";
+import { AsksSheet, Choose, Line, lineClass, OrderOptions, Suggestions, Toggle, useSettings, Wrong } from "@/components/make/edit-list";
 import { MergeSheet } from "@/components/make/merge-sheet";
 import { LookSheet, SEES, ThemeChoice } from "@/components/make/parts";
 import { Changes, Helpers, IdeasOfOthers, Seen } from "@/components/make/people";
@@ -28,13 +28,6 @@ function Group({ name, now, open = false, children }: { name: string; now?: stri
     </details>
   );
 }
-/** A choice that stands in a line, as quiet as the others. */
-const Choose = ({ name, value, onChange, children }: { name: string; value: string; onChange: (v: string) => void; children: ReactNode }) => (
-  <label className={`${lineClass} relative`}><span className="shrink-0 font-medium">{name}</span>
-    <select value={value} onChange={(e) => onChange(e.target.value)} className="ml-auto min-h-11 min-w-0 cursor-pointer appearance-none truncate bg-transparent pr-6 text-right text-[15px] text-mut [field-sizing:content]">{children}</select>
-    <CaretDown size={14} className="pointer-events-none absolute right-4 text-mut" aria-hidden /></label>
-);
-
 /** What others did stands on white here, like the settings. */
 const WAITS = "[--card:var(--c0)] [&_h2]:text-base [&_h2]:tracking-normal [&_ul]:rounded-[18px]";
 

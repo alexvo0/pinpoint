@@ -3,6 +3,7 @@
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { getIdeaList, getUser } from "@/lib/data";
+import { firstTry, otherHouse } from "@/lib/address";
 import { branchOut } from "@/lib/missing-words";
 import { cityNamed, knownPlaces, placeCities, placesNamed } from "@/lib/known-places";
 import { plain } from "@/lib/list-words";
@@ -299,10 +300,11 @@ export async function ideasFor(name: string): Promise<OwnResult<Ideas>> {
   const list = await getIdeaList(term, city?.name ?? null).catch(() => null);
   if (list) {
     const r = await thingsOn({ list: list.id, slug: list.slug, name: list.name, part: null, fact: null, some: true }, "");
-    if (r.ok && r.data.rows.length) return { ok: true, data: { from: list.name, ideas: r.data.rows.map(({ done, place, ...pick }) => ({ pick, line: done ? "You have this one" : place !== city?.name ? place : null })) } };
+    if (r.ok && r.data.rows.length) return { ok: true, data: { from: list.name, ideas: r.data.rows.map(({ done, place, ...pick }) => ({ pick, line: done ? "You ticked this" : place !== city?.name ? place : null })) } };
   }
   if (!city) return none;
-  const places = await knownPlaces(term, "", null).catch(() => []);
+  // In the Netherlands a "coffeeshop" sells something else than coffee.
+  const places = (await knownPlaces(term, "", null).catch(() => [])).filter((p) => /coffeeshop/i.test(term) || !/coffeeshop|^the bulldog/i.test(p.name));
   return { ok: true, data: { from: null, ideas: places.map(({ kind, line, ...pick }) => ({ pick, line, kind })) } };
 }
 
@@ -311,7 +313,11 @@ export async function findThings(q: string, /** The list it is for, and what is 
   const term = String(q).trim().slice(0, 80);
   if (term.length < 2) return { ok: true, data: [] };
   const [hits, own, city] = await Promise.all([
-    call<Found[]>("search_things", { p_q: term, p_limit: 24 }, false),
+    call<Found[]>("search_things", { p_q: term, p_limit: 24 }, false).then(async (r) => {
+      if (!r.ok || r.data.length) return r;
+      const again = await firstTry(term, async (q) => { const next = await call<Found[]>("search_things", { p_q: q, p_limit: 24 }, false), hits = next.ok ? next.data.filter((h) => !otherHouse(q, h.name)) : []; return hits.length ? { ok: true as const, data: hits } : null; });
+      return again?.got ?? r;
+    }),
     call<NameMatch[]>("my_match", { p_names: [term] }, false),
     list ? cityNamed(String(list).slice(0, 120)).catch(() => null) : null,
   ]);

@@ -16,7 +16,7 @@ const wasClosed = (username: string) => { try { return sessionStorage.getItem(CL
 /** The first time on Home, by email and with Google alike: a photo and a username (Alex, 31 Dec 2026). Closed without either, it stands behind the bell. Who never said their name is asked that first, and again the next time. */
 export function Welcome({ named, name, username, photo }: WelcomeAsk) {
   const router = useRouter(), box = useRef<HTMLDialogElement>(null), [typed, setTyped] = useState<string | null>(null), [error, setError] = useState<string | null>(null), [busy, start] = useTransition();
-  const now = typed ?? username, any = !!photo || now.trim().toLowerCase() !== username;
+  const now = typed ?? username;
   const gone = useRef(false);
   // Not over something they opened meanwhile, and not again in this tab once closed: then it comes the next time.
   useEffect(() => { if (!gone.current && !document.querySelector("dialog[open]") && !wasClosed(username)) box.current?.showModal(); }, [username]);
@@ -27,7 +27,7 @@ export function Welcome({ named, name, username, photo }: WelcomeAsk) {
   };
   const save = (e: FormEvent) => {
     e.preventDefault();
-    if (!any || busy) return;
+    if (busy) return;
     setError(null);
     start(async () => {
       if (now.trim().toLowerCase() !== username) {
@@ -49,7 +49,7 @@ export function Welcome({ named, name, username, photo }: WelcomeAsk) {
               <input required minLength={3} maxLength={30} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-label="Your username" aria-invalid={!!error} value={now} onChange={(e) => { setTyped(e.target.value); setError(null); }} className="min-h-13 min-w-0 flex-1 bg-transparent pl-0.5 text-base text-ink outline-none" />
             </label>
             {error && <p role="alert" className="mt-2.5 text-center text-sm font-medium text-bad">{error}</p>}
-            <button type="submit" disabled={busy} className={`btn mt-2.5 w-full ${any && !busy ? "" : "opacity-50"}`}>Done</button>
+            <button type="submit" disabled={busy} className={`btn mt-2.5 w-full ${busy ? "opacity-50" : ""}`}>Done</button>
             <button type="button" onClick={() => box.current?.close()} className="mt-1 min-h-11 w-full text-sm font-medium text-mut">Later</button>
           </form>
         ) : <YourName heading={(says) => <h2 className={H2}>{says}</h2>} onDone={() => start(() => router.refresh())} />}
