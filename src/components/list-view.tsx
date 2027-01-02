@@ -23,6 +23,7 @@ import { AfterTick, NoteOpened } from "@/components/after-tick";
 import { NearYou } from "@/components/near-you";
 import { sizeText } from "@/lib/explore";
 import { addWord, countWord, hueVars, listLook } from "@/lib/categories";
+import { Round } from "@/components/profile/round";
 import { AddTo } from "@/components/make/add-panel";
 import { SuggestTo, Waiting } from "@/components/make/suggest-to";
 import { ListMenu } from "@/components/list-menu";
@@ -127,6 +128,8 @@ export function ListView({ list, ours = null }: { list: List; /** Its boxes tick
           {own && <p className="mt-1 text-sm text-mut">Part of <Link href={whole} className="tap-tall relative font-medium text-acc">{list.name}</Link></p>}
           {!own && list.partOf && <p className="mt-1 text-sm text-mut">Part of <Link href={listHref(list.partOf.slug)} className="tap-tall relative font-medium text-acc">{list.partOf.name}</Link></p>}
           {list.concerts > 0 && <p className="mt-1 text-sm text-mut">{!list.yoursFirst && `${list.total.toLocaleString("en")} on it, `}{list.concerts.toLocaleString("en")} {list.concerts === 1 ? "concert" : "concerts"}</p>}
+          {/* Somebody else made it. */}
+          {!own && list.about.by.kind === "person" && !list.mine && !list.left && !list.guest && <p className="mt-1.5 flex min-w-0 items-center gap-2 text-sm text-mut"><Round name={list.about.by.name} username={list.about.by.url?.replace(/^\/u\//, "")} photo={list.makerPhoto} size={22} /><span className="truncate">by {list.about.by.url ? <Link href={list.about.by.url} className="tap-tall relative font-medium text-ink">{list.about.by.name}</Link> : list.about.by.name}</span></p>}
           {/* Whose list it follows, where somebody chose what is on it. "World Heritage" says it by itself. */}
           {!own && list.mark !== null && list.about.source?.org && <p className="mt-1 flex items-center gap-1 text-sm text-mut"><span className="truncate">Source: {list.about.source.org}</span>
             {onInstagram(list.about.source.url) && <InstagramLogo size={16} role="img" aria-label="on Instagram" className="shrink-0" />}</p>}

@@ -68,16 +68,14 @@ export function CountOpen({ id }: { id: string }) {
   return null;
 }
 
-const PILL = "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-cl bg-card px-4 text-[15px] font-semibold";
-/** On a photo. */
-const DARK = "border-transparent! bg-black/45! text-white backdrop-blur";
-export function MapPill({ dark = false }: { dark?: boolean }) {
+const PILL = "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-transparent bg-[color-mix(in_srgb,var(--c0)_80%,transparent)] px-4 text-[15px] font-semibold";
+export function MapPill() {
   const { open, flip } = useContext(MapOpen);
-  return <button type="button" aria-expanded={open} onClick={flip} className={`${PILL} ${dark ? DARK : ""} ${open ? (dark ? "border-white!" : "border-ink!") : ""}`}><MapTrifold size={18} aria-hidden />Map</button>;
+  return <button type="button" aria-expanded={open} onClick={flip} className={`${PILL} ${open ? "border-ink!" : ""}`}><MapTrifold size={18} aria-hidden />Map</button>;
 }
 export function MapBox({ children }: { children: ReactNode }) { return useContext(MapOpen).open ? <div className="mb-3">{children}</div> : null; }
 
-export const ShareButton = ({ path, name, dark = false }: { path: string; name: string; dark?: boolean }) => <button type="button" onClick={() => void sharePath(path, name)} className={`${PILL} ${dark ? DARK : ""}`}><Export size={18} aria-hidden />Share</button>;
+export const ShareButton = ({ path, name }: { path: string; name: string }) => <button type="button" onClick={() => void sharePath(path, name)} className={PILL}><Export size={18} aria-hidden />Share</button>;
 
 export function ReportLink({ id }: { id: string }) {
   const box = useRef<HTMLDialogElement>(null);
@@ -97,27 +95,23 @@ function OpenFinished({ list, on }: { list: OpenInfo; on: string[] }) {
   }, [n, total, list]);
   return open ? <FinishedPanel name={list.name} line={`All ${total.toLocaleString("en")}`} badge={{ ...list.face, pieces: total }} onClose={() => setOpen(false)}><SaveBar list={list} look="join" /></FinishedPanel> : null;
 }
-/** How far they are: a large number and a bar. */
-export function CountLine({ done, total, word, children }: { done: number; total: number; word: string; children?: ReactNode }) {
-  return (
-    <>
-      <div className="flex items-end justify-between gap-3">
-        <p role="status" className="text-lg text-mut"><b className="font-display text-[44px] font-semibold leading-none tracking-[-0.03em] text-ink desk:text-[60px]">{done.toLocaleString("en")}</b> of {total.toLocaleString("en")} {word}</p>{children}
-      </div>
-      <div aria-hidden className="mt-3 h-2 overflow-hidden rounded-full bg-rg"><div className="h-full rounded-full bg-done transition-[width]" style={{ width: `${total ? Math.min(100, (done / total) * 100) : 0}%` }} /></div>
-    </>
-  );
-}
-export function OpenCount({ list, children }: { list: OpenInfo; children?: ReactNode }) {
-  const on = useOpenTicks(list.id);
-  return <CountLine done={doneOf(list, on)} total={totalOf(list, on)} word={list.word}>{children}</CountLine>;
-}
-
 /** "2 of 6 visited", beside the button of a visual list. */
 export const SmallCount = ({ done, total, word }: { done: number; total: number; word: string }) => <p role="status" className="min-w-0 flex-1 truncate text-[15px] text-mut"><b className="font-display text-xl font-semibold text-ink">{done.toLocaleString("en")}</b> of {total.toLocaleString("en")} {word}</p>;
-export function OpenSmall({ list }: { list: OpenInfo }) {
-  const on = useOpenTicks(list.id);
-  return <SmallCount done={doneOf(list, on)} total={totalOf(list, on)} word={list.word} />;
+/**
+ * How far they are and the one button that keeps it. It comes with the first tick or as soon as somebody reads on, so the first screen is only
+ * the list itself; on a list that fits on one screen it is there at once.
+ */
+export function KeepBar({ list }: { list: OpenInfo }) {
+  const on = useOpenTicks(list.id), n = doneOf(list, on), [read, setRead] = useState(false);
+  useEffect(() => {
+    const look = () => { if (window.scrollY > 160 || document.documentElement.scrollHeight <= window.innerHeight + 160) setRead(true); };
+    look();
+    window.addEventListener("scroll", look, { passive: true });
+    return () => window.removeEventListener("scroll", look);
+  }, []);
+  const shown = n > 0 || read || list.signedIn;
+  // Always there for who listens to the page or comes back from another browser to save.
+  return <div className={`transition-opacity ${shown ? "" : "pointer-events-none opacity-0 has-[:focus-visible]:opacity-100"}`}><GlassBar tabs={list.signedIn} count={<SmallCount done={n} total={totalOf(list, on)} word={list.word} />}><SaveBar list={list} look="small" /></GlassBar></div>;
 }
 /** Stays at the bottom of a visual list: how far you are, and the one button. */
 export const GlassBar = ({ count, tabs, children }: { count: ReactNode; /** The tabs of the app stand below it. */ tabs: boolean; children: ReactNode }) => (
