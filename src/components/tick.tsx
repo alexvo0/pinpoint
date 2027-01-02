@@ -17,7 +17,7 @@ import { useOpen } from "@/lib/open-ticks";
 import type { LogInput } from "@/lib/log-input";
 import type { Via } from "@/lib/data";
 import type { Way } from "@/lib/ways";
-import { keepAndSend, takeBack, tickNow, useWaiting } from "@/lib/waiting";
+import { drawSoon, keepAndSend, takeBack, tickNow, useWaiting } from "@/lib/waiting";
 
 /**
  * Tap ticks (a log without a date). Hold opens the log for this thing.
@@ -40,8 +40,8 @@ const PILL = "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15
 const PillBox = ({ on }: { on: boolean }) => (on ? <Check size={18} weight="bold" aria-hidden /> : <span aria-hidden className="size-[18px] rounded-[6px] border-2 border-[#6B6E7B]" />);
 const pillWord = (counted?: string) => (counted === "visited" || !counted ? "Been here" : counted[0].toUpperCase() + counted.slice(1));
 const Box = ({ on }: { on: boolean }) => <span className={`inline-flex size-[26px] items-center justify-center rounded-tick border-2 transition-colors ${on ? "ticked" : "border-ring text-transparent"}`}><Check size={16} weight="bold" /></span>;
-type TickProps = { entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; /** It has a date or more, so it is never taken off without asking. */ full?: boolean; listId?: string; via?: Via | null; way?: Way | null; /** On a list of venues: what a tick says they saw there. Seen something else before is a visit of its own. */ saw?: string | null; /** plus: to add it to your list. none: everything here is yours, only the details. */ look?: "box" | "plus" | "none" | "pill"; /** How its category counts, for the word on a pill: "seen". */ pill?: string; onTicked?: (on: boolean) => void };
-function OwnTick({ entityId, done, logged, name, rating: before = null, full = false, listId, via: other = null, way = null, saw = null, look = "box", pill, onTicked }: TickProps) {
+type TickProps = { /** It lost its star: a tick says that it had one when they went. */ had?: boolean; entityId: string; done: boolean; logged: boolean; name: string; rating?: number | null; /** It has a date or more, so it is never taken off without asking. */ full?: boolean; listId?: string; via?: Via | null; way?: Way | null; /** On a list of venues: what a tick says they saw there. Seen something else before is a visit of its own. */ saw?: string | null; /** plus: to add it to your list. none: everything here is yours, only the details. */ look?: "box" | "plus" | "none" | "pill"; /** How its category counts, for the word on a pill: "seen". */ pill?: string; onTicked?: (on: boolean) => void };
+function OwnTick({ entityId, done, logged, name, rating: before = null, full = false, listId, via: other = null, way = null, saw = null, had = false, look = "box", pill, onTicked }: TickProps) {
   const [why, setWhy] = useState(false);
   const [freshHere, setFreshHere] = useState(false), row = useFresh();
   // Filled in below the row while adding: the row itself is not read again there.
@@ -126,6 +126,13 @@ function OwnTick({ entityId, done, logged, name, rating: before = null, full = f
     // At once, not together with the answer: the pencil and "Add date or photo" are there with the tick.
     setFresh(!bare);
     told(true);
+    if (had) return start(async () => {
+      setState({ on: true, own: true });
+      const ok = await fetch("/details/had", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ list: listId, entity: entityId }) }).then((r) => r.ok, () => false);
+      if (!ok) return missed(true);
+      start(() => onTicked?.(true));
+      drawSoon();
+    });
     const sent = tickNow({ entity: entityId, name, log, way });
     if (sent) {
       void sent.then((r) => {

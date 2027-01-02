@@ -114,3 +114,18 @@ export function daysAgo(day: string, today: string): string {
   if (n < 14) return `${n} days ago`;
   return `${Math.floor(n / 7)} weeks ago`;
 }
+
+/** What a thing had and lost, by the list it was on: a star until 2026. `yours`: you went in time, so it still counts for you there. */
+export type ThingPast = { list: string; had: string; until: number; yours: boolean };
+/** "Michelin Guide: Had a star until 2026". What it has less of now stays, with a line for before. */
+export function withPast(rows: AboutRow[], past: ThingPast[]): AboutRow[] {
+  if (!past.length) return rows;
+  const p = past.find((p) => rows.some((r) => r.value === p.had)) ?? past[0], value = `${p.had} until ${p.until}`;
+  if (rows.some((r) => r.value === p.had)) return rows.map((r) => (r.value === p.had ? { ...r, value } : r));
+  return [...rows.slice(0, 1), { label: "Before", value }, ...rows.slice(1)];
+}
+/** "It had a star when you went", below the list it counts for. */
+export function wentInTime(past: ThingPast[], list: string): string | null {
+  const p = past.find((p) => p.list === list && p.yours);
+  return p ? `It ${p.had.charAt(0).toLowerCase()}${p.had.slice(1)} when you went` : null;
+}

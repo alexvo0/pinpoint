@@ -6,7 +6,7 @@ import { photoUrl } from "@/lib/images";
 import { createClient } from "@/lib/supabase/server";
 import { todayHere } from "@/lib/today";
 
-export type Notice = { id: string; kind: "approved" | "declined" | "taken_down" | "followers" | "suggested" | "joined" | "invited" | "used" | "not_used" | "given" | "visual" | "left_off" | "moved"; n: number; /** The place that was left off. */ thing: string | null; /** Why a list was not approved. */ reason: string | null; list: { id: string; name: string; slug: string } };
+export type Notice = { id: string; kind: "approved" | "declined" | "taken_down" | "followers" | "suggested" | "joined" | "invited" | "used" | "not_used" | "given" | "visual" | "left_off" | "moved" | "renewed"; /** Of a new version of a list: how many of it they have, and how that is counted. */ been?: number; category?: string | null; word?: string | null; n: number; /** The place that was left off. */ thing: string | null; /** Why a list was not approved. */ reason: string | null; list: { id: string; name: string; slug: string } };
 /** They closed the question for a photo and a username. */ type OwnProfile = { kind: "profile"; id: string };
 type Said = { /** "Yesterday" */ when: string; /** Of the last seven days. */ week: boolean; /** Not seen before. */ fresh: boolean };
 export type News = Said & ({ kind: "yes"; id: string; username: string; name: string; photo: string | null } | OwnProfile | Notice);

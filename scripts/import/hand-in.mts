@@ -35,6 +35,7 @@ export function check(file: WaitingFile): string[] {
   const groups = new Set(file.groups.map((g) => g.key)), tags = new Set(file.questions.filter((q) => q.kind === "tag").map((q) => q.key));
   if (!file.key || !file.name || !file.things.length) problems.push("A key, a name and things are needed");
   if (file.questions.filter((q) => q.kind === "score").length > 1) problems.push("One question about the score at most");
+  if (file.edition !== undefined && !(Number.isInteger(file.edition) && file.edition > 1990 && file.edition < 2100)) problems.push("The edition is a year");
   for (const q of file.questions) if (q.kind === "score" && !q.options.includes(q.start)) problems.push(`${q.key}: starts with something that is not an option`);
   for (const t of file.things) {
     const id = `${t.source} ${t.key}`;
@@ -58,6 +59,7 @@ export function openRules(c: WaitingFile["check"]): string[] {
   if (c?.picked_by && !c.picked_url) open.push("picked_url");
   if (!c?.changes?.trim()) open.push("changes");
   if (typeof c?.missing !== "boolean") open.push("missing");
+  if (c?.renews?.length && c.leaves === undefined) open.push("leaves");
   return open;
 }
 
@@ -112,7 +114,7 @@ async function inTransaction(db: Client, file: WaitingFile): Promise<HandedIn | 
   );
 
   // A newer version takes the place of the one that waits, with the answers given so far.
-  const about = { category: file.category, ...(file.under && { under: file.under }), ...(file.yoursFirst && { yours_first: true }), ...(file.takesHosts && { takes_hosts: true }), ...(file.takesMissing && { takes_missing: true }), ...(file.tickWord && { tick_word: file.tickWord }), ...(file.asks && { asks: file.asks }), ...(file.icon && { icon: file.icon }), ...(file.hue && { hue: file.hue }), ...(file.themes && { themes: file.themes }), ...(file.words && { words: file.words }), ...(file.quiet && { quiet: true }), ...(file.fixes && { fixes: true }), ...(file.partOf && { part_of: file.partOf, famous: file.famous ?? false }), ...(file.check && { check: file.check }), credit: { attribution: file.credit.attribution, licence: file.credit.licence, url: file.credit.sourceUrl }, description: file.description, order: file.order, score: file.score };
+  const about = { category: file.category, ...(file.under && { under: file.under }), ...(file.yoursFirst && { yours_first: true }), ...(file.takesHosts && { takes_hosts: true }), ...(file.takesMissing && { takes_missing: true }), ...(file.tickWord && { tick_word: file.tickWord }), ...(file.asks && { asks: file.asks }), ...(file.icon && { icon: file.icon }), ...(file.hue && { hue: file.hue }), ...(file.themes && { themes: file.themes }), ...(file.words && { words: file.words }), ...(file.quiet && { quiet: true }), ...(file.fixes && { fixes: true }), ...(file.edition && { edition: file.edition, ...(file.things.some((t) => t.rank) && { ranks: Object.fromEntries(file.things.flatMap((t) => (t.rank ? [[`${t.source} ${t.key}`, t.rank]] : []))) }) }), ...(file.partOf && { part_of: file.partOf, famous: file.famous ?? false }), ...(file.check && { check: file.check }), credit: { attribution: file.credit.attribution, licence: file.credit.licence, url: file.credit.sourceUrl }, description: file.description, order: file.order, score: file.score };
   const first = { groups: Object.fromEntries(file.groups.flatMap((g) => (g.start ? [[g.key, g.start]] : []))), ...(file.newUnder && { under: file.newUnder }) };
   const row = [kind, file.source, file.builtAt, about, kind === "new" ? file.questions : [], kind === "new" ? file.groups : [], file.cities].map((v) => (typeof v === "string" ? v : JSON.stringify(v)));
   let id = open?.id;
@@ -213,15 +215,16 @@ async function update(db: Client, id: string, list: string, last: Draft | undefi
      join public.list_members m on m.list_id = $2 and m.entity_id = i.entity_id and not m.excluded and not m.hosts and not m.pinned
      where i.hosts and not exists (select 1 from public.list_waiting w where w.list_id = m.list_id and w.entity_id = m.entity_id)
      on conflict do nothing`, [id, list]);
-  // Gone: only things that come from this source, and not those looked at before.
+  // Gone: only things that come from this source, and not those looked at before. On a list that changes with the years they go
+  // off it unless somebody keeps them, and what only stays there for who had it is not asked again.
   await db.query(
     `insert into public.list_draft_things (draft_id, source, key, qid, name, place, attributes, change, answer, entity_id)
      select $1, e.source, coalesce(e.natural_key, e.id::text), e.attributes ->> 'wikidata', e.canonical_name,
        concat_ws(', ', (select c.canonical_name from public.containment_edges x join public.entities c on c.id = x.parent_id join public.entity_types t on t.id = c.entity_type_id and t.key = 'city'
          where x.child_id = e.id limit 1), (select c ->> 'name' from jsonb_array_elements(public.thing_countries(e.id)) c limit 1)),
-       case when e.attributes ? 'closed' then jsonb_build_object('closed', e.attributes -> 'closed') else '{}' end, 'gone', 'on', e.id
+       case when e.attributes ? 'closed' then jsonb_build_object('closed', e.attributes -> 'closed') else '{}' end, 'gone', case when (select l.left_rule from public.lists l where l.id = m.list_id) is null then 'on' else 'off' end, e.id
      from public.list_members m join public.entities e on e.id = m.entity_id
-     where m.list_id = $2 and not m.pinned and not m.excluded and e.source in (select distinct source from incoming)
+     where m.list_id = $2 and not m.pinned and not m.excluded and not m.hosts and e.source in (select distinct source from incoming)
        and not exists (select 1 from incoming i where i.entity_id = e.id)
      on conflict do nothing`, [id, list]);
 }

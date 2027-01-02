@@ -7,7 +7,7 @@ import { onInstagram } from "@/lib/list-mark";
 import { PieceBadge } from "@/components/badge";
 import { CategoryTile } from "@/components/icon";
 import { Bar, Count } from "@/components/progress";
-import { ClosedHead, FewLeft, FewSoon, FinishedCard, hueOf, NextList } from "@/components/list-finished";
+import { ClosedHead, FewLeft, LeftRows, FewSoon, FinishedCard, hueOf, NextList } from "@/components/list-finished";
 import { SettleFinished } from "@/components/finished";
 import { doneText, isShort, showsTotal, usualTotal } from "@/lib/total";
 import { BackButton } from "@/components/back-button";
@@ -89,6 +89,7 @@ export function ListView({ list, ours = null }: { list: List; /** Its boxes tick
   // A catalogue that shows what you logged: your list, that you add to.
   const mineOnly = list.yoursFirst && list.filter === "logged" && !list.q;
   if (mineOnly) forRows.own = true;
+  if (list.past) forRows.past = true;
   // On a list you follow, adding goes before looking for something: that search finds what is ticked as well.
   const adds = mineOnly || (list.names > 0 && list.signedIn) || (list.signedIn && list.followed && !list.mine && !list.own && !list.part && !list.fact && list.long && !list.q);
   // Nothing found, and nothing can be added: then it says why, and offers the diary. A list of people says it in its own words.
@@ -211,6 +212,7 @@ export function ListView({ list, ours = null }: { list: List; /** Its boxes tick
         {mineOnly && list.matched > 0 && list.matched < FEW_OF_YOURS && list.sorts.includes("near") && <NearYou list={forRows} done={list.allDone} />}
         {list.cut && <ShowAll count={list.catalogue && !list.q ? null : list.matched} />}
         {list.more != null && <ShowMore from={list.more} />}
+        {list.leaves && <Suspense fallback={<LastPage piece="left">{null}</LastPage>}><Piece name="left"><LeftRows list={list} rows={forRows} /></Piece></Suspense>}
         {list.signedIn && !ours && !list.failed && <AfterTick key={place} offers={list.offersFollow} stays={list.staysWhole} list={{ ...open, id: list.id, part: part?.part?.id ?? null, rule: list.rule, categoryKey: list.categoryKey, word: list.word, way: list.way }} />}
       </div>
     </div>
