@@ -107,7 +107,7 @@ export function HomeRow({ list: l, own = null, count, lines: now = [], scope, pi
           <div className="min-w-0 flex-1 py-2">
             <div className="flex items-center text-base font-medium leading-snug">
               <Link href={listHref(l.slug, own)} draggable={false} className={`min-w-0 desk:hidden ${link}`}>{name}</Link>
-              <Link href={homeHref(l.slug, own, only)} scroll={false} aria-current={on ? "true" : undefined} className={`hidden min-w-0 desk:block ${link}`}>{name}</Link>
+              <Link href={homeHref(l.slug, own, only)} aria-current={on ? "true" : undefined} className={`hidden min-w-0 desk:block ${link}`}>{name}</Link>
               {lines.length > 0 && (
                 <button type="button" aria-expanded={!folded} aria-controls={id} aria-label={`Parts of ${l.name}`} onClick={fold}
                   className="relative z-[1] -my-3 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut hover:text-ink">
@@ -173,7 +173,7 @@ function PartRow({ slug, rule, only, part: p, lit, stops, onTakeOff }: { stops: 
     <li className="group/part">
       <SwipeOff {...(stops ? { left: { does: "unfollow", run: onTakeOff } } : { right: { does: "home", run: onTakeOff } })}>
         <Link href={listHref(slug, p)} draggable={false} className={`flex desk:hidden ${row}`}>{inner}</Link>
-        <Link href={homeHref(slug, p, only)} scroll={false} draggable={false} aria-current={lit ? "true" : undefined}
+        <Link href={homeHref(slug, p, only)} draggable={false} aria-current={lit ? "true" : undefined}
           className={`hidden desk:flex ${row} ${lit ? "bg-tint/50" : "hover:bg-bg"}`}>{inner}</Link>
         <button type="button" aria-label={stops ? `Unfollow ${p.name}` : `Take ${p.name} off Home`} title={stops ? "Unfollow" : "Take off Home"} onClick={onTakeOff}
           className="absolute left-5 top-1/2 hidden size-8 -translate-y-1/2 items-center justify-center rounded-full text-mut opacity-0 hover:bg-segb hover:text-ink focus-visible:opacity-100 group-hover/part:opacity-100 desk:inline-flex">

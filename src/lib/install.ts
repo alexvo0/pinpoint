@@ -14,3 +14,16 @@ export type Device = "iphone" | "android" | "other";
 /** What the browser calls itself. A newer iPad says it is a Mac, which only the browser itself can tell apart. */
 export const deviceOf = (agent: string): Device => (/iPhone|iPod|iPad/.test(agent) ? "iphone" : /Android/.test(agent) ? "android" : "other");
 export const device = (): Device => (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? "iphone" : deviceOf(navigator.userAgent));
+
+const OWN = "own-sign-in";
+/**
+ * The first time the icon is opened on an iPhone, iPad or Mac: swap the sign-in that was copied from Safari for one of its own (src/app/auth/own/route.ts).
+ * Safari's `localStorage` isn't copied, so what is written there says that this icon has done it. Elsewhere the icon and the browser share one sign-in.
+ */
+export async function ownSignIn() {
+  try {
+    if (!isInstalled() || !/^Apple/.test(navigator.vendor) || localStorage.getItem(OWN)) return;
+    const r = await fetch("/auth/own", { method: "POST", cache: "no-store" });
+    if (r.ok) localStorage.setItem(OWN, "1");
+  } catch { /* No connection: the next time it opens. */ }
+}
