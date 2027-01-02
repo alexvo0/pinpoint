@@ -68,7 +68,7 @@ export function aboutFor(key: string | null, a: Attrs, name: string, /** What ha
     : key === "series" ? [["Creator", text(a.creator)], ["Seasons", num(a.seasons)], ["Cast", list(a.cast)]]
     : key === "video_game" ? [["Year", text(a.year)], ["Platforms", list(a.platforms)]]
     : key === "album" || key === "board_game" ? [["Year", text(a.year)], ["Prizes", list(a.awards)]]
-    : key === "book" ? [["First published", a.awards ? null : text(a.year)], ["Prizes", list(a.awards)]]
+    : key === "book" ? [["First published", text(a.year)], ["Prizes", list(a.awards)]]
     : key === "car" ? [["Generations", generations(a.generations)]]
     : key === "lego_set" ? [["Set number", text(a.set_number)], ["Year", text(a.year)], ["Pieces", num(a.pieces)]]
     : key === "food_chain" ? [["Serves", list(a.serves)]]

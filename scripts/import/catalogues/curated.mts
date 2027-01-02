@@ -48,8 +48,8 @@ function prizeBooks(prize: string, catalogueKey: string, expected: Bundle["expec
     catalogueKey,
     entityTypeKey: "book",
     credit: { ...HAND_PICKED, attribution: `Winners of the ${prize}. Identifiers from Wikidata` },
-    // The app sorts books by "year", here the year of the prize.
-    attributes: (row) => ({ author: row.Author, year: number(row["Award year"]) }),
+    // "year" is when the book came out (a translated one in its own language); that of the award stands with the prize.
+    attributes: (row) => ({ author: row.Author, year: number(row.Published) }),
     expected,
   };
 }
@@ -415,7 +415,7 @@ export function withAwards(books: Bundle, rows: Row[]): Bundle {
         name: row.Prize,
         year: Number(row["Award year"]),
       }));
-      return { ...entity, attributes: { ...entity.attributes, year: Math.min(...awards.map((a) => a.year)), awards } };
+      return { ...entity, attributes: { ...entity.attributes, awards } };
     }),
   };
 }
