@@ -2,10 +2,10 @@ import type { ListTicks } from "@/app/details/ticks/route";
 import { plural } from "@/lib/categories";
 
 const num = (n: number) => n.toLocaleString("en");
-/** "126 films". A list of all sorts, or of events (runs, races), says ticks. */
+/** "126 films". A list of all sorts, or of events (runs, races), says logs. */
 export const ticksNoun = (category: string | null, n: number): string => {
   const word = !category || category === "other" || category === "event" ? "things" : plural(category, n);
-  return `${num(n)} ${word === "things" || word === "thing" ? (n === 1 ? "tick" : "ticks") : word}`;
+  return `${num(n)} ${word === "things" || word === "thing" ? (n === 1 ? "log" : "logs") : word}`;
 };
 const and = (w: string[]) => (w.length < 2 ? w.join("") : `${w.slice(0, -1).join(", ")} and ${w.at(-1)}`);
 const some = (n: number, one: string) => (n ? [`${num(n)} ${one}${n === 1 ? "" : "s"}`] : []);

@@ -12,7 +12,7 @@ import { ticksNoun, withThem } from "@/lib/remove-ticks";
 type Of = { listId: string; /** The list or part on screen, as it is called there. */ name: string; category: string | null; /** Only when a part stands there as a list of its own. */ part: string | null; fact: string | null };
 const dayMonth = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
 
-/** "Remove all my ticks" behind the three dots of a list, for when an import went wrong, and "Bring back" for thirty days after (Alex, 2 Jan 2027). `some`: something is ticked, so it can stand there at once. */
+/** "Remove all my logs" behind the three dots of a list, for when an import went wrong, and "Bring back" for thirty days after (Alex, 2 Jan 2027). `some`: something is ticked, so it can stand there at once. */
 export function useRemoveTicks(of: Of & { some: boolean }) {
   const { listId, category, part, fact, some } = of;
   const [ticks, setTicks] = useState<ListTicks | "failed" | null>(null), [ask, setAsk] = useState(false), [, start] = useTransition(), asked = useRef(0);
@@ -36,14 +36,14 @@ export function useRemoveTicks(of: Of & { some: boolean }) {
   const items: MoreItem[] = [
     ...(known?.back ?? []).map((b) => ({ label: `Bring back ${ticksNoun(category, b.n)}`, line: `Until ${dayMonth(b.until)}`, icon: <ArrowCounterClockwise size={21} />, onSelect: () => back(b.id, b.n) })),
     // Last, and gone when all of it is ticked through other logs.
-    ...((known ? known.n > 0 : some) ? [{ label: "Remove all my ticks", icon: <Eraser size={21} />, ends: true, onSelect: () => setAsk(true) }] : []),
+    ...((known ? known.n > 0 : some) ? [{ label: "Remove all my logs", icon: <Eraser size={21} />, ends: true, onSelect: () => setAsk(true) }] : []),
   ];
   return { look, items, sheet: ask && <RemoveTicks {...of} ticks={ticks} onAgain={look} onRemove={off} onClose={() => setAsk(false)} /> };
 }
 
 function RemoveTicks({ name, category, ticks, onAgain, onRemove, onClose }: Of & { ticks: ListTicks | "failed" | null; onAgain: () => void; onRemove: () => void; onClose: () => void }) {
   if (!ticks || ticks === "failed") return (
-    <Sheet title="Remove all my ticks?" sub={name} onClose={onClose}>
+    <Sheet title="Remove all my logs?" sub={name} onClose={onClose}>
       {ticks ? <p className="flex min-h-14 items-center justify-between gap-3 px-1 text-[15px] text-mut">That didn&rsquo;t load.<button type="button" onClick={onAgain} className="min-h-11 font-medium text-acc">Try again</button></p>
         : <div role="status" aria-label="Loading" className="mb-1 h-24 animate-pulse rounded-card bg-segb/60" />}
     </Sheet>

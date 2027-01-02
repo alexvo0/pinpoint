@@ -1,4 +1,4 @@
--- "Remove all my ticks" on a list (Alex, 2 Jan 2027), for when an import went wrong. What goes is kept for thirty days, photos
+-- "Remove all my logs" on a list (Alex, 2 Jan 2027), for when an import went wrong. What goes is kept for thirty days, photos
 -- included, so "Bring back" on that list can undo it.
 set lock_timeout = '8s';
 

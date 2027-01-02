@@ -668,7 +668,7 @@ async function allTicksOff(page: Page) {
   const dots = async (item: RegExp) => { await page.getByRole("button", { name: "More about this list" }).click(); await page.getByRole("menuitem", { name: item }).click({ timeout: 10_000 }); };
   const ticked = page.locator('main button[aria-label$=", done"]:visible');
   await ticked.first().waitFor({ timeout: 10_000 });
-  await dots(/^Remove all my ticks/);
+  await dots(/^Remove all my logs/);
   await page.locator("dialog[open]").getByRole("button", { name: /^Remove \d/ }).click({ timeout: 10_000 });
   await page.getByText(/^\d+ books? removed$/).waitFor({ timeout: 10_000 });
   await ticked.first().waitFor({ state: "detached", timeout: 10_000 });

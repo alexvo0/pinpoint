@@ -48,7 +48,7 @@ export default function PrivacyPage() {
         </>],
         ["How long", <>
           <p>We keep what you add until you delete it. Delete your account in Settings, and your logs, photos and lists go at once. They are gone from our safety copies within about a month.</p>
-          <p>If you remove all your ticks from a list at once, we keep them for thirty days, so you can bring them back.</p>
+          <p>If you remove all your logs from a list at once, we keep them for thirty days, so you can bring them back.</p>
           <p>Two things can stay, without your name: a place you added that others use too, and a copy of your list for people who followed it, with its notes but without your photos.</p>
           <p>Searches that found nothing and how often a list was opened stay for ninety days, without your name. Emails you send us stay for a year at most.</p>
         </>],

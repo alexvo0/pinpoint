@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
-/** What "Remove all my ticks" would do to a list, and what was taken off it before and can still come back. */
+/** What "Remove all my logs" would do to a list, and what was taken off it before and can still come back. */
 export type ListTicks = {
   /** Things, and your logs of them. */ n: number; visits: number; rated: number; dated: number; noted: number; photos: number;
   /** Ticked through another log, so these stay. */ stay: number; /** Lists you follow where the count goes down. */ less: { name: string; n: number }[];

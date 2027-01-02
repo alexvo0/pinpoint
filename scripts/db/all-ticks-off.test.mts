@@ -4,7 +4,7 @@ import path from "node:path";
 import { after, before, beforeEach, test } from "node:test";
 import { Client } from "pg";
 
-// "Remove all my ticks" on a list: what goes, what stays, and that all of it comes back.
+// "Remove all my logs" on a list: what goes, what stays, and that all of it comes back.
 // Needs a server with PostGIS where a throwaway database may be created. Never point it at Supabase.
 const serverUrl = process.env.TEST_DATABASE_URL;
 const options = { skip: serverUrl ? false : "TEST_DATABASE_URL is not set" };
