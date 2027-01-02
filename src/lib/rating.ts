@@ -11,7 +11,7 @@ export const ratingText = (rating: number, outOf: OutOf) => (outOf === 10 ? `${r
 export const ratingWords = (rating: number, outOf: OutOf) =>
   outOf === 10 ? `${rating} out of 10` : `${inStars(rating)} ${inStars(rating) === 1 ? "star" : "stars"}`;
 
-/** Where a finger is on the row of stars, 0 to 10: what the stars fill up to while it slides. */
+/** Where a finger is on the row of stars, 0 to 10. */
 export const slideTo = (x: number, left: number, width: number) => Math.min(10, Math.max(0, ((x - left) / width) * 10));
 /** What that gives once the finger lets go: the left half of a star is a half star. Never nothing. */
 export const slideGives = (at: number) => Math.max(1, Math.ceil(at));

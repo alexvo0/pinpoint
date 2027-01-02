@@ -44,22 +44,12 @@ export function RatingStars({ value, outline = false }: { value: number; outline
   );
 }
 
-/** One of five stars: full, half or empty. `n` is what a full one stands for: 2, 4, 6, 8 or 10. */
-function StarShape({ n, value, size }: { n: number; value: number; size: number }) {
+/** One of five stars: full, half or empty. `n` is what a full one stands for: 2, 4, 6, 8 or 10. `big`: the finger is on it. */
+function StarShape({ n, value, size, big = false }: { n: number; value: number; size: number; big?: boolean }) {
   return (
-    <span className="relative grid place-items-center" aria-hidden>
+    <span className={`relative grid place-items-center motion-safe:transition-transform motion-safe:duration-100 ${big ? "scale-125" : ""}`} aria-hidden>
       <Star size={size} weight={value >= n ? "fill" : "regular"} className={value >= n - 1 ? "text-acc" : "text-ring"} />
       {value === n - 1 && <span className="absolute inset-0 grid place-items-center text-acc [clip-path:inset(0_50%_0_0)]"><Star size={size} weight="fill" /></span>}
-    </span>
-  );
-}
-
-/** A star to slide over, filled from the left as far as the finger is: `part` is 0 to 1. Once it lets go the star settles on a half. */
-function FillStar({ part, size, sliding }: { part: number; size: number; sliding: boolean }) {
-  return (
-    <span className={`relative grid place-items-center ${part > 0 ? "text-acc" : "text-ring"}`} aria-hidden>
-      <Star size={size} />
-      <span className={`absolute inset-0 text-acc ${sliding ? "" : "motion-safe:transition-[clip-path] motion-safe:duration-150"}`} style={{ clipPath: `inset(0 ${100 - part * 100}% 0 0)` }}><Star size={size} weight="fill" /></span>
     </span>
   );
 }
@@ -74,7 +64,7 @@ const stepped = (value: number, by: number, outOf: OutOf) => {
 /**
  * Giving a rating, 1 to 10 with 0 for none: tap, or slide along the row and let go. The left half of a star is a half
  * star. Out of 10 a tap is a whole point and the button beside the rating makes it a half more (Alex, 29 Dec 2026).
- * The stars fill up to the finger while it slides. A slide is never straight, and the browser took a crooked one for
+ * While a finger slides the star below it is larger. A slide is never straight, and the browser took a crooked one for
  * scrolling, so the row keeps the finger unless its first move is clearly up or down (Alex, 2 Jan 2027).
  * `alone`: only the stars, for right after a tick.
  */
@@ -133,7 +123,7 @@ export function RatingInput({ label, value, onChange, alone = false }: { label: 
         }}
         className={`cursor-pointer touch-pan-y select-none rounded-tabs ${outOf === 5 ? `-ml-1 flex ${alone ? "w-[200px]" : "w-[230px]"}` : `grid grid-cols-10 border border-cl bg-segb p-1`}`}>
         {outOf === 5 ? [2, 4, 6, 8, 10].map((n) => (
-          <span key={n} className="grid h-11 flex-1 place-items-center"><FillStar part={Math.min(1, Math.max(0, ((sliding ?? Math.round(value)) - n + 2) / 2))} size={alone ? 32 : 38} sliding={sliding !== null} /></span>
+          <span key={n} className="grid h-11 flex-1 place-items-center"><StarShape n={n} value={Math.round(shown)} size={alone ? 32 : 38} big={sliding !== null && Math.ceil(shown / 2) * 2 === n} /></span>
         )) : Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
           <span key={n} aria-hidden className={`grid h-10 place-items-center text-[15px] font-medium tabular-nums ${n === 1 ? "rounded-l-[11px]" : ""} ${n === Math.floor(shown) ? "rounded-r-[11px] bg-acc text-bg" : n < shown ? "bg-tint text-tk" : "text-mut"}`}>{n}</span>
         ))}
