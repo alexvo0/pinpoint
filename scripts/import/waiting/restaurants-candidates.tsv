@@ -2351,10 +2351,8 @@ curated restaurant/hk/caprice	Q5036241	Caprice	Hong Kong	HK	22.28630	114.15700		
 wikidata Q2900985	Q2900985	Fook Lam Moon	Hong Kong	HK	22.27690	114.17100		1		http://www.fooklammoon-grp.com/	Q8646	
 curated restaurant/hk/forum-restaurant	Q5473081	Forum Restaurant	Hong Kong	HK	22.28130	114.18200		3		http://www.forumrestaurant1977.com/		ours
 wikidata Q6704272	Q6704272	Lung King Heen	Hong Kong	HK	22.28540	114.15940		2		http://www.fourseasons.com/hongkong/dining/restaurants/lung_king_heen/	Q8646	
-curated restaurant/hk/sushi-shikon		Sushi Shikon	Hong Kong	HK	22.27830	114.15860		3				ours
-wikidata Q84942897	Q84942897	Sushi Shikon	Hong Kong	HK	22.28050	114.15790		3		https://sushi-shikon.com/	Q8646	
-curated restaurant/hk/t-ang-court		T'ang Court	Hong Kong	HK	22.27830	114.15860		3				ours
-wikidata Q84941791	Q84941791	T'ang Court	Hong Kong	HK	22.29630	114.16980		3			Q8646	
+curated restaurant/hk/sushi-shikon	Q84942897	Sushi Shikon	Hong Kong	HK	22.27830	114.15860		3				ours
+curated restaurant/hk/t-ang-court	Q84941791	T'ang Court	Hong Kong	HK	22.27830	114.15860		3				ours
 curated restaurant/hk/ta-vie		Ta Vie	Hong Kong	HK	22.27830	114.15860		3				ours
 curated restaurant/the-chairman-hong-kong		The Chairman	Hong Kong	HK	22.28470	114.15250						ours
 curated restaurant/wing-hong-kong		Wing	Hong Kong	HK	22.28470	114.15250						ours
