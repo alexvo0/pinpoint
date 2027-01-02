@@ -51,7 +51,7 @@ async function onServer(...sql: string[]): Promise<void> {
 /** One list per kind that has a page of its own: with parts and without, long, very long, ranked, empty, and somebody's own. */
 const LISTS: [slug: string, category: string, things: number, places: boolean][] = [
   ["countries", "country", 6, false], ["cities", "city", 40, true], ["stadiums", "stadium", 300, true], ["mcdonalds", "mcdonalds", 10_050, true],
-  ["films", "film", 60, false], ["books", "book", 12, false], ["one-city", "museum", 12, true], ["ranked", "restaurant", 50, true], ["cars", "car", 20, false],
+  ["films", "film", 60, false], ["books", "book", 12, false], ["series", "series", 4, false], ["one-city", "museum", 12, true], ["ranked", "restaurant", 50, true], ["cars", "car", 20, false],
   ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["finish", "festival", 8, true], ["ski-resorts", "ski_resort", 60, true], ["birds", "animal", 12, false], ["karting", "karting_track", 9, true], ["runs", "event", 8, false], ["tracks", "race_track", 9, true], ["concert-venues", "stadium", 30, true], ["empty", "stadium", 0, false], ["musicals", "musical", 8, false], ["artists", "artist", 8, false], ["own", "city", 5, true], ["own-public", "city", 5, true], ["own-visual", "city", 5, true], ["own-visual-too", "city", 6, true],
 ];
 
@@ -176,7 +176,7 @@ async function fill(db: Client): Promise<void> {
   await db.query(`update entities set attributes = jsonb_build_object('make', case when split_part(slug, '-', 2)::int <= 12 then 'Citroën' else 'Fiat' end) where slug like 'cars-%'`);
   await db.query("update lists set follow_mode = 'both' where slug = 'cars'");
   // A catalogue: it opens on what they logged, with a button to add.
-  await db.query("update lists set yours_first = true where slug in ('films', 'cars')");
+  await db.query("update lists set yours_first = true where slug in ('films', 'series', 'cars')");
   // One of shows, with names that a file writes a little differently. Noor brought one we don't have, which waits for the back-end.
   await db.query("update lists set yours_first = true, name = 'Musicals' where slug = 'musicals'");
   await db.query("update entities e set canonical_name = n.name from unnest($1::text[]) with ordinality n(name, i) where e.natural_key = 'musicals:' || n.i", [["Hamilton", "Wicked", "Hadestown", "Les Misérables", "The Phantom of the Opera", "The Rocky Horror Show", "Six", "Cabaret"]]);
@@ -258,7 +258,7 @@ async function makeDatabase(): Promise<{ lists: string[]; things: string[]; edit
   };
   // Names to search, as they stand in the bucket: films of which one is known by its own title too.
   const secret = (await db.query<{ secret: string }>("select secret from name_secret")).rows[0].secret;
-  const film = ([name, by, year, original]: [string, string, number, string?], i: number): Name => ({ qid: 900_001 + i, kind: 1, name, by, year, pages: 50, original });
+  const film = ([name, by, year, original, kind = 1]: (typeof NAMES)[number], i: number): Name => ({ qid: 900_001 + i, kind, name, by, year, pages: 50, original });
   for (const [at, file] of toNameFiles("2027-01-01", "titles", NAMES.map(film), secret).files) names.set(`/storage/v1/object/public/names/titles/${at}`, file);
   await db.end();
   return found;
@@ -266,8 +266,8 @@ async function makeDatabase(): Promise<{ lists: string[]; things: string[]; edit
 
 // ── In between: PostgREST, and a stand-in for signing in ─────────────────────────────────────
 const refused: string[] = [], names = new Map<string, Buffer>();
-const NAMES: [name: string, by: string, year: number, original?: string][] = [["Parasite", "Bong Joon-ho", 2019], ["Memories of Murder", "Bong Joon-ho", 2003], ["Seven Samurai", "Akira Kurosawa", 1954], ["The Conformist", "Bernardo Bertolucci", 1970, "Il conformista"],
-  ["Past Lives", "Celine Song", 2023], ["The King of Comedy", "Martin Scorsese", 1982], ["Aftersun", "Charlotte Wells", 2022], ["Left-Handed Girl", "Shih-Ching Tsou", 2025]];
+const NAMES: [name: string, by: string, year: number, original?: string, kind?: number][] = [["Parasite", "Bong Joon-ho", 2019], ["Memories of Murder", "Bong Joon-ho", 2003], ["Seven Samurai", "Akira Kurosawa", 1954], ["The Conformist", "Bernardo Bertolucci", 1970, "Il conformista"],
+  ["Past Lives", "Celine Song", 2023], ["The King of Comedy", "Martin Scorsese", 1982], ["Aftersun", "Charlotte Wells", 2022], ["Left-Handed Girl", "Shih-Ching Tsou", 2025], ["Chernobyl", "Craig Mazin", 2019, undefined, 3]];
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
 function token(role: string, sub?: string): string {
   const body = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ role, sub, aud: "authenticated", iat: 1, exp: 2e9 })}`;
@@ -952,11 +952,11 @@ async function bringMany(page: Page) {
 const LETTERBOXD = {
   "diary.csv": "Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n2020-02-10,Parasite,2019,https://boxd.it/2,4.5,,,2020-02-09\n2024-05-10,Parasite,2019,https://boxd.it/3,5,Yes,,2024-05-09\n2024-06-10,Our Camping Film,2020,https://boxd.it/5,4,,,2024-06-09",
   "reviews.csv": "Date,Name,Year,Letterboxd URI,Rating,Rewatch,Review,Tags,Watched Date\n2020-02-10,Parasite,2019,https://boxd.it/2,4.5,,What a house,,2020-02-09",
-  "watched.csv": "Date,Name,Year,Letterboxd URI\n2020-02-10,Parasite,2019,https://boxd.it/2\n2020-02-10,The Conformist,1970,https://boxd.it/4",
+  "watched.csv": "Date,Name,Year,Letterboxd URI\n2020-02-10,Parasite,2019,https://boxd.it/2\n2020-02-10,Chernobyl,2019,https://boxd.it/7\n2020-02-10,The Conformist,1970,https://boxd.it/4",
   "watchlist.csv": "Date,Name,Year,Letterboxd URI\n2020-02-10,Seven Samurai,1954,https://boxd.it/6",
   "lists/rainy-days.csv": "Letterboxd list export v7\nDate,Name,Tags,URL,Description\n2024-01-02,Rainy days,,https://boxd.it/l,\n\nPosition,Name,Year,URL,Description\n1,Parasite,2019,https://boxd.it/x,\n2,Memories of Murder,2003,https://boxd.it/y,With tea",
 };
-/** Behind the plus: everything of Letterboxd in one file, with switches for what comes along (Alex, 2 Jan 2027). */
+/** Behind the plus: everything of Letterboxd in one file, with a short series among the films, with switches for what comes along (Alex, 2 Jan 2027). */
 async function fromLetterboxd(page: Page) {
   const file = { name: "letterboxd-sam.zip", mimeType: "application/zip", buffer: Buffer.from(zipSync(Object.fromEntries(Object.entries(LETTERBOXD).map(([k, v]) => [k, strToU8(v)])))) };
   await page.locator("[data-log]:visible").first().click();
@@ -966,11 +966,11 @@ async function fromLetterboxd(page: Page) {
   await page.getByText("Tap Export your data").waitFor();
   await page.locator('dialog[open] input[type="file"]').setInputFiles(file);
   const row = (name: RegExp) => page.getByRole("switch", { name });
-  for (const [name, on] of [[/^3 films you saw/, "true"], [/^1 on your watchlist/, "true"], [/^1 review/, "true"], [/^1 list/, "false"]] as const)
+  for (const [name, on] of [[/^4 films you saw/, "true"], [/^1 on your watchlist/, "true"], [/^1 review/, "true"], [/^1 list/, "false"]] as const)
     if ((await row(name).getAttribute("aria-checked", { timeout: 10_000 })) !== on) throw new Error(`${name} is not ${on}`);
   await row(/^1 list/).click();
   await page.getByRole("button", { name: "Add to Films" }).click();
-  await page.getByText("4 films and 1 list added").waitFor({ timeout: 15_000 });
+  await page.getByText("5 and 1 list added").waitFor({ timeout: 15_000 });
   await page.waitForURL(/\/l\/films$/, { timeout: 15_000 });
   for (const name of ["The Conformist", "Our Camping Film"]) await page.locator("main:visible").getByText(name).first().waitFor({ timeout: 10_000 });
   await page.getByRole("button", { name: "Undo" }).click();

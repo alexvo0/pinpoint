@@ -25,7 +25,7 @@ const SERIES: { kind: Kind; called: string[]; titles: string[] }[] = [
   { kind: "film", called: ["avengers"], titles: ["The Avengers", "Avengers: Age of Ultron", "Avengers: Infinity War", "Avengers: Endgame"] },
 ];
 const SHORT: [kind: Kind, short: string, title: string][] = [
-  ["film", "tdk", "The Dark Knight"], ["film", "tdkr", "The Dark Knight Rises"], ["film", "ouatih", "Once Upon a Time in Hollywood"], ["film", "ouatitw", "Once Upon a Time in the West"], ["film", "eeaao", "Everything Everywhere All at Once"],
+  ["film", "tdk", "The Dark Knight"], ["film", "se7en", "Seven"], ["film", "tdkr", "The Dark Knight Rises"], ["film", "ouatih", "Once Upon a Time in Hollywood"], ["film", "ouatitw", "Once Upon a Time in the West"], ["film", "eeaao", "Everything Everywhere All at Once"],
   ["film", "t2", "Terminator 2: Judgment Day"], ["film", "twbb", "There Will Be Blood"], ["film", "ncfom", "No Country for Old Men"], ["film", "wows", "The Wolf of Wall Street"],
   ["series", "got", "Game of Thrones"], ["series", "hotd", "House of the Dragon"], ["series", "himym", "How I Met Your Mother"], ["series", "tbbt", "The Big Bang Theory"], ["series", "bcs", "Better Call Saul"], ["series", "tlou", "The Last of Us"], ["series", "iasip", "It's Always Sunny in Philadelphia"],
   ["video_game", "gta 5", "Grand Theft Auto V"], ["video_game", "gta v", "Grand Theft Auto V"], ["video_game", "rdr2", "Red Dead Redemption 2"], ["video_game", "rdr 2", "Red Dead Redemption 2"], ["video_game", "botw", "The Legend of Zelda: Breath of the Wild"], ["video_game", "tlou", "The Last of Us"],
