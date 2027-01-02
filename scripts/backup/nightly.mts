@@ -53,6 +53,14 @@ export async function nightly(db: Client, store: Store, now = new Date()): Promi
   if (gone.length) await store.remove(gone.flatMap(({ path }) => [path, path.replace(/\/([0-9a-f-]{36})\./, "/small-$1.")]).map((f) => `list-photos/${f}`));
   await db.query(`update public.list_merges set saved = null where saved is not null and merged_at < $1::timestamptz - interval '${KEEP_DAYS} days'`, [now]);
 
+  // The same for ticks taken off a whole list ("Remove all my logs"), unless a photo came back. Only files in somebody's own folder.
+  const { rows: off } = await db.query(`select distinct p ->> 'storage_path' as path from public.removed_ticks t, jsonb_array_elements((t.saved -> 'photos') || (t.saved -> 'way_photos')) p
+    where t.removed_at < $1::timestamptz - interval '${KEEP_DAYS} days' and split_part(p ->> 'storage_path', '/', 1) = t.user_id::text
+      and not exists (select 1 from public.log_photos l where l.storage_path = p ->> 'storage_path') and not exists (select 1 from public.way_photos l where l.storage_path = p ->> 'storage_path')
+      and exists (select 1 from storage.objects o where o.bucket_id = 'log-photos' and o.name = p ->> 'storage_path')`, [now]);
+  if (off.length) await store.remove(off.map(({ path }) => `log-photos/${path}`));
+  await db.query(`delete from public.removed_ticks where removed_at < $1::timestamptz - interval '${KEEP_DAYS} days'`, [now]);
+
   const oldest = new Date(now.getTime() - KEEP_DAYS * 86_400_000).toISOString().slice(0, 10);
   const old = [...await files(db, BUCKET, "rows/"), ...await files(db, BUCKET, "gone/")].filter((f) => f.split("/")[1].slice(0, 10) <= oldest);
   if (old.length) await store.remove(old.map((f) => `${BUCKET}/${f}`));

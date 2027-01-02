@@ -95,6 +95,7 @@ export const LEFT_OUT: Record<string, string[]> = {
   "how often a list was opened, kept for ninety days": ["list_days"],
   "small notes that come up again by themselves": ["first_steps", "first_profile", "list_photos_loose", "things_left"],
   "a list that was merged into another, for thirty days; the list itself is in the copies of before": ["list_merges"],
+  "ticks somebody took off a whole list, for thirty days; they are in the copies of before": ["removed_ticks"],
   "what Undo needs right after an import, gone after a day, and what Wikidata said about a name": ["imports", "new_name_looks"],
   "searches that found nothing, gone after ninety days": ["missed_searches", "missed_secret"],
   "which things of a list stand in the files of the bucket shelves (scripts/shelves): only things nobody did anything with": ["shelves", "shelf_counts", "shelf_places"],
