@@ -1,0 +1,1599 @@
+{
+ "key": "best-picture-years",
+ "name": "Best Picture winners: the year of the film",
+ "list": "best-picture-winners",
+ "fixes": true,
+ "source": "Wikidata",
+ "credit": {
+  "attribution": "Years from Wikidata",
+  "licence": "CC0-1.0",
+  "sourceUrl": "https://www.wikidata.org/"
+ },
+ "builtAt": "2027-01-02",
+ "category": {
+  "key": "film"
+ },
+ "questions": [],
+ "groups": [],
+ "cities": [],
+ "things": [
+  {
+   "source": "curated",
+   "key": "film/one-battle-after-another-2025",
+   "qid": "Q117085614",
+   "name": "One Battle After Another",
+   "place": "Best Picture 2026",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2025
+   },
+   "score": 2026
+  },
+  {
+   "source": "curated",
+   "key": "film/anora-2024",
+   "qid": "Q123185887",
+   "name": "Anora",
+   "place": "Best Picture 2025",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2024
+   },
+   "score": 2025
+  },
+  {
+   "source": "curated",
+   "key": "film/oppenheimer-2023",
+   "qid": "Q108839994",
+   "name": "Oppenheimer",
+   "place": "Best Picture 2024",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2023
+   },
+   "score": 2024
+  },
+  {
+   "source": "curated",
+   "key": "film/everything-everywhere-all-at-once-2022",
+   "qid": "Q83808444",
+   "name": "Everything Everywhere All at Once",
+   "place": "Best Picture 2023",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2022
+   },
+   "score": 2023
+  },
+  {
+   "source": "curated",
+   "key": "film/coda-2021",
+   "qid": "Q104686893",
+   "name": "CODA",
+   "place": "Best Picture 2022",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2021
+   },
+   "score": 2022
+  },
+  {
+   "source": "curated",
+   "key": "film/nomadland-2020",
+   "qid": "Q61740820",
+   "name": "Nomadland",
+   "place": "Best Picture 2021",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2020,
+    "released": "2020"
+   },
+   "score": 2021
+  },
+  {
+   "source": "curated",
+   "key": "film/parasite-2019",
+   "qid": "Q61448040",
+   "name": "Parasite",
+   "place": "Best Picture 2020",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2019
+   },
+   "score": 2020
+  },
+  {
+   "source": "curated",
+   "key": "film/green-book-2018",
+   "qid": "Q48673898",
+   "name": "Green Book",
+   "place": "Best Picture 2019",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2018
+   },
+   "score": 2019
+  },
+  {
+   "source": "curated",
+   "key": "film/the-shape-of-water-2017",
+   "qid": "Q26698156",
+   "name": "The Shape of Water",
+   "place": "Best Picture 2018",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2017
+   },
+   "score": 2018
+  },
+  {
+   "source": "curated",
+   "key": "film/moonlight-2016",
+   "qid": "Q21527875",
+   "name": "Moonlight",
+   "place": "Best Picture 2017",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2016
+   },
+   "score": 2017
+  },
+  {
+   "source": "curated",
+   "key": "film/spotlight-2015",
+   "qid": "Q18154496",
+   "name": "Spotlight",
+   "place": "Best Picture 2016",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2015
+   },
+   "score": 2016
+  },
+  {
+   "source": "curated",
+   "key": "film/birdman-or-the-unexpected-virtue-of-ignorance-2014",
+   "qid": "Q13255497",
+   "name": "Birdman or (The Unexpected Virtue of Ignorance)",
+   "place": "Best Picture 2015",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2014
+   },
+   "score": 2015
+  },
+  {
+   "source": "curated",
+   "key": "film/12-years-a-slave-2013",
+   "qid": "Q3023357",
+   "name": "12 Years a Slave",
+   "place": "Best Picture 2014",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2013
+   },
+   "score": 2014
+  },
+  {
+   "source": "curated",
+   "key": "film/argo-2012",
+   "qid": "Q59653",
+   "name": "Argo",
+   "place": "Best Picture 2013",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2012
+   },
+   "score": 2013
+  },
+  {
+   "source": "curated",
+   "key": "film/the-artist-2011",
+   "qid": "Q171861",
+   "name": "The Artist",
+   "place": "Best Picture 2012",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2011
+   },
+   "score": 2012
+  },
+  {
+   "source": "curated",
+   "key": "film/the-king-s-speech-2010",
+   "qid": "Q160060",
+   "name": "The King's Speech",
+   "place": "Best Picture 2011",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2010
+   },
+   "score": 2011
+  },
+  {
+   "source": "curated",
+   "key": "film/the-hurt-locker-2009",
+   "qid": "Q183066",
+   "name": "The Hurt Locker",
+   "place": "Best Picture 2010",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2008,
+    "released": "2008"
+   },
+   "score": 2010
+  },
+  {
+   "source": "curated",
+   "key": "film/slumdog-millionaire-2008",
+   "qid": "Q125076",
+   "name": "Slumdog Millionaire",
+   "place": "Best Picture 2009",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2008
+   },
+   "score": 2009
+  },
+  {
+   "source": "curated",
+   "key": "film/no-country-for-old-men-2007",
+   "qid": "Q183081",
+   "name": "No Country for Old Men",
+   "place": "Best Picture 2008",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2007
+   },
+   "score": 2008
+  },
+  {
+   "source": "curated",
+   "key": "film/the-departed-2006",
+   "qid": "Q172975",
+   "name": "The Departed",
+   "place": "Best Picture 2007",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2006
+   },
+   "score": 2007
+  },
+  {
+   "source": "curated",
+   "key": "film/crash-2005",
+   "qid": "Q188000",
+   "name": "Crash",
+   "place": "Best Picture 2006",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2004,
+    "released": "2004"
+   },
+   "score": 2006
+  },
+  {
+   "source": "curated",
+   "key": "film/million-dollar-baby-2004",
+   "qid": "Q184255",
+   "name": "Million Dollar Baby",
+   "place": "Best Picture 2005",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2004
+   },
+   "score": 2005
+  },
+  {
+   "source": "curated",
+   "key": "film/the-lord-of-the-rings-the-return-of-the-king-2003",
+   "qid": "Q131074",
+   "name": "The Lord of the Rings: The Return of the King",
+   "place": "Best Picture 2004",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2003
+   },
+   "score": 2004
+  },
+  {
+   "source": "curated",
+   "key": "film/chicago-2002",
+   "qid": "Q189889",
+   "name": "Chicago",
+   "place": "Best Picture 2003",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2002
+   },
+   "score": 2003
+  },
+  {
+   "source": "curated",
+   "key": "film/a-beautiful-mind-2001",
+   "qid": "Q164103",
+   "name": "A Beautiful Mind",
+   "place": "Best Picture 2002",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2001
+   },
+   "score": 2002
+  },
+  {
+   "source": "curated",
+   "key": "film/gladiator-2000",
+   "qid": "Q128518",
+   "name": "Gladiator",
+   "place": "Best Picture 2001",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 2000
+   },
+   "score": 2001
+  },
+  {
+   "source": "curated",
+   "key": "film/american-beauty-1999",
+   "qid": "Q25139",
+   "name": "American Beauty",
+   "place": "Best Picture 2000",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1999
+   },
+   "score": 2000
+  },
+  {
+   "source": "curated",
+   "key": "film/shakespeare-in-love-1998",
+   "qid": "Q182944",
+   "name": "Shakespeare in Love",
+   "place": "Best Picture 1999",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1998
+   },
+   "score": 1999
+  },
+  {
+   "source": "curated",
+   "key": "film/titanic-1997",
+   "qid": "Q44578",
+   "name": "Titanic",
+   "place": "Best Picture 1998",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1997
+   },
+   "score": 1998
+  },
+  {
+   "source": "curated",
+   "key": "film/the-english-patient-1996",
+   "qid": "Q63026",
+   "name": "The English Patient",
+   "place": "Best Picture 1997",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1996
+   },
+   "score": 1997
+  },
+  {
+   "source": "curated",
+   "key": "film/braveheart-1995",
+   "qid": "Q162729",
+   "name": "Braveheart",
+   "place": "Best Picture 1996",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1995
+   },
+   "score": 1996
+  },
+  {
+   "source": "curated",
+   "key": "film/forrest-gump-1994",
+   "qid": "Q134773",
+   "name": "Forrest Gump",
+   "place": "Best Picture 1995",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1994
+   },
+   "score": 1995
+  },
+  {
+   "source": "curated",
+   "key": "film/schindler-s-list-1993",
+   "qid": "Q483941",
+   "name": "Schindler's List",
+   "place": "Best Picture 1994",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1993
+   },
+   "score": 1994
+  },
+  {
+   "source": "curated",
+   "key": "film/unforgiven-1992",
+   "qid": "Q104137",
+   "name": "Unforgiven",
+   "place": "Best Picture 1993",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1992
+   },
+   "score": 1993
+  },
+  {
+   "source": "curated",
+   "key": "film/the-silence-of-the-lambs-1991",
+   "qid": "Q133654",
+   "name": "The Silence of the Lambs",
+   "place": "Best Picture 1992",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1991
+   },
+   "score": 1992
+  },
+  {
+   "source": "curated",
+   "key": "film/dances-with-wolves-1990",
+   "qid": "Q20456",
+   "name": "Dances With Wolves",
+   "place": "Best Picture 1991",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1990
+   },
+   "score": 1991
+  },
+  {
+   "source": "curated",
+   "key": "film/driving-miss-daisy-1989",
+   "qid": "Q211373",
+   "name": "Driving Miss Daisy",
+   "place": "Best Picture 1990",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1989
+   },
+   "score": 1990
+  },
+  {
+   "source": "curated",
+   "key": "film/rain-man-1988",
+   "qid": "Q188845",
+   "name": "Rain Man",
+   "place": "Best Picture 1989",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1988
+   },
+   "score": 1989
+  },
+  {
+   "source": "curated",
+   "key": "film/the-last-emperor-1987",
+   "qid": "Q212775",
+   "name": "The Last Emperor",
+   "place": "Best Picture 1988",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1987
+   },
+   "score": 1988
+  },
+  {
+   "source": "curated",
+   "key": "film/platoon-1986",
+   "qid": "Q190643",
+   "name": "Platoon",
+   "place": "Best Picture 1987",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1986
+   },
+   "score": 1987
+  },
+  {
+   "source": "curated",
+   "key": "film/out-of-africa-1985",
+   "qid": "Q208266",
+   "name": "Out of Africa",
+   "place": "Best Picture 1986",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1985
+   },
+   "score": 1986
+  },
+  {
+   "source": "curated",
+   "key": "film/amadeus-1984",
+   "qid": "Q190956",
+   "name": "Amadeus",
+   "place": "Best Picture 1985",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1984
+   },
+   "score": 1985
+  },
+  {
+   "source": "curated",
+   "key": "film/terms-of-endearment-1983",
+   "qid": "Q185071",
+   "name": "Terms of Endearment",
+   "place": "Best Picture 1984",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1983
+   },
+   "score": 1984
+  },
+  {
+   "source": "curated",
+   "key": "film/gandhi-1982",
+   "qid": "Q202211",
+   "name": "Gandhi",
+   "place": "Best Picture 1983",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1982
+   },
+   "score": 1983
+  },
+  {
+   "source": "curated",
+   "key": "film/chariots-of-fire-1981",
+   "qid": "Q207921",
+   "name": "Chariots of Fire",
+   "place": "Best Picture 1982",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1981
+   },
+   "score": 1982
+  },
+  {
+   "source": "curated",
+   "key": "film/ordinary-people-1980",
+   "qid": "Q503313",
+   "name": "Ordinary People",
+   "place": "Best Picture 1981",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1980
+   },
+   "score": 1981
+  },
+  {
+   "source": "curated",
+   "key": "film/kramer-vs-kramer-1979",
+   "qid": "Q193577",
+   "name": "Kramer vs. Kramer",
+   "place": "Best Picture 1980",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1979
+   },
+   "score": 1980
+  },
+  {
+   "source": "curated",
+   "key": "film/the-deer-hunter-1978",
+   "qid": "Q201674",
+   "name": "The Deer Hunter",
+   "place": "Best Picture 1979",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1978
+   },
+   "score": 1979
+  },
+  {
+   "source": "curated",
+   "key": "film/annie-hall-1977",
+   "qid": "Q233464",
+   "name": "Annie Hall",
+   "place": "Best Picture 1978",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1977
+   },
+   "score": 1978
+  },
+  {
+   "source": "curated",
+   "key": "film/rocky-1976",
+   "qid": "Q188652",
+   "name": "Rocky",
+   "place": "Best Picture 1977",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1976
+   },
+   "score": 1977
+  },
+  {
+   "source": "curated",
+   "key": "film/one-flew-over-the-cuckoo-s-nest-1975",
+   "qid": "Q171669",
+   "name": "One Flew Over the Cuckoo's Nest",
+   "place": "Best Picture 1976",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1975
+   },
+   "score": 1976
+  },
+  {
+   "source": "curated",
+   "key": "film/the-godfather-part-ii-1974",
+   "qid": "Q184768",
+   "name": "The Godfather Part II",
+   "place": "Best Picture 1975",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1974
+   },
+   "score": 1975
+  },
+  {
+   "source": "curated",
+   "key": "film/the-sting-1973",
+   "qid": "Q62665",
+   "name": "The Sting",
+   "place": "Best Picture 1974",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1973
+   },
+   "score": 1974
+  },
+  {
+   "source": "curated",
+   "key": "film/the-godfather-1972",
+   "qid": "Q47703",
+   "name": "The Godfather",
+   "place": "Best Picture 1973",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1972
+   },
+   "score": 1973
+  },
+  {
+   "source": "curated",
+   "key": "film/the-french-connection-1971",
+   "qid": "Q220735",
+   "name": "The French Connection",
+   "place": "Best Picture 1972",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1971
+   },
+   "score": 1972
+  },
+  {
+   "source": "curated",
+   "key": "film/patton-1970",
+   "qid": "Q217220",
+   "name": "Patton",
+   "place": "Best Picture 1971",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1970
+   },
+   "score": 1971
+  },
+  {
+   "source": "curated",
+   "key": "film/midnight-cowboy-1969",
+   "qid": "Q61696",
+   "name": "Midnight Cowboy",
+   "place": "Best Picture 1970",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1969
+   },
+   "score": 1970
+  },
+  {
+   "source": "curated",
+   "key": "film/oliver-1968",
+   "qid": "Q141359",
+   "name": "Oliver",
+   "place": "Best Picture 1969",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1968
+   },
+   "score": 1969
+  },
+  {
+   "source": "curated",
+   "key": "film/in-the-heat-of-the-night-1967",
+   "qid": "Q622240",
+   "name": "In the Heat of the Night",
+   "place": "Best Picture 1968",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1967
+   },
+   "score": 1968
+  },
+  {
+   "source": "curated",
+   "key": "film/a-man-for-all-seasons-1966",
+   "qid": "Q218999",
+   "name": "A Man for All Seasons",
+   "place": "Best Picture 1967",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1966
+   },
+   "score": 1967
+  },
+  {
+   "source": "curated",
+   "key": "film/the-sound-of-music-1965",
+   "qid": "Q60072",
+   "name": "The Sound of Music",
+   "place": "Best Picture 1966",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1965
+   },
+   "score": 1966
+  },
+  {
+   "source": "curated",
+   "key": "film/my-fair-lady-1964",
+   "qid": "Q201215",
+   "name": "My Fair Lady",
+   "place": "Best Picture 1965",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1964
+   },
+   "score": 1965
+  },
+  {
+   "source": "curated",
+   "key": "film/tom-jones-1963",
+   "qid": "Q313315",
+   "name": "Tom Jones",
+   "place": "Best Picture 1964",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1963
+   },
+   "score": 1964
+  },
+  {
+   "source": "curated",
+   "key": "film/lawrence-of-arabia-1962",
+   "qid": "Q228186",
+   "name": "Lawrence of Arabia",
+   "place": "Best Picture 1963",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1962
+   },
+   "score": 1963
+  },
+  {
+   "source": "curated",
+   "key": "film/west-side-story-1961",
+   "qid": "Q273704",
+   "name": "West Side Story",
+   "place": "Best Picture 1962",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1961
+   },
+   "score": 1962
+  },
+  {
+   "source": "curated",
+   "key": "film/the-apartment-1960",
+   "qid": "Q270510",
+   "name": "The Apartment",
+   "place": "Best Picture 1961",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1960
+   },
+   "score": 1961
+  },
+  {
+   "source": "curated",
+   "key": "film/ben-hur-1959",
+   "qid": "Q180098",
+   "name": "Ben-Hur",
+   "place": "Best Picture 1960",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1959
+   },
+   "score": 1960
+  },
+  {
+   "source": "curated",
+   "key": "film/gigi-1958",
+   "qid": "Q577757",
+   "name": "Gigi",
+   "place": "Best Picture 1959",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1958
+   },
+   "score": 1959
+  },
+  {
+   "source": "curated",
+   "key": "film/the-bridge-on-the-river-kwai-1957",
+   "qid": "Q188718",
+   "name": "The Bridge on the River Kwai",
+   "place": "Best Picture 1958",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1957
+   },
+   "score": 1958
+  },
+  {
+   "source": "curated",
+   "key": "film/around-the-world-in-80-days-1956",
+   "qid": "Q696057",
+   "name": "Around the World in 80 Days",
+   "place": "Best Picture 1957",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1956
+   },
+   "score": 1957
+  },
+  {
+   "source": "curated",
+   "key": "film/marty-1955",
+   "qid": "Q237116",
+   "name": "Marty",
+   "place": "Best Picture 1956",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1955
+   },
+   "score": 1956
+  },
+  {
+   "source": "curated",
+   "key": "film/on-the-waterfront-1954",
+   "qid": "Q211372",
+   "name": "On the Waterfront",
+   "place": "Best Picture 1955",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1954
+   },
+   "score": 1955
+  },
+  {
+   "source": "curated",
+   "key": "film/from-here-to-eternity-1953",
+   "qid": "Q207588",
+   "name": "From Here to Eternity",
+   "place": "Best Picture 1954",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1953
+   },
+   "score": 1954
+  },
+  {
+   "source": "curated",
+   "key": "film/the-greatest-show-on-earth-1952",
+   "qid": "Q641061",
+   "name": "The Greatest Show on Earth",
+   "place": "Best Picture 1953",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1952
+   },
+   "score": 1953
+  },
+  {
+   "source": "curated",
+   "key": "film/an-american-in-paris-1951",
+   "qid": "Q747570",
+   "name": "An American in Paris",
+   "place": "Best Picture 1952",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1951
+   },
+   "score": 1952
+  },
+  {
+   "source": "curated",
+   "key": "film/all-about-eve-1950",
+   "qid": "Q200299",
+   "name": "All About Eve",
+   "place": "Best Picture 1951",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1950
+   },
+   "score": 1951
+  },
+  {
+   "source": "curated",
+   "key": "film/all-the-king-s-men-1949",
+   "qid": "Q817159",
+   "name": "All the King's Men",
+   "place": "Best Picture 1950",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1949
+   },
+   "score": 1950
+  },
+  {
+   "source": "curated",
+   "key": "film/hamlet-1948",
+   "qid": "Q27178",
+   "name": "Hamlet",
+   "place": "Best Picture 1949",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1948
+   },
+   "score": 1949
+  },
+  {
+   "source": "curated",
+   "key": "film/gentleman-s-agreement-1947",
+   "qid": "Q898840",
+   "name": "Gentleman's Agreement",
+   "place": "Best Picture 1948",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1947
+   },
+   "score": 1948
+  },
+  {
+   "source": "curated",
+   "key": "film/the-best-years-of-our-lives-1946",
+   "qid": "Q645094",
+   "name": "The Best Years of Our Lives",
+   "place": "Best Picture 1947",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1946
+   },
+   "score": 1947
+  },
+  {
+   "source": "curated",
+   "key": "film/the-lost-weekend-1945",
+   "qid": "Q237134",
+   "name": "The Lost Weekend",
+   "place": "Best Picture 1946",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1945
+   },
+   "score": 1946
+  },
+  {
+   "source": "curated",
+   "key": "film/going-my-way-1944",
+   "qid": "Q468877",
+   "name": "Going My Way",
+   "place": "Best Picture 1945",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1944
+   },
+   "score": 1945
+  },
+  {
+   "source": "curated",
+   "key": "film/casablanca-1943",
+   "qid": "Q132689",
+   "name": "Casablanca",
+   "place": "Best Picture 1944",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1942,
+    "released": "1942"
+   },
+   "score": 1944
+  },
+  {
+   "source": "curated",
+   "key": "film/mrs-miniver-1942",
+   "qid": "Q478371",
+   "name": "Mrs. Miniver",
+   "place": "Best Picture 1943",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1942
+   },
+   "score": 1943
+  },
+  {
+   "source": "curated",
+   "key": "film/how-green-was-my-valley-1941",
+   "qid": "Q244448",
+   "name": "How Green Was My Valley",
+   "place": "Best Picture 1942",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1941
+   },
+   "score": 1942
+  },
+  {
+   "source": "curated",
+   "key": "film/rebecca-1940",
+   "qid": "Q204212",
+   "name": "Rebecca",
+   "place": "Best Picture 1941",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1940
+   },
+   "score": 1941
+  },
+  {
+   "source": "curated",
+   "key": "film/gone-with-the-wind-1939",
+   "qid": "Q2875",
+   "name": "Gone with the Wind",
+   "place": "Best Picture 1940",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1939
+   },
+   "score": 1940
+  },
+  {
+   "source": "curated",
+   "key": "film/you-can-t-take-it-with-you-1938",
+   "qid": "Q637835",
+   "name": "You Can't Take It with You",
+   "place": "Best Picture 1939",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1938
+   },
+   "score": 1939
+  },
+  {
+   "source": "curated",
+   "key": "film/the-life-of-emile-zola-1937",
+   "qid": "Q738552",
+   "name": "The Life of Emile Zola",
+   "place": "Best Picture 1938",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1937
+   },
+   "score": 1938
+  },
+  {
+   "source": "curated",
+   "key": "film/the-great-ziegfeld-1936",
+   "qid": "Q470218",
+   "name": "The Great Ziegfeld",
+   "place": "Best Picture 1937",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1936
+   },
+   "score": 1937
+  },
+  {
+   "source": "curated",
+   "key": "film/mutiny-on-the-bounty-1935",
+   "qid": "Q329709",
+   "name": "Mutiny on the Bounty",
+   "place": "Best Picture 1936",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1935
+   },
+   "score": 1936
+  },
+  {
+   "source": "curated",
+   "key": "film/it-happened-one-night-1934",
+   "qid": "Q208632",
+   "name": "It Happened One Night",
+   "place": "Best Picture 1935",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1934
+   },
+   "score": 1935
+  },
+  {
+   "source": "curated",
+   "key": "film/cavalcade-1932",
+   "qid": "Q753107",
+   "name": "Cavalcade",
+   "place": "Best Picture 1934",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1933,
+    "released": "1933"
+   },
+   "score": 1934
+  },
+  {
+   "source": "curated",
+   "key": "film/grand-hotel-1931",
+   "qid": "Q246656",
+   "name": "Grand Hotel",
+   "place": "Best Picture 1932",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1932,
+    "released": "1932"
+   },
+   "score": 1932
+  },
+  {
+   "source": "curated",
+   "key": "film/cimarron-1930",
+   "qid": "Q251997",
+   "name": "Cimarron",
+   "place": "Best Picture 1931",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1931,
+    "released": "1931"
+   },
+   "score": 1931
+  },
+  {
+   "source": "curated",
+   "key": "film/all-quiet-on-the-western-front-1929",
+   "qid": "Q272599",
+   "name": "All Quiet on the Western Front",
+   "place": "Best Picture 1930",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1930,
+    "released": "1930"
+   },
+   "score": 1930
+  },
+  {
+   "source": "curated",
+   "key": "film/the-broadway-melody-1928",
+   "qid": "Q463620",
+   "name": "The Broadway Melody",
+   "place": "Best Picture 1930",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1929,
+    "released": "1929"
+   },
+   "score": 1930
+  },
+  {
+   "source": "curated",
+   "key": "film/wings-1927",
+   "qid": "Q272036",
+   "name": "Wings",
+   "place": "Best Picture 1929",
+   "lat": null,
+   "lng": null,
+   "countries": [],
+   "city": null,
+   "aliases": [],
+   "attributes": {
+    "year": 1927,
+    "released": "1927"
+   },
+   "score": 1929
+  }
+ ]
+}
