@@ -18,7 +18,7 @@ export function LookBar({ path, as, children }: { path: string; as: "everyone" |
           <Link href={path} className="btn inline-flex min-h-11! items-center px-5 text-base!">Done</Link>
         </div>
       </div>
-      <div className="pt-14 desk:pt-4" onClickCapture={(e) => { if (!(e.target as Element).closest("button[aria-expanded]")) { e.preventDefault(); e.stopPropagation(); } }}>{children}</div>
+      <div className="pt-14" onClickCapture={(e) => { if (!(e.target as Element).closest("button[aria-expanded]")) { e.preventDefault(); e.stopPropagation(); } }}>{children}</div>
     </>
   );
 }

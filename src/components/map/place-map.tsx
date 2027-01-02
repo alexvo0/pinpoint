@@ -15,7 +15,7 @@ export function PlaceMap({ at, name, done, children }: { at: [lng: number, lat: 
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={`Look around ${name} on the map`}
-        className="relative block h-[190px] w-full overflow-hidden rounded-map border border-edge bg-[var(--sea)] desk:h-[260px]">
+        className="relative block h-[190px] w-full overflow-hidden rounded-map border border-edge bg-[var(--sea)] desk:aspect-[1.6] desk:h-auto">
         {children}
         <span aria-hidden className="absolute bottom-2.5 right-2.5 inline-flex size-11 items-center justify-center rounded-tabs border border-cl bg-card shadow-sm"><ArrowsOut size={20} /></span>
       </button>

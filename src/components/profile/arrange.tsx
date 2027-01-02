@@ -21,6 +21,8 @@ import { afterChoice, type FriendsGet, type OthersGet } from "@/lib/who-sees";
 import { PARTS, pinned, withPart, type Layout, type Part, type Pinned } from "@/lib/profile-layout";
 
 const ROUND = "inline-flex size-11 items-center justify-center rounded-full border border-edge bg-pill hover:bg-segb";
+/** On a computer with its word beside it, on the band. */
+export const WIDE = "desk:h-10 desk:w-auto desk:gap-2 desk:bg-[color-mix(in_srgb,var(--c0)_78%,transparent)] desk:px-4 desk:text-[14.5px] desk:font-medium desk:hover:bg-[var(--c0)]";
 const HEAD = "px-1 text-sm font-medium text-mut", CARD = "rounded-card border border-edge bg-card";
 const NAME: Record<Part, string> = { pins: "Pinned", lists: "My lists", map: "Map of where you’ve been", later: "For later", diary: "Diary" };
 const WHO: Record<Audience, string> = { private: "Only you", friends: "Friends", public: "Everyone" };
@@ -37,10 +39,10 @@ export function ProfileButtons({ share }: { share: ReactNode }) {
   return (
     <>
       {share}
-      <span className="flex gap-2">
-        <button type="button" aria-label="Arrange your profile" title="Arrange your profile" className={ROUND}
-          onClick={() => { window.history.pushState(null, "", "?edit=1"); window.scrollTo(0, 0); }}><SlidersHorizontal size={20} aria-hidden /></button>
-        <Link href="/settings" aria-label="Settings" className={ROUND}><GearSix size={22} aria-hidden /></Link>
+      <span className="flex gap-2 desk:-order-1">
+        <button type="button" aria-label="Arrange your profile" title="Arrange your profile" className={`${ROUND} ${WIDE}`}
+          onClick={() => { window.history.pushState(null, "", "?edit=1"); window.scrollTo(0, 0); }}><SlidersHorizontal size={20} className="desk:size-[17px]" aria-hidden /><span aria-hidden className="hidden desk:inline">Arrange</span></button>
+        <Link href="/settings" aria-label="Settings" className={`${ROUND} desk:hidden`}><GearSix size={22} aria-hidden /></Link>
       </span>
     </>
   );
@@ -124,7 +126,7 @@ function Arrange({ path, who, pins, ...now }: Props) {
   };
 
   return (
-    <div className="mx-auto max-w-2xl pb-4">
+    <div className="mx-auto max-w-2xl pb-4 desk:pt-8">
       <div className="flex min-h-11 items-center justify-between gap-3">
         <h1 className="font-display text-[30px] font-semibold tracking-[-0.03em]">Arrange</h1>
         <button ref={done} type="button" onClick={() => { window.history.replaceState(null, "", window.location.pathname); window.scrollTo(0, 0); }} className="btn min-h-11! px-5 text-base!">Done</button>

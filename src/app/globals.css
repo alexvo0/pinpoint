@@ -34,13 +34,13 @@
   /* The line around a card and the ground of a small button: calm on a page, clear in a panel (.panel). */
   --edge: transparent; --pill: color-mix(in srgb, var(--ink) 6%, transparent);
   /* A computer: the soft ground around the white sheet, the sheet, and what lies on it. --c0 and --b0 are the card and ground of a phone, for what floats. */
-  --c0: #fff; --b0: #F4F4F6; --main: #fff; --fill: #F7F6FB; --side: #F4F2FA; --canvas: linear-gradient(160deg, #EFEBFB 0%, #F4F1FA 42%, #FAF0F6 100%);
+  --c0: #fff; --b0: #F4F4F6; --main: #fff; --fill: #F7F6FB; --side: #F4F2FA; --canvas: linear-gradient(160deg, #EFEBFB 0%, #F4F1FA 42%, #FAF0F6 100%); --todo: #FFE9CF; --todo-ink: #8A4300; --band: linear-gradient(115deg, #E7E0FF, #F6E2F4 60%, #E2EEFF);
   color-scheme: light dark;
 }
 /* Dark: follows the device unless the person chose Light or Dark in Settings (class on <html>). */
 :root.dark {
     --bg: #120E26; --card: #1E1838; --ink: #F6F5FB; --mut: #ADA8C6; --cl: #322A58; --line: #2D2650;
-    --c0: #1E1838; --b0: #120E26; --main: #1A1433; --fill: #241D44; --side: #1F183C; --canvas: linear-gradient(160deg, #17112F, #120E26 60%, #1B1030);
+    --c0: #1E1838; --b0: #120E26; --main: #1A1433; --fill: #241D44; --side: #1F183C; --canvas: linear-gradient(160deg, #17112F, #120E26 60%, #1B1030); --todo: #4B2F12; --todo-ink: #FFC78A; --band: linear-gradient(115deg, #2C2160, #38204E 60%, #1D2C52);
     --acc: #A99CFF; --tint: #33296A; --tk: #D5CEFF; --b1: #705BF5; --b2: #5A44EE;
     --sky: #3D2C94; --sky2: #4A2560; --g1: rgba(62,52,112,.66); --g2: rgba(38,31,74,.52); --ge: rgba(255,255,255,.16);
     --p1: rgba(33,26,62,.9); --pe: rgba(255,255,255,.14); --sea: #17122E; --land: #261F45; --vis: #7A6AE0; --done: #705BF5; --st: #3A3260;
@@ -59,7 +59,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
     --bg: #120E26; --card: #1E1838; --ink: #F6F5FB; --mut: #ADA8C6; --cl: #322A58; --line: #2D2650;
-    --c0: #1E1838; --b0: #120E26; --main: #1A1433; --fill: #241D44; --side: #1F183C; --canvas: linear-gradient(160deg, #17112F, #120E26 60%, #1B1030);
+    --c0: #1E1838; --b0: #120E26; --main: #1A1433; --fill: #241D44; --side: #1F183C; --canvas: linear-gradient(160deg, #17112F, #120E26 60%, #1B1030); --todo: #4B2F12; --todo-ink: #FFC78A; --band: linear-gradient(115deg, #2C2160, #38204E 60%, #1D2C52);
     --acc: #A99CFF; --tint: #33296A; --tk: #D5CEFF; --b1: #705BF5; --b2: #5A44EE;
     --sky: #3D2C94; --sky2: #4A2560; --g1: rgba(62,52,112,.66); --g2: rgba(38,31,74,.52); --ge: rgba(255,255,255,.16);
     --p1: rgba(33,26,62,.9); --pe: rgba(255,255,255,.14); --sea: #17122E; --land: #261F45; --vis: #7A6AE0; --done: #705BF5; --st: #3A3260;
@@ -206,9 +206,9 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 
 /* Item page: photo behind the top, solid to 38% and gone at 82%, over the category's soft colour. */
 .photo-top { height: clamp(208px, 27vh, 250px); -webkit-mask: linear-gradient(#000 38%, transparent 82%); mask: linear-gradient(#000 38%, transparent 82%); }
-@media (min-width: 1000px) { .photo-top { height: 250px; } }
+@media (min-width: 1000px) { .photo-top { left: auto; width: 62%; height: 100%; -webkit-mask: linear-gradient(to right, transparent, #000 55%); mask: linear-gradient(to right, transparent, #000 55%); } }
 .photo-head { margin-top: clamp(74px, 11.5vh, 108px); }
-@media (min-width: 1000px) { .photo-head { margin-top: 108px; } }
+@media (min-width: 1000px) { .photo-head { margin-top: 0; } }
 
 /* List-row flags: small and faded (Alex, 22 Dec). A list of countries shows them at full strength. */
 .flag-soft { opacity: .55; filter: saturate(.7); }

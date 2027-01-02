@@ -1,5 +1,6 @@
 import type { Counts, HomeList } from "@/lib/data";
 import type { ListLook } from "@/lib/categories";
+import type { MadeCount } from "@/lib/made";
 import { groupByTheme, THEMES_FROM, type HomeLayout, type HomeTheme } from "@/lib/home-themes";
 import { followedName, listHref } from "@/lib/list-parts";
 import { isFinished } from "@/lib/total";
@@ -34,4 +35,24 @@ export function onSide(f: (rows: SideRow[]) => void) {
   window.addEventListener(EVENT, go);
   return () => window.removeEventListener(EVENT, go);
 }
-export function forgetSide() { try { localStorage.removeItem(KEY); } catch { /* nothing was kept then */ } }
+
+/** The same for how many lists you made, and what there is to do on them. */
+const MADE = "side-made", TOLD = "pp-made";
+export function keptMade(): MadeCount | null {
+  try {
+    const k = JSON.parse(localStorage.getItem(MADE) ?? "null") as { user: string; made: MadeCount } | null;
+    return k && k.user === localStorage.getItem("me") ? k.made : null;
+  } catch { return null; }
+}
+export function keepMade(made: MadeCount) {
+  try { const user = localStorage.getItem("me"); if (user) localStorage.setItem(MADE, JSON.stringify({ user, made })); } catch { /* no room: then without */ }
+  window.dispatchEvent(new CustomEvent<MadeCount>(TOLD, { detail: made }));
+}
+export function onMade(f: (made: MadeCount) => void) {
+  const go = (e: Event) => f((e as CustomEvent<MadeCount>).detail);
+  window.addEventListener(TOLD, go);
+  return () => window.removeEventListener(TOLD, go);
+}
+/** Asks for it, and tells whoever shows it. */
+export const askMade = (signal?: AbortSignal) => fetch("/side/made", { cache: "no-store", signal }).then((r) => (r.ok ? (r.json() as Promise<MadeCount>) : null)).then((got) => { if (got) keepMade(got); }, () => {});
+export function forgetSide() { try { localStorage.removeItem(KEY); localStorage.removeItem(MADE); } catch { /* nothing was kept then */ } }

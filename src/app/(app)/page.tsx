@@ -15,7 +15,7 @@ import { getFirstSteps } from "@/lib/own-lists-data";
 import { Bell } from "@/components/bell";
 import { getNewsCount } from "@/lib/news";
 import { LoadingRows } from "@/components/loading";
-import { DiaryNow, SideColumn, SideLoading, YourMap } from "@/components/home-side";
+import { DiaryNow, MadeNow, SideColumn, SideLoading, YourMap } from "@/components/home-side";
 import { KeptPage, LastPage, Piece } from "@/components/last-page";
 import { partQuery } from "@/lib/list-parts";
 
@@ -77,7 +77,7 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
 
 /** Comes in after your lists, so they never wait for it. */
 function Beside() {
-  return <div className="space-y-6"><YourMap /><DiaryNow /></div>;
+  return <div className="space-y-6"><YourMap /><Suspense><MadeNow /></Suspense><DiaryNow /></div>;
 }
 
 /** The bell with its number, which nothing on Home waits for. */

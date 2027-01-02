@@ -3,13 +3,15 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, BookBookmark, Compass, GearSix, Heart, House, Plus, SlidersHorizontal, UsersThree } from "@phosphor-icons/react";
+import { Bell, BookBookmark, Compass, GearSix, Heart, House, NotePencil, Plus, SlidersHorizontal, UsersThree } from "@phosphor-icons/react";
 import { useGoing } from "@/components/going";
 import { CategoryTile } from "@/components/icon";
 import { openLog } from "@/components/log-host";
 import { Round } from "@/components/profile/round";
 import { FIND_ID } from "@/lib/explore";
-import { keepSide, keptSide, onSide, type SideRow } from "@/lib/side";
+import { askMade, keepSide, keptMade, keptSide, onMade, onSide, type SideRow } from "@/lib/side";
+import type { MadeCount } from "@/lib/made";
+import { NewsPanel } from "@/components/news-panel";
 
 export type SideMe = { name: string; username: string; photo: string | null };
 /** The page of a list somebody made, or an invitation, for who came through a link and has no account: nothing around it but the list. */
@@ -48,10 +50,24 @@ function useMyLists(me: boolean, at: number, path: string) {
   return rows;
 }
 
+/** How many lists you made and what there is to do on them: a line of its own for who makes lists. */
+function useMade(me: boolean, at: number) {
+  const [made, setMade] = useState<MadeCount | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- what is kept can only be read here, before the first paint
+  useLayoutEffect(() => { if (me) setMade(keptMade()); }, [me]);
+  useEffect(() => onMade(setMade), []);
+  useEffect(() => {
+    if (!me || !window.matchMedia("(min-width: 1000px)").matches) return;
+    const stop = new AbortController(), t = setTimeout(() => void askMade(stop.signal), 1200);
+    return () => { clearTimeout(t); stop.abort(); };
+  }, [me, at]);
+  return me ? made : null;
+}
+
 /** The left column of a computer, on every page (Alex, 2 Jan 2027): where you can go, and your lists. Narrow, it is only icons. */
 export function Side({ appName, me, news, at }: { appName: string; me: SideMe | null; news: number; /** When the page was drawn. */ at: number }) {
   const path = usePathname(), to = useGoing(), router = useRouter(), now = to ?? path;
-  const rows = useMyLists(!!me, at, path);
+  const rows = useMyLists(!!me, at, path), made = useMade(!!me, at), [panel, setPanel] = useState(false);
   // "/" opens search from anywhere, unless you're typing.
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -67,13 +83,14 @@ export function Side({ appName, me, news, at }: { appName: string; me: SideMe | 
   const line = "flex items-center justify-center gap-3 rounded-[12px] wide:justify-start";
   const bell = me && (
     <Link href="/notifications" aria-label={news ? `Notifications, ${news} new` : "Notifications"} title="Notifications" aria-current={now === "/notifications" ? "page" : undefined}
-      className={`relative grid size-10 shrink-0 place-items-center rounded-full ${now === "/notifications" ? LIT : "hover:bg-ink/5"}`}>
-      <Bell size={20} weight={now === "/notifications" ? "fill" : "regular"} aria-hidden />
+      data-bell aria-haspopup="dialog" aria-expanded={panel} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || now === "/notifications") return; e.preventDefault(); setPanel(!panel); }}
+      className={`relative grid size-10 shrink-0 place-items-center rounded-full ${panel || now === "/notifications" ? LIT : "hover:bg-ink/5"}`}>
+      <Bell size={20} weight={panel || now === "/notifications" ? "fill" : "regular"} className={panel ? "text-acc" : ""} aria-hidden />
       {news > 0 && <span aria-hidden className="absolute right-0 top-0 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[var(--b2)] px-1 text-[11px] font-semibold text-white">{news > 99 ? "99+" : news}</span>}
     </Link>
   );
   return (
-    <aside data-side data-bar aria-label="Menu" className="sticky top-0 hidden h-dvh w-[76px] shrink-0 flex-col px-2 pb-3 pt-4 desk:flex wide:w-[248px] wide:px-3 wider:w-[276px]">
+    <aside data-side data-bar aria-label="Menu" className="sticky top-0 z-30 hidden h-dvh w-[76px] shrink-0 flex-col px-2 pb-3 pt-4 desk:flex wide:w-[248px] wide:px-3 wider:w-[276px]">
       <div className="mb-3 flex items-center justify-center wide:justify-between wide:px-2.5">
         <Link href="/" aria-label={appName} className="font-display text-[23px] font-semibold lowercase tracking-[-0.03em]"><span aria-hidden className="wide:hidden">{appName[0]}</span><span aria-hidden className="hidden wide:inline">{appName}</span></Link>
         <span className={ONLY_WIDE}>{bell}</span>
@@ -91,7 +108,14 @@ export function Side({ appName, me, news, at }: { appName: string; me: SideMe | 
             </Link>
           );
         })}
+        {made && made.lists > 0 && (
+          <Link href="/made" title="Made by you" aria-current={now === "/made" ? "page" : undefined} className={`relative ${line} h-10 text-[15px] wide:px-2.5 ${now === "/made" ? LIT : "font-medium text-mut hover:bg-ink/5 hover:text-ink"}`}>
+            <NotePencil size={20} weight={now === "/made" ? "fill" : "regular"} className={now === "/made" ? "text-acc" : ""} aria-hidden /><span className="sr-only wide:not-sr-only wide:flex-1">Made by you</span>
+            {made.todo > 0 && <span aria-label={`${made.todo} to do`} className="absolute right-0.5 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--todo)] px-1 text-xs font-semibold text-[var(--todo-ink)] wide:static wide:h-6 wide:min-w-6 wide:text-[13px]">{made.todo}</span>}
+          </Link>
+        )}
       </nav>
+      {panel && <NewsPanel onClose={() => setPanel(false)} />}
       {rows.length > 0 && me ? (
         <div className="mt-3 flex min-h-0 flex-1 flex-col">
           <div className="hidden h-9 shrink-0 items-center justify-between pl-2.5 pr-1 text-[13px] font-medium text-mut wide:flex">

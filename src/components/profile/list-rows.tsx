@@ -10,20 +10,22 @@ import type { ProfileList } from "@/lib/profile";
 
 /** How many show before "See all", so the diary has room too (Alex, 24 Dec 2026). */
 const FEW = 5;
+/** On a computer they stand in two columns. */
+const MORE = 10;
 
 /** The lists someone follows, each with the same counter as on Home. The first few, then all of them. A friend's rows open the comparison (`compareWith` their username). */
 export function ListRows({ lists, who, others = false, compareWith, look }: { lists: ProfileList[]; /** Whose profile this is. */ who: Person; others?: boolean; compareWith?: string; /** Your own lists with something to look at; the page doesn’t wait for it. */ look?: Promise<string[]> }) {
   const [all, setAll] = useState(false);
   return (
-    <ul className="overflow-hidden rounded-card border border-edge bg-card">
-      {(all ? lists : lists.slice(0, FEW)).map((l) => {
+    <ul className="loose overflow-hidden rounded-card border border-edge bg-card desk:grid desk:rounded-none desk:gap-x-8 min-[1360px]:grid-cols-2">
+      {(all ? lists : lists.slice(0, MORE)).map((l, i) => {
         const note = [others && l.yours ? " · You follow it too" : "", l.hidden ? " · Only you see it" : ""].join("");
         return (
-          <li key={l.id} className="relative border-t border-line first:border-t-0">
-            <Link href={compareWith ? `/u/${compareWith}/l/${l.slug}` : `/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4 py-2 hover:bg-bg desk:min-h-[70px] focus-visible:-outline-offset-2">
+          <li key={l.id} className={`relative border-t border-line first:border-t-0 desk:border-b desk:border-t-0 ${!all && i >= FEW ? "hidden desk:block" : ""}`}>
+            <Link href={compareWith ? `/u/${compareWith}/l/${l.slug}` : `/l/${l.slug}`} className="flex min-h-[62px] items-center gap-3.5 px-4 py-2 hover:bg-bg desk:px-1 focus-visible:-outline-offset-2">
               <span className="relative flex shrink-0"><CategoryTile categoryKey={l.categoryKey} look={l.look} />{l.rule.made && <MadeBy who={who} />}</span>
               <span className="min-w-0 flex-1 [li:has([data-look])_&]:pr-9">
-                <span className="line-clamp-2 font-medium leading-snug desk:text-[17px]">{l.name}</span>
+                <span className="line-clamp-2 font-medium leading-snug">{l.name}</span>
                 <OfTotal done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} word={l.word} note={note} />
               </span>
               <CountRing done={l.done} total={l.total} rule={l.rule} categoryKey={l.categoryKey} look={l.look} />
@@ -33,9 +35,9 @@ export function ListRows({ lists, who, others = false, compareWith, look }: { li
         );
       })}
       {lists.length > FEW && (
-        <li className="border-t border-line">
+        <li className={`border-t border-line desk:col-span-full desk:border-t-0 ${lists.length > MORE ? "" : "desk:hidden"}`}>
           <button type="button" aria-expanded={all} onClick={() => setAll(!all)}
-            className="flex min-h-[52px] w-full items-center justify-between px-4 font-medium text-acc focus-visible:-outline-offset-2">
+            className="flex min-h-[52px] w-full items-center justify-between px-4 font-medium text-acc desk:justify-start desk:gap-2 desk:px-1 focus-visible:-outline-offset-2">
             {all ? "Show less" : `See all ${lists.length}`}
             <CaretDown size={16} aria-hidden className={`text-mut transition-transform ${all ? "rotate-180" : ""}`} />
           </button>
