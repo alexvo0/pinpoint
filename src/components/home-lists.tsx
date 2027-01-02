@@ -24,7 +24,23 @@ const CARD = "card desk:-mx-4 [&>li:first-child>div>[data-swipe]]:rounded-t-[17p
 /** A row: a list, or one part of it when that is all you follow. Several parts stand below the row of their list, which counts them together. */
 type Row = { key: string; list: HomeList; part: PartRef | null };
 /** What a chip narrows your lists down to. */
-type Chip = { key: string; name: string; theme: HomeTheme | null; has: (l: HomeList) => boolean };
+export type Chip = { key: string; name: string; theme: HomeTheme | null; has: (l: HomeList) => boolean };
+
+/** What the lists on Home can be narrowed down to: pills above them on a computer, the menu of the title on a phone. In the address as `?show=`, with commas between several. */
+export function homeChips(all: HomeList[], themes: HomeTheme[], layout: HomeLayout): Chip[] {
+  const lists = all.filter((l) => l.onHome), groups = groupByTheme(lists, themes), kinds = [...new Set(lists.flatMap((l) => asCategory(l.category) ?? []))];
+  // Folded themes do the same.
+  if (lists.length < THEMES_FROM || (groups.length > 1 && themesAs(layout) === "folded")) return [];
+  if (groups.length > 1) return groups.flatMap(({ theme: t, ids }) => (t ? [{ key: t.key, name: t.name, theme: t, has: (l: HomeList) => ids.includes(l.id) || l.themes.includes(t.id) }] : []));
+  return kinds.length > 1 ? kinds.map((k) => ({ key: k, name: headingOf(k), theme: groups[0]?.theme ?? null, has: (l: HomeList) => l.category === k })) : [];
+}
+export const chosenIn = (chips: Chip[], show: string | null) => { const keys = show?.split(",") ?? []; return chips.filter((c) => keys.includes(c.key)); };
+/** Nothing has to be read again for it, and coming back from a list shows the same lists. */
+export function showChips(sp: URLSearchParams, keys: string[]) {
+  const q = new URLSearchParams(sp);
+  if (keys.length) q.set("show", keys.join(",")); else q.delete("show");
+  window.history.replaceState(null, "", q.size ? `/?${q}` : "/");
+}
 
 /**
  * Your lists on Home. In several themes: a row of themes, and everything together under a heading per theme. In only one
@@ -42,24 +58,14 @@ export function HomeLists({ lists: all, themes, layout, numbers }: {
   const several = groups.length > 1;
   const as = several ? themesAs(layout) : "none";
   const only = several ? null : groups[0]?.theme ?? null;
-  const kinds = [...new Set(lists.flatMap((l) => asCategory(l.category) ?? []))];
-  // Folded themes do the same as the row of themes.
-  const chips: Chip[] = lists.length < THEMES_FROM || as === "folded" ? [] : several
-    ? groups.flatMap(({ theme: t, ids }) => (t ? [{ key: t.key, name: t.name, theme: t, has: (l: HomeList) => ids.includes(l.id) || l.themes.includes(t.id) }] : []))
-    : kinds.length > 1
-      ? kinds.map((k) => ({ key: k, name: headingOf(k), theme: only, has: (l: HomeList) => l.category === k })) : [];
-  // In the address, so that coming back from a list shows the same lists. Nothing has to be read again for it.
-  const chip = chips.find((c) => c.key === sp.get("show")) ?? null;
-  const choose = (c: Chip | null) => {
-    const q = new URLSearchParams(sp);
-    if (c) q.set("show", c.key); else q.delete("show");
-    window.history.replaceState(null, "", q.size ? `/?${q}` : "/");
-  };
+  const chips = homeChips(all, themes, layout), chosen = chosenIn(chips, sp.get("show"));
+  // With several chosen only what stands under all of them alike, such as Explore, goes without a theme.
+  const chip = chosen.length === 1 ? chosen[0] : null;
 
   const count = ({ list: l, part: p }: Row) => numbers
     && ((p ? numbers.lines.get(l.id)?.find((x) => x.id === p.id) : numbers.counts.get(l.id)) ?? { done: 0, total: 0 });
   const isDone = (r: Row) => { const c = count(r); return !!c && isFinished(c, r.list.rule); };
-  const seen = chip ? lists.filter(chip.has) : lists;
+  const seen = chosen.length ? lists.filter((l) => chosen.some((c) => c.has(l))) : lists;
   // One card keeps the lists of a theme together as well, until somebody chose an order without themes.
   const inThemes = several && layout.themes === null && !chips.length ? groups.flatMap((g) => seen.filter((l) => g.ids.includes(l.id))) : seen;
   const each = inThemes.map((l): Row => ({ key: l.id, list: l, part: l.parts?.length === 1 ? l.parts[0] : null }));
@@ -74,16 +80,16 @@ export function HomeLists({ lists: all, themes, layout, numbers }: {
   return (
     <>
       {chips.length > 0 && (
-        <div role="group" aria-label={several ? "Themes" : "Categories"} className="-mx-4 -mb-0.5 mt-2.5 flex gap-0.5 overflow-x-auto px-4 py-1 [scrollbar-width:none] desk:mx-0 desk:flex-wrap desk:px-0">
+        <div role="group" aria-label={several ? "Themes" : "Categories"} className="-mb-0.5 mt-2.5 hidden gap-0.5 py-1 desk:flex desk:flex-wrap">
           {[null, ...chips].map((c) => (
-            <button key={c?.key ?? ""} type="button" aria-pressed={chip === c} onClick={() => choose(c)}
-              className={`tap-tall inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-[15px] ${chip === c ? "bg-ink/9 font-semibold text-ink" : "font-medium text-mut hover:text-ink"}`}>
+            <button key={c?.key ?? ""} type="button" aria-pressed={c ? chosen.includes(c) : !chosen.length} onClick={() => showChips(sp, c ? [c.key] : [])}
+              className={`tap-tall inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-[15px] ${(c ? chosen.includes(c) : !chosen.length) ? "bg-ink/9 font-semibold text-ink" : "font-medium text-mut hover:text-ink"}`}>
               {c?.name ?? "All"}
             </button>
           ))}
         </div>
       )}
-      {!all.length && !chip ? (
+      {!all.length ? (
         <div className={`${CARD} mt-4 px-4 pb-4 pt-5`}>
           <p className="text-lg font-semibold">What do you like to keep track of?</p>
           <Link href="/start" className="btn mt-4 flex min-h-12 items-center justify-center px-5">Start</Link>
@@ -94,7 +100,7 @@ export function HomeLists({ lists: all, themes, layout, numbers }: {
         </p>
       ) : as === "folded" ? (
         <Folded open={layout.open} groups={groups.map((g) => { const some = going.filter((r) => g.ids.includes(r.list.id)); return { theme: g.theme, n: some.length, rows: rows(some) }; }).filter((g) => g.n > 0)} />
-      ) : as === "headings" && !chip ? (
+      ) : as === "headings" && !chosen.length ? (
         groups.map((g) => {
           const some = going.filter((r) => g.ids.includes(r.list.id));
           return some.length > 0 && (
@@ -105,7 +111,7 @@ export function HomeLists({ lists: all, themes, layout, numbers }: {
           );
         })
       ) : going.length > 0 && <ul className={`${CARD} mt-4`}>{rows(going)}</ul>}
-      {finished.length > 0 && <FinishedCard key={chip?.key} rows={finished.map((r) => ({ key: r.key, href: r.part ? listHref(r.list.slug, r.part) : `/l/${r.list.slug}`, name: followedName(r.list.name, r.list.parts), list: r.list, year: numbers?.counts.get(r.list.id)?.year }))} first={!going.length} />}
+      {finished.length > 0 && <FinishedCard key={sp.get("show")} rows={finished.map((r) => ({ key: r.key, href: r.part ? listHref(r.list.slug, r.part) : `/l/${r.list.slug}`, name: followedName(r.list.name, r.list.parts), list: r.list, year: numbers?.counts.get(r.list.id)?.year }))} first={!going.length} />}
       {unsaid.length > 0 && <SettleFinished ids={unsaid} />}
       {/* One way to the next lists. Making one stands at the top of the page. */}
       {all.length > 0 && <Link href={theme ? `/explore?theme=${theme.key}` : "/explore"} className={MORE}>{theme ? `Explore more in ${theme.name}` : "Explore more lists"}</Link>}
@@ -147,7 +153,7 @@ function FinishedCard({ rows, first }: { rows: { key: string; href: string; name
   return (
     <section aria-label="Finished" className={`card ${first ? "mt-4" : "mt-3"} px-4 pb-4 pt-3.5`}>
       <p className="flex items-center justify-between font-medium">Finished<span className="font-display text-[21px] font-semibold leading-none tracking-[-0.04em]">{rows.length}</span></p>
-      <ul className="mt-2.5 grid grid-cols-3 gap-x-2 gap-y-4">
+      <ul className="mt-2.5 grid grid-cols-3 gap-x-2 gap-y-4 desk:grid-cols-6">
         {(all ? rows : rows.slice(0, BADGES)).map((r) => (
           <li key={r.key}><Link href={r.href} className="flex flex-col items-center rounded-tile text-center text-[13px] leading-tight">
             <Badge categoryKey={r.list.categoryKey} look={r.list.look} size={58} year={r.year} />

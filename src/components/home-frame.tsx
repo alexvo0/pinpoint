@@ -4,6 +4,7 @@ import { Suspense, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Compass, GearSix, MagnifyingGlass, SlidersHorizontal } from "@phosphor-icons/react";
+import { HomeTitle } from "@/components/home-title";
 import { HomeEdit } from "@/components/home-edit";
 import { NewListIcon } from "@/components/new-list-icon";
 import type { HomeList } from "@/lib/data";
@@ -44,7 +45,7 @@ export function HomeFrame({ signedIn, bell, lists, themes, layout, used, childre
   return (
     <>
       <div className="flex min-h-11 items-center justify-between gap-3">
-        <h1 id="my-lists" className="page-title">Your lists</h1>
+        {editing ? <h1 id="my-lists" className="page-title">Your lists</h1> : <HomeTitle signedIn={signedIn} lists={lists} themes={themes} layout={layout} />}
         {editing ? <button type="button" autoFocus={pressed} onClick={stop} className="btn min-h-11 shrink-0 px-5">Done</button> : (
           <nav aria-label="Shortcuts" className="flex shrink-0 gap-2">
             <span className="hidden gap-2 desk:flex">
