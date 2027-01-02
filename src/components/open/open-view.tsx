@@ -10,7 +10,7 @@ import { photoUrl } from "@/lib/images";
 import type { OpenList } from "@/lib/own-lists-data";
 import { ListMap, StillMap } from "@/components/list-map";
 import { Row, type RowList } from "@/components/list-row";
-import { CountOpen, KeepBar, MapBox, MapPill, OpenTicking, ReportLink, ShareButton } from "@/components/open/open-ticking";
+import { CountOpen, KeepBar, MapBox, MapPill, OpenTicking, ReportLink, SaveBar, ShareButton } from "@/components/open/open-ticking";
 import { Round } from "@/components/profile/round";
 
 /** "your visits", "your films": what somebody keeps track of on such a list. */
@@ -60,7 +60,7 @@ export function OpenView({ list, code = null, signedIn = false, preview = null }
       {!preview && !code && <CountOpen id={list.id} />}
       <Letter hue={hueVars(listLook(list.category, { icon: list.icon, hue: list.hue }).hue).tint} by={list.by} maker={list.maker?.username ?? null} photo={photoUrl(list.maker?.photo)} name={list.name} line={list.description} paid={list.paid} asks={!!list.together}
         top={<div className="flex items-center justify-between gap-3">{preview ? <Link href={preview} className="inline-flex min-h-11 items-center font-semibold text-acc">Back to editing</Link> : <><Link href="/explore" className="font-display text-[21px] font-semibold lowercase tracking-[-0.03em]">{APP_NAME}</Link><ShareButton path={path} name={list.name} /></>}</div>}
-        map={{ pill: map && <MapPill />, box }}
+        map={{ pill: <>{map && <MapPill />}{signedIn && !preview && <SaveBar list={info} look="follow" />}</>, box }}
         rows={<ul className={large ? "grid gap-9 desk:gap-11" : "-mx-4 desk:-mx-2"}>{rows.map((r, i) => <Row key={r.id} r={rowOf(r)} list={forRows} i={i} />)}</ul>}
         foot={preview ? null : <div className="mt-6 flex justify-center gap-1 text-sm text-mut">{signedIn ? <span className={link}>{list.by} sees who follows</span> : <Link href="/explore" className={link}>Other lists</Link>}{!code && <ReportLink id={list.id} />}</div>}
         bar={preview ? null : <KeepBar list={info} />} />

@@ -99,20 +99,13 @@ function OpenFinished({ list, on }: { list: OpenInfo; on: string[] }) {
 /** "2 of 6 visited", beside the button of a visual list. */
 export const SmallCount = ({ done, total, word }: { done: number; total: number; word: string }) => <p role="status" className="min-w-0 flex-1 truncate text-[15px] text-mut"><b className="font-display text-xl font-semibold text-ink">{done.toLocaleString("en")}</b> of {total.toLocaleString("en")} {word}</p>;
 /**
- * How far they are and the one button that keeps it. It comes with the first tick or as soon as somebody reads on, so the first screen is only
- * the list itself; on a list that fits on one screen it is there at once.
+ * The one button of a shared list, always in sight (Alex, 2 Jan 2027): Follow by itself as long as nothing is ticked, then how far they are and
+ * the button that keeps it.
  */
 export function KeepBar({ list }: { list: OpenInfo }) {
-  const on = useOpenTicks(list.id), n = doneOf(list, on), [read, setRead] = useState(false);
-  useEffect(() => {
-    const look = () => { if (window.scrollY > 160 || document.documentElement.scrollHeight <= window.innerHeight + 160) setRead(true); };
-    look();
-    window.addEventListener("scroll", look, { passive: true });
-    return () => window.removeEventListener("scroll", look);
-  }, []);
-  const shown = n > 0 || read || list.signedIn;
-  // Always there for who listens to the page or comes back from another browser to save.
-  return <div className={`transition-opacity ${shown ? "" : "pointer-events-none opacity-0 has-[:focus-visible]:opacity-100"}`}><GlassBar tabs={list.signedIn} count={<SmallCount done={n} total={totalOf(list, on)} word={list.word} />}><SaveBar list={list} look="small" /></GlassBar></div>;
+  const on = useOpenTicks(list.id), n = doneOf(list, on), at = list.signedIn ? `${OVER_TABS} desk:bottom-6` : AT_BOTTOM;
+  // One button all along, so it keeps the focus and its pop-up when the count comes beside it.
+  return <div className={`mid fixed inset-x-3 z-30 mx-auto flex items-center rounded-full ${at} ${n > 0 ? "glass min-h-15 max-w-md gap-3 py-1.5 pl-5 pr-1.5" : "pointer-events-none justify-center *:pointer-events-auto"}`}>{n > 0 && <SmallCount key="n" done={n} total={totalOf(list, on)} word={list.word} />}<SaveBar key="b" list={list} look="small" /></div>;
 }
 /** Stays at the bottom of a visual list: how far you are, and the one button. */
 export const GlassBar = ({ count, tabs, children }: { count: ReactNode; /** The tabs of the app stand below it. */ tabs: boolean; children: ReactNode }) => (
@@ -242,13 +235,13 @@ export function SaveBar({ list, look = "bar" }: { list: OpenInfo; /** small: in 
     box.current?.showModal();
   };
   // Came from the browser of another app with "save" in the address: go on where they were.
-  useEffect(() => { if (!second && !inApp(navigator.userAgent) && new URLSearchParams(location.search).get("save") === "1" && !box.current?.open) box.current?.showModal(); }, [second]);
-  const says = look === "follow" ? "Follow" : list.together ? "Join" : list.signedIn ? "Follow" : "Save my list";
+  useEffect(() => { if (!second && !list.signedIn && !inApp(navigator.userAgent) && new URLSearchParams(location.search).get("save") === "1" && !box.current?.open) box.current?.showModal(); }, [second, list.signedIn]);
+  const bare = !on.length, says = list.together ? "Join" : look === "follow" || list.signedIn || bare ? "Follow" : "Save my list";
   const kept = on.length ? `your ${on.length === 1 ? "tick" : `${on.length.toLocaleString("en")} ticks`}` : `track of your ${list.track}`;
   return (
     <>
       <div className={look === "join" ? "mt-5" : small ? "shrink-0" : `${BAR} ${list.signedIn ? OVER_TABS : AT_BOTTOM}`}><button type="button" onClick={open} className={look === "follow" ? "tap-tall relative inline-flex min-h-10 items-center rounded-full bg-tint px-5 text-sm font-semibold text-tk" : `btn rounded-full! px-6 ${small ? "" : look === "join" ? "w-full" : "w-full shadow-xl desk:shadow-none"}`}>{says}</button></div>
-      <SavePanel ref={box} title={list.together ? `Join ${list.name}` : "Save my list"} line={`${list.together ? "You do it together, and" : `Follow ${list.ours ? list.name : "this list"} and`} keep ${kept}`} faces={[{ face: list.face, n: on.length }]} next={next} around />
+      <SavePanel ref={box} title={list.together ? `Join ${list.name}` : bare ? `Follow ${list.ours ? list.name : "this list"}` : "Save my list"} line={bare && !list.together ? `Keep ${kept}` : `${list.together ? "You do it together, and" : `Follow ${list.ours ? list.name : "this list"} and`} keep ${kept}`} kept={bare ? "" : undefined} faces={[{ face: list.face, n: on.length }]} next={next} around />
     </>
   );
 }
