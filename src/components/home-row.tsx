@@ -2,13 +2,12 @@
 
 import { startTransition, useId, useOptimistic, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { CaretDown, X } from "@phosphor-icons/react";
 import { followAgain, setListOnHome, setPartFollow, setPartsFolded, unfollow } from "@/app/actions";
 import { removeUnheld } from "@/app/own-list-actions";
 import type { Scope } from "@/lib/countries";
 import type { Count, HomeList, Leaves } from "@/lib/data";
-import { followedName, listHref, partKey, partQuery, type PartCount, type PartRef } from "@/lib/list-parts";
+import { followedName, listHref, type PartCount, type PartRef } from "@/lib/list-parts";
 import { showsTotal, type TotalRule } from "@/lib/total";
 import { CategoryTile } from "@/components/icon";
 import { Flag } from "@/components/flag";
@@ -25,11 +24,10 @@ import { showToast } from "@/components/toast";
  * follow it. To the left you unfollow it, or your own list is deleted after a question. A computer has both behind three dots.
  * `own`: this part is all you follow of the list, so the row is about that part (a type by its own name, "Ferrari cars"). Of several parts the row counts them together.
  */
-export function HomeRow({ list: l, own = null, count, lines: now = [], scope, pick, part, only }: {
-  list: HomeList; own?: PartRef | null; count?: Count; lines?: PartCount[]; /** Said of a whole list that has parts below it. */ scope?: Scope; pick: string | undefined; part: string | null; /** The theme or category Home is narrowed to. */ only?: string;
+export function HomeRow({ list: l, own = null, count, lines: now = [], scope }: {
+  list: HomeList; own?: PartRef | null; count?: Count; lines?: PartCount[]; /** Said of a whole list that has parts below it. */ scope?: Scope;
 }) {
   const id = useId();
-  const router = useRouter();
   /** What is asked before it goes: who has your list, or why leaving somebody else's is for good. */
   const [ask, setAsk] = useState<ReturnType<typeof heldOf> | Leaves | null>(null);
   const [gone, setGone] = useOptimistic(false);
@@ -38,10 +36,6 @@ export function HomeRow({ list: l, own = null, count, lines: now = [], scope, pi
     const others = some.filter((x) => x.id !== p.id);
     return shown ? [...others, p].sort((a, b) => b.done - a.done || a.name.localeCompare(b.name)) : others;
   });
-  const here = pick === l.slug && (!own || partKey(own) === part);
-  // A line is lit when you look at that part, otherwise the list itself. A folded line can't be.
-  const lit = here && !folded ? lines.find((p) => partKey(p) === part)?.id : undefined;
-  const on = here && !lit;
 
   const fold = () => startTransition(async () => { setFolded(!folded); failed(await setPartsFolded(l.id, !folded)); });
   const show = (p: PartCount, shown: boolean) => startTransition(async () => {
@@ -75,7 +69,6 @@ export function HomeRow({ list: l, own = null, count, lines: now = [], scope, pi
     const { ok, was } = await unfollow(l.id).catch((): Awaited<ReturnType<typeof unfollow>> => ({ ok: false }));
     if (!ok || !was) return failed({ ok: false });
     showToast({ title: left ? "You left" : "Unfollowed", line: l.name, action: left ? undefined : { label: "Undo", run: () => startTransition(async () => failed(await followAgain(l.id, was))) } });
-    if (left) look();
   });
   const remove = () => startTransition(async () => {
     setGone(true);
@@ -83,10 +76,7 @@ export function HomeRow({ list: l, own = null, count, lines: now = [], scope, pi
     if (r.held) return showToast({ title: "This list stays", line: "Somebody follows it now" });
     if (!r.ok) return failed(r);
     showToast({ title: "Deleted", line: l.name });
-    look();
   });
-  // Beside it on a computer stood the list that is gone now.
-  const look = () => { if (pick === l.slug) router.replace("/"); };
   const away: Swipe = l.away === "delete" ? { does: "delete", asks: true, run: () => setAsk(heldOf(l.id)) }
     : l.away !== "unfollow" ? { does: "leave", asks: true, run: () => setAsk(l.away as Leaves) }
     : { does: "unfollow", run: () => (own ? partOff(own) : listAway()) };
@@ -102,12 +92,11 @@ export function HomeRow({ list: l, own = null, count, lines: now = [], scope, pi
         : ask && <AskDelete name={l.name} held={ask} onDelete={remove} onHome={listOff} onClose={() => setAsk(null)} />}
       <div className="group/row relative">
       <SwipeOff left={away} right={home} onStart={l.away === "delete" ? () => askHeld(l.id) : undefined}>
-        <div className={`relative flex min-h-[62px] items-center gap-3.5 px-4 ${on ? "desk:bg-tint/50" : "desk:hover:bg-bg"}`}>
+        <div className={`relative flex min-h-[62px] items-center gap-3.5 px-4 desk:hover:bg-bg`}>
           <CategoryTile categoryKey={l.categoryKey} look={l.look} />
           <div className="min-w-0 flex-1 py-2">
             <div className="flex items-center text-base font-medium leading-snug">
-              <Link href={listHref(l.slug, own)} draggable={false} className={`min-w-0 desk:hidden ${link}`}>{name}</Link>
-              <Link href={homeHref(l.slug, own, only)} aria-current={on ? "true" : undefined} className={`hidden min-w-0 desk:block ${link}`}>{name}</Link>
+              <Link href={listHref(l.slug, own)} draggable={false} className={`min-w-0 ${link}`}>{name}</Link>
               {lines.length > 0 && (
                 <button type="button" aria-expanded={!folded} aria-controls={id} aria-label={`Parts of ${l.name}`} onClick={fold}
                   className="relative z-[1] -my-3 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-mut hover:text-ink">
@@ -116,14 +105,14 @@ export function HomeRow({ list: l, own = null, count, lines: now = [], scope, pi
               )}
             </div>
             {own && !own.own ? (
-              <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut"><PartLine part={own} />{count && <span className="shrink-0"><OfTotal {...count} rule={l.rule} categoryKey={l.categoryKey} word={l.word} /></span>}</span>
-            ) : count && scope && lines.length > 0 ? (
+              <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut"><PartLine part={own} />{count && <span className="shrink-0"><OfTotal bare {...count} rule={l.rule} categoryKey={l.categoryKey} word={l.word} /></span>}</span>
+            ) : count && scope && lines.length > 0 && !folded ? (
               <span className="flex min-w-0 items-center gap-1.5 text-sm text-mut">
                 {scope.code && <Flag code={scope.code} size={16} />}<span className="truncate">{scope.name}</span>
-                <span className="shrink-0"><OfTotal {...count} rule={l.rule} categoryKey={l.categoryKey} word={l.word} /></span>
+                <span className="shrink-0"><OfTotal bare {...count} rule={l.rule} categoryKey={l.categoryKey} word={l.word} /></span>
               </span>
             ) : count ? (
-              <OfTotal {...count} rule={l.rule} categoryKey={l.categoryKey} word={l.word} note={l.parts && !own ? `, ${l.parts.length} parts` : ""} />
+              <OfTotal bare {...count} rule={l.rule} categoryKey={l.categoryKey} word={l.word} note={l.parts && !own ? `, ${l.parts.length} parts` : ""} />
             ) : <span aria-hidden className="my-1 block h-3 w-12 animate-pulse rounded-full bg-off" />}
           </div>
           <CountRing done={count?.done} total={count?.total ?? 0} rule={l.rule} categoryKey={l.categoryKey} look={l.look} />
@@ -138,7 +127,7 @@ export function HomeRow({ list: l, own = null, count, lines: now = [], scope, pi
         <div id={id} inert={folded}
           className={`grid transition-[grid-template-rows] duration-200 motion-reduce:transition-none ${folded ? "grid-rows-[0fr]" : "grid-rows-[1fr]"}`}>
           <ul aria-label={`Parts of ${l.name}`} className="min-h-0 overflow-hidden">
-            {lines.map((p) => <PartRow key={p.id} rule={l.rule} slug={l.slug} only={only} part={p} lit={lit === p.id} stops={!!l.parts} onTakeOff={() => takeOff(p)} />)}
+            {lines.map((p) => <PartRow key={p.id} rule={l.rule} slug={l.slug} part={p} stops={!!l.parts} onTakeOff={() => takeOff(p)} />)}
             <li aria-hidden className="h-2" />
           </ul>
         </div>
@@ -150,16 +139,12 @@ export function HomeRow({ list: l, own = null, count, lines: now = [], scope, pi
 const MENU: Partial<Record<Swipe["does"], string>> = { home: "Take off Home", delete: "Delete list", leave: "Leave list" };
 const LEAVES: Record<Leaves, string> = { gone: "You can\u2019t get it back", link: "You can\u2019t find it again without the link", help: "You won\u2019t help with it any more" };
 
-/** The list on Home itself, for a computer. */
-const homeHref = (slug: string, part: PartRef | null, only?: string) =>
-  `/?${new URLSearchParams({ l: slug, ...(part && { ...partQuery(partKey(part)), own: "1" }), ...(only && { show: only }) })}`;
-
 function failed(res: { ok: boolean } | undefined) {
   if (res && !res.ok) showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
 }
 
 /** A part, small and below its list. Swipe it to the right with a finger, or use the cross with a mouse, to take it off Home. When you follow only parts, `stops`: to the left, and you unfollow it. */
-function PartRow({ slug, rule, only, part: p, lit, stops, onTakeOff }: { stops: boolean; slug: string; rule: TotalRule; only?: string; part: PartCount; lit: boolean; onTakeOff: () => void }) {
+function PartRow({ slug, rule, part: p, stops, onTakeOff }: { stops: boolean; slug: string; rule: TotalRule; part: PartCount; onTakeOff: () => void }) {
   const inner = (
     <>
       <PartLine part={p} className="flex-1" />
@@ -172,9 +157,7 @@ function PartRow({ slug, rule, only, part: p, lit, stops, onTakeOff }: { stops: 
   return (
     <li className="group/part">
       <SwipeOff {...(stops ? { left: { does: "unfollow", run: onTakeOff } } : { right: { does: "home", run: onTakeOff } })}>
-        <Link href={listHref(slug, p)} draggable={false} className={`flex desk:hidden ${row}`}>{inner}</Link>
-        <Link href={homeHref(slug, p, only)} draggable={false} aria-current={lit ? "true" : undefined}
-          className={`hidden desk:flex ${row} ${lit ? "bg-tint/50" : "hover:bg-bg"}`}>{inner}</Link>
+        <Link href={listHref(slug, p)} draggable={false} className={`flex desk:hover:bg-bg ${row}`}>{inner}</Link>
         <button type="button" aria-label={stops ? `Unfollow ${p.name}` : `Take ${p.name} off Home`} title={stops ? "Unfollow" : "Take off Home"} onClick={onTakeOff}
           className="absolute left-5 top-1/2 hidden size-8 -translate-y-1/2 items-center justify-center rounded-full text-mut opacity-0 hover:bg-segb hover:text-ink focus-visible:opacity-100 group-hover/part:opacity-100 desk:inline-flex">
           <X size={14} weight="bold" aria-hidden />

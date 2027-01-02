@@ -8,6 +8,7 @@ import { Tick } from "@/components/tick";
 import { category } from "@/lib/categories";
 import { placeOnMap } from "@/lib/place-line";
 import { askList } from "@/lib/shelf/from-browser";
+import { isComputer, onRow, openRow } from "@/lib/row-open";
 import { createClient } from "@/lib/supabase/client";
 import type { Via } from "@/lib/data";
 import type { OwnPoint } from "@/lib/points";
@@ -66,7 +67,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
   const [moved, setMoved] = useState(false), /** The whole list, on a map that opened on what you logged. */ [wide, setWide] = useState(false);
   const toWide = big && !!all && !wide;
   const [tiles, setTiles] = useState(false);
-  const [hit, setHit] = useState<Hit | null>(null);
+  const [hit, setHit] = useState<Hit | null>(null), /** The row that stands open in the list beside it. */ [at, setAt] = useState<{ id: string; name: string; lng: number; lat: number } | null>(null), sign = useRef<HTMLSpanElement>(null);
   const [things, setThings] = useState<MapThing[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -205,7 +206,10 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
             setMoved(!v.home);
             if (!whole.current) reader.current(v).catch(() => {});
           },
-          onHit: (h) => setHit(h),
+          onHit: (h) => {
+            // Beside the list its row opens, so nothing covers the map. On the large map, or when that row isn't there, a small card tells.
+            if (h?.ids.length === 1 && listId && isComputer() && !box.current?.matches(":modal") && openRow(listId, h.ids[0])) setHit(null); else setHit(h);
+          },
           onTiles: () => setTiles(true),
         });
         if (off) { e.destroy(); return; }
@@ -251,9 +255,15 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
     if (engine.current && view.current) read(view.current, true).catch(() => {});
   }, [rev, read]);
 
+  useEffect(() => (listId ? onRow((row) => {
+    const e = engine.current, spot = row?.listId === listId ? e?.spotOf(row.id) : null;
+    setAt(row && spot ? { id: row.id, name: row.name, lng: spot[0], lat: spot[1] } : null);
+    if (spot) { setHit(null); e!.see(...spot); }
+  }) : undefined), [listId]);
+
   // The pop-up: what was tapped, read when it is tapped.
+  useEffect(() => { engine.current?.setPicked(hit?.ids ?? (at ? [at.id] : [])); }, [hit, at]);
   useEffect(() => {
-    engine.current?.setPicked(hit?.ids ?? []);
     if (!hit) return;
     let on = true;
     (given ? Promise.resolve(given.things.filter((t) => hit.ids.includes(t.id))) : askList(filed, "my_list_things", { p_list_id: Number(listId), p_ids: hit.ids.map(Number) })).then((data) => {
@@ -265,7 +275,11 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
   // Kept beside its place while the map moves: above it, or below when there is no room.
   useLayoutEffect(() => {
     place.current = () => {
-      const c = card.current, b = canvas.current;
+      const c = card.current, b = canvas.current, s = sign.current;
+      if (s && at && engine.current) {
+        const p = engine.current.project(at.lng, at.lat);
+        s.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y + (shapes ? 0 : 16))}px) translateX(-50%)`;
+      }
       if (!c || !b || !hit || !engine.current) return;
       const p = engine.current.project(hit.lng, hit.lat), gap = shapes ? 8 : 16;
       const w = c.offsetWidth, h = c.offsetHeight;
@@ -343,6 +357,7 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
               <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
             </p>
           )}
+          {at && !hit && <span ref={sign} aria-hidden className="pointer-events-none absolute left-0 top-0 max-w-[220px] truncate rounded-full bg-[var(--c0)] px-3 py-1 text-[13px] font-semibold shadow-md">{at.name}</span>}
           {hit && (
             <div ref={card} role="region" aria-label="Selected on the map" aria-live="polite"
               className="absolute left-0 top-0 w-[min(320px,calc(100%-16px))] rounded-card border border-edge bg-card shadow-lg">

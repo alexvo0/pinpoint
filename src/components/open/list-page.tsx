@@ -4,17 +4,17 @@ import { getList, getUser, getWent, listOpts } from "@/lib/data";
 import { getOpen, type OpenList } from "@/lib/own-lists-data";
 import { APP_NAME, SITE_URL } from "@/lib/site";
 import { ListView } from "@/components/list-view";
-import { SaveNow } from "@/components/open/open-ticking";
-import { OpenForMe, OpenView } from "@/components/open/open-view";
+import { CountOpen, SaveNow } from "@/components/open/open-ticking";
+import { OpenView } from "@/components/open/open-view";
 import { oursInfo } from "@/components/open/ours";
 
 type SP = Record<string, string | string[] | undefined>;
 /** These say nothing about what of the list is on screen. */
 const ASIDE = new Set(["t", "save"]);
 
-/** The page of one list. What somebody made looks different to who doesn't follow it yet: a checklist with its maker on top. */
+/** The page of one list. What somebody made looks different to who comes in without an account: a letter with a checklist in it. */
 export async function ListPage({ slug, sp, at }: { slug: string; sp: SP; /** The address on screen, when a list somebody made has another one. */ at?: string }) {
-  const user = await getUser(), plain = !Object.keys(sp).some((k) => !ASIDE.has(k));
+  const user = await getUser();
   if (!user) {
     const open = await getOpen(slug);
     if (open && at && at !== open.path) {
@@ -32,8 +32,7 @@ export async function ListPage({ slug, sp, at }: { slug: string; sp: SP; /** The
   }
   const theirs = list.about.by.kind === "person" && !list.mine && !list.left;
   if (user && theirs && sp.save === "1" && !list.onlyMe) return <SaveNow list={{ id: list.id, name: list.name, code: null }} />;
-  if (user && theirs && plain && !list.followed && !list.onlyMe && !list.cut && list.more == null && !list.failed && list.total > 0) return <OpenForMe list={list} />;
-  return <OursOrView list={list} save={!!user && !theirs && sp.save === "1"} />;
+  return <>{user && theirs && !list.followed && !list.onlyMe && <CountOpen id={list.id} />}<OursOrView list={list} save={!!user && !theirs && sp.save === "1"} /></>;
 }
 
 /** One of our lists, or a part of it as a list of its own. Without an account you tick first and sign in to keep it (Alex, 28 Dec 2026). */

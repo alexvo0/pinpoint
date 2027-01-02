@@ -42,11 +42,11 @@ export function MapFirst({ rows, filed, chips = false }: { rows: MapRow[]; /** L
     <div className="mt-3 desk:mt-4 desk:grid desk:grid-cols-[minmax(320px,400px)_1fr] desk:gap-6">
       <div className="desk:order-2">
         <MapExplorer listId={r.listId} part={r.part} fact={null} rev={r.done} shapes={r.shapes} bounds={WORLD} label={r.name} given={r.given} way={r.way} roam filed={filed.includes(r.listId)}
-          className={`h-[38svh] min-h-[260px] desk:min-h-[420px] ${chips ? "desk:h-[calc(100dvh-222px)]" : "desk:h-[calc(100dvh-176px)]"}`}>
+          className={`h-[38svh] min-h-[260px] desk:min-h-[420px] ${chips ? "desk:h-[calc(100dvh-170px)]" : "desk:h-[calc(100dvh-126px)]"}`}>
           <span className="block h-full animate-pulse bg-[var(--sea)]" />
         </MapExplorer>
       </div>
-      <div className="desk:max-h-[calc(100dvh-222px)] desk:overflow-y-auto">
+      <div className="desk:max-h-[calc(100dvh-170px)] desk:overflow-y-auto">
         {[...new Set(rows.map((x) => x.group))].map((g, i) => (
           <section key={g ?? ""} aria-label={g ?? "Lists on the map"}>
             {g && <h2 className={`mb-2 mt-4 heading ${i ? "" : "desk:mt-0"}`}>{g}</h2>}

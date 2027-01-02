@@ -72,9 +72,9 @@ export function MyLogs({ entityId, name, fields, statusLabels, repeatable, logs,
         ? <Visit key={l.id} log={l} label={label} onOpen={() => fold(l.id)} />
         : <Folded key={l.id} log={l} label={label} onOpen={() => fold(l.id)} />;
   };
-  const section = (title: string, children: ReactNode) => (
+  const section = (title: string, children: ReactNode, end?: ReactNode) => (
     <section ref={box} className="mt-6 scroll-mt-20">
-      <h2 className="mb-2 heading">{title}</h2>
+      <div className="mb-2 flex items-center justify-between gap-3"><h2 className="heading">{title}</h2>{end}</div>
       <div className={CARD}>{children}</div>
     </section>
   );
@@ -95,12 +95,12 @@ export function MyLogs({ entityId, name, fields, statusLabels, repeatable, logs,
           {repeatable && (open === "new"
             ? <div className="px-4 pb-4 pt-1">{head("Another time", true)}<LogForm {...form} fields={fields} another onSaved={added} /></div>
             : (
-              <button type="button" onClick={() => fold("new")} className={`flex min-h-12 w-full items-center gap-2 px-4 text-[15px] font-medium text-acc ${visits.length > 1 ? "" : "border-t border-line"}`}>
+              <button type="button" onClick={() => fold("new")} className={`flex min-h-12 w-full items-center gap-2 px-4 text-[15px] font-medium text-acc desk:hidden ${visits.length > 1 ? "" : "border-t border-line"}`}>
                 <Plus size={15} weight="bold" aria-hidden />Log another time
               </button>
             ))}
         </>
-      ))}
+      ), repeatable && open !== "new" && <button type="button" onClick={() => fold("new")} className="-my-2.5 hidden min-h-11 text-[15px] font-medium text-acc desk:block">Log another time</button>)}
     </>
   );
 }

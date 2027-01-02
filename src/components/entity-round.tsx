@@ -25,7 +25,7 @@ export function PhotoBackdrop({ image, name }: { image: EntityImage; name: strin
       <button type="button" onClick={() => setOpen(true)} aria-label={`Open the photo of ${name}`}
         className="photo-top absolute inset-x-0 top-0 z-0 block focus-visible:outline-none focus-visible:[box-shadow:inset_0_0_0_3px_var(--acc)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src(narrow)} srcSet={sizes.map((s) => `${src(s)} ${s}w`).join(", ")} sizes="(min-width: 768px) 768px, 100vw"
+        <img src={src(narrow)} srcSet={sizes.map((s) => `${src(s)} ${s}w`).join(", ")} sizes="(min-width: 1000px) 60vw, 100vw"
           alt="" className="h-full w-full object-cover" fetchPriority="high"
           style={{ objectPosition: `${pct(image.focus_x)}% ${pct(image.focus_y)}%` }} />
       </button>
@@ -64,7 +64,7 @@ export function EntityRound({ categoryKey }: { categoryKey: string | null }) {
 export function BigIcon({ image, categoryKey, look, deep }: { image: EntityImage | null; categoryKey: string | null; look?: ListLook | null; deep: string }) {
   const drawn = image?.svg_path ? image : null;
   return (
-    <span aria-hidden className={`pointer-events-none absolute opacity-20 ${drawn ? "-bottom-6 -right-6 size-[210px] rotate-[-4deg]" : "-bottom-11 -right-8 rotate-[-10deg]"}`} style={{ color: deep }}>
+    <span aria-hidden className={`pointer-events-none absolute opacity-20 ${drawn ? "-bottom-6 -right-6 size-[210px] rotate-[-4deg] desk:bottom-4 desk:right-12 desk:size-[260px]" : "-bottom-11 -right-8 rotate-[-10deg] desk:-bottom-10 desk:right-10 desk:[&>svg]:size-[300px]"}`} style={{ color: deep }}>
       {drawn ? (
         <svg viewBox={drawn.svg_viewbox ?? "0 0 100 100"} className="size-full">
           <path d={drawn.svg_path!} fill={drawn.kind === "shape" ? "currentColor" : "none"} stroke="currentColor"

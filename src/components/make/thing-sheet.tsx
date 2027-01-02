@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowsLeftRight, Camera, CaretRight, ImageSquare, LockSimple, PencilSimple, X } from "@phosphor-icons/react";
+import { ArrowsLeftRight, Camera, CaretRight, ImageSquare, LockSimple, PencilSimple, Trash, X } from "@phosphor-icons/react";
 import { myPhotosOf, noteOnOwnList, removeListPhoto, swapOnOwnList } from "@/app/own-list-actions";
 import { AddThings } from "@/components/make/add-things";
 import { Sheet } from "@/components/profile/sheet";
@@ -17,7 +17,7 @@ const tile = "flex h-[88px] min-w-[104px] flex-1 flex-col items-center justify-c
 const FAIL = "No connection. Try again.";
 
 /** One thing on a list you make: your tip and photos there, your own log, and what to do when it is the wrong one. Everything saves by itself. */
-export function ThingSheet({ r, list, onLog, onName, onOff, onClose }: { r: OwnRow; list: OwnList; onLog: () => void; onName: () => void; onOff: () => void; onClose: () => void }) {
+export function ThingSheet({ r, list, inRow = false, onLog, onName, onOff, onClose }: { r: OwnRow; list: OwnList; /** On a computer it stands unfolded below its row. */ inRow?: boolean; onLog: () => void; onName: () => void; onOff: () => void; onClose: () => void }) {
   const router = useRouter();
   const file = useRef<HTMLInputElement>(null);
   const [tip, setTip] = useState(r.note ?? ""), kept = useRef(r.note ?? "");
@@ -57,16 +57,17 @@ export function ThingSheet({ r, list, onLog, onName, onOff, onClose }: { r: OwnR
   const maker = list.role === "maker";
   const been = readMoments(r.moments), room = r.photos.length < MAX_PHOTOS, log = been.length ? momentsLine(been) || "Logged" : null;
   if (swap) return (
-    <Sheet title="Which one is it?" sub={`In the place of ${r.name}`} onClose={close}>
+    <Sheet title="Which one is it?" sub={`In the place of ${r.name}`} onClose={inRow ? () => setSwap(false) : close}>
       <div className="min-h-[46dvh]"><AddThings one list={list.name} kind={list.category} has={(p) => p.id === r.id || list.rows.some((x) => x.id === p.id)} pending={busy} onAdd={other} /></div>
       {error && <p role="alert" className="mt-3 px-1 text-sm font-medium text-bad">{error}</p>}
     </Sheet>
   );
-  return (
-    <Sheet title={r.name} sub={r.kind ? r.kind[0].toUpperCase() + r.kind.slice(1) : category(r.type).label} onClose={close}>
+  const act = "tap-tall relative inline-flex min-h-9 items-center gap-1.5 hover:text-ink disabled:opacity-50";
+  const mine = (
+    <>
       <label className="block"><span className="mb-1 block text-sm font-medium text-mut">{maker ? "Your note" : "A note"}, for everybody who sees the list</span>
-        <textarea rows={3} maxLength={200} value={tip} onChange={(e) => setTip(e.target.value)} onBlur={() => void saveTip()} placeholder="Why it is worth it, or when to go"
-          className="w-full rounded-tile border border-cl bg-card px-3 py-2.5 text-base placeholder:text-mut" /></label>
+        <textarea rows={inRow ? 1 : 3} maxLength={200} value={tip} onChange={(e) => setTip(e.target.value)} onBlur={() => void saveTip()} placeholder="Why it is worth it, or when to go"
+          className={`w-full rounded-tile border border-cl bg-card px-3 py-2.5 text-base placeholder:text-mut ${inRow ? "resize-none [field-sizing:content]" : ""}`} /></label>
       {maker && <div className="mt-2 flex gap-2 overflow-x-auto [scrollbar-width:none]">
         {r.photos.map((p, i) => (
           <span key={p.id} className="relative h-[88px] w-[104px] shrink-0 overflow-hidden rounded-tile bg-segb">
@@ -75,8 +76,8 @@ export function ThingSheet({ r, list, onLog, onName, onOff, onClose }: { r: OwnR
             <button type="button" disabled={busy} onClick={() => off(p.id)} aria-label={`Take photo ${i + 1} off`} className="absolute right-0 top-0 grid size-11 place-items-center"><span className="grid size-7 place-items-center rounded-full bg-black/60 text-white"><X size={14} weight="bold" aria-hidden /></span></button>
           </span>
         ))}
-        {room && <button type="button" disabled={busy} onClick={() => file.current?.click()} className={tile}><Camera size={22} aria-hidden />{busy ? "Adding" : "Add a photo"}</button>}
-        {room && logged.length > 0 && <button type="button" disabled={busy} aria-expanded={pick} onClick={() => setPick(!pick)} className={tile}><ImageSquare size={22} aria-hidden />From your log</button>}
+        {room && <button type="button" disabled={busy} onClick={() => file.current?.click()} className={`${tile} ${inRow ? "flex-none" : ""}`}><Camera size={22} aria-hidden />{busy ? "Adding" : "Add a photo"}</button>}
+        {room && logged.length > 0 && <button type="button" disabled={busy} aria-expanded={pick} onClick={() => setPick(!pick)} className={`${tile} ${inRow ? "flex-none" : ""}`}><ImageSquare size={22} aria-hidden />From your log</button>}
         <input ref={file} type="file" accept="image/*" multiple hidden onChange={(e) => { add([...e.target.files ?? []]); e.target.value = ""; }} />
       </div>}
       {pick && room && (
@@ -89,6 +90,21 @@ export function ThingSheet({ r, list, onLog, onName, onOff, onClose }: { r: OwnR
         </ul>
       )}
       {error && <p role="alert" className="mt-2 px-1 text-sm font-medium text-bad">{error}</p>}
+    </>
+  );
+  if (inRow) return (
+    <div>{mine}
+      <div className="mt-3 flex flex-wrap gap-x-5 text-[15px] font-medium text-mut">
+        <button type="button" onClick={() => { void saveTip(); onLog(); }} className={act}><LockSimple size={17} aria-hidden />{log ?? "Log it"}</button>
+        {maker && <button type="button" onClick={() => { void saveTip(); setError(null); setSwap(true); }} className={act}><ArrowsLeftRight size={17} aria-hidden />Swap</button>}
+        {maker && r.mine && <button type="button" onClick={() => { void saveTip(); onName(); }} className={act}><PencilSimple size={17} aria-hidden />Name and place</button>}
+        <button type="button" disabled={busy} onClick={() => { onClose(); onOff(); }} className={act}><Trash size={17} aria-hidden />Take off</button>
+      </div>
+    </div>
+  );
+  return (
+    <Sheet title={r.name} sub={r.kind ? r.kind[0].toUpperCase() + r.kind.slice(1) : category(r.type).label} onClose={close}>
+      {mine}
       <div className="mt-4 overflow-hidden rounded-card border border-edge bg-card">
         <button type="button" onClick={() => { close(); onLog(); }} className={line}><LockSimple size={20} className="shrink-0 text-mut" aria-hidden /><span className="flex-1 font-medium">Your own log</span><span className="max-w-[52%] truncate text-[15px] text-mut">{log ?? "Not yet"}</span><CaretRight size={15} className="shrink-0 text-mut" aria-hidden /></button>
         {maker && r.mine && <button type="button" onClick={() => { close(); onName(); }} className={line}><PencilSimple size={20} className="shrink-0 text-mut" aria-hidden /><span className="flex-1 font-medium">Name and place</span><CaretRight size={15} className="shrink-0 text-mut" aria-hidden /></button>}

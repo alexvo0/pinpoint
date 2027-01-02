@@ -296,7 +296,7 @@ export async function setPartsFolded(listId: string, folded: boolean): Promise<{
   if (!idOk(listId)) return { ok: false };
   const { supabase, user } = await requireUser("/");
   const { error } = await supabase.from("user_list_settings").upsert(
-    { user_id: user.id, list_id: Number(listId), parts_folded: folded, updated_at: new Date().toISOString() }, { onConflict: "user_id,list_id" },
+    { user_id: user.id, list_id: Number(listId), parts_open: !folded, updated_at: new Date().toISOString() }, { onConflict: "user_id,list_id" },
   );
   refresh();
   return { ok: !error };

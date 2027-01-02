@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Export, Eye, LinkSimple } from "@phosphor-icons/react";
+import { WIDE } from "@/components/profile/arrange";
 import { Sheet } from "@/components/profile/sheet";
 import { copyLink, sharePath } from "@/lib/share";
 
@@ -11,14 +12,14 @@ const LOOKS = ["dark", "light"] as const;
 type Look = (typeof LOOKS)[number];
 
 /** The link to somebody else's profile. */
-export const ShareTheirs = ({ path, name }: { path: string; name: string }) => <button type="button" onClick={() => void sharePath(path, name)} aria-label={`Share the profile of ${name}`} className={ROUND}><Export size={22} aria-hidden /></button>;
+export const ShareTheirs = ({ path, name }: { path: string; name: string }) => <button type="button" onClick={() => void sharePath(path, name)} aria-label={`Share the profile of ${name}`} className={`${ROUND} ${WIDE}`}><Export size={22} className="desk:size-[17px]" aria-hidden /><span aria-hidden className="hidden desk:inline">Share</span></button>;
 
 /** Your profile as a picture for a story (counts and pins, dark or light), or as a link. */
 export function ShareProfile({ path, title }: { path: string; title: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label="Share your profile" className={ROUND}><Export size={22} /></button>
+      <button type="button" onClick={() => setOpen(true)} aria-label="Share your profile" className={`${ROUND} ${WIDE}`}><Export size={22} className="desk:size-[17px]" aria-hidden /><span aria-hidden className="hidden desk:inline">Share</span></button>
       {open && <Sheet title="Share your profile" onClose={() => setOpen(false)}><Share path={path} title={title} /></Sheet>}
     </>
   );

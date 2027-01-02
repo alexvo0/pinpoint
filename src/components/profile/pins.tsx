@@ -114,11 +114,11 @@ export const PinFace = ({ pin: p, who }: { pin: Pinned; who: Person }) => (p.lis
 export function PinRow({ pins, line, who }: { pins: Pinned[]; line: boolean; who: Person }) {
   const turn = line ? pins.findIndex((p) => !p.done) : 0;
   return (
-    <ul aria-label="Pinned" className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:gap-0.5 desk:px-0 desk:pt-1">
+    <ul aria-label="Pinned" className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] desk:mx-0 desk:px-0 desk:pt-1">
       {pins.map((p, i) => (
         <Fragment key={p.key}>
           {i > 0 && i === turn && <li role="presentation" className="mx-1.5 w-px shrink-0 bg-cl" />}
-          <li className={PIN_BOX}><Link href={`/l/${(p.list ?? p.fact.list).slug}`} className={`${PIN_LOOK} focus-visible:-outline-offset-2`}><PinFace pin={p} who={who} /></Link></li>
+          <li className={`${PIN_BOX} desk:w-auto desk:min-w-[88px] desk:max-w-[150px] desk:flex-1`}><Link href={`/l/${(p.list ?? p.fact.list).slug}`} className={`${PIN_LOOK} focus-visible:-outline-offset-2`}><PinFace pin={p} who={who} /></Link></li>
         </Fragment>
       ))}
     </ul>

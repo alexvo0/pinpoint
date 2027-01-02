@@ -3,7 +3,7 @@
  * behind the question mark (there are ticks, searches and sign-in codes in it). A page that isn't here is "/other", so a new
  * one can't give anything away. Null: not counted at all.
  */
-const PLAIN = new Set(["/", "/home", "/start", "/login", "/explore", "/diary", "/later", "/friends", "/notifications", "/settings", "/suggestions", "/make", "/privacy", "/terms"]);
+const PLAIN = new Set(["/", "/home", "/start", "/login", "/explore", "/diary", "/later", "/friends", "/notifications", "/settings", "/suggestions", "/make", "/made", "/privacy", "/terms"]);
 
 export function countedAs(path: string): string | null {
   const p = path.replace(/[?#].*$/, "").replace(/(.)\/+$/, "$1");

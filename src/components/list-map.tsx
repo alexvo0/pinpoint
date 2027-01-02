@@ -17,10 +17,10 @@ function sizes(dots: MapData["dots"], r: number): [number, string][] {
 }
 
 /** The drawing by itself, for places too small to move a map in. */
-export function StillMap({ map, label }: { map: MapData; label: string }) {
+export function StillMap({ map, label, spills = false }: { map: MapData; label: string; /** Goes on past its own frame, in a box that is another shape and cuts it off. */ spills?: boolean }) {
   const done = map.own?.length ?? map.dots.filter((d) => d[2]).length;
   return (
-    <svg viewBox={map.viewBox} preserveAspectRatio="xMidYMid meet" role="img" className="block h-full w-full"
+    <svg viewBox={map.viewBox} preserveAspectRatio="xMidYMid meet" role="img" className={`block h-full w-full ${spills ? "overflow-visible" : ""}`}
       aria-label={map.own ? `Map of ${label}: ${done} done` : map.dots.length ? `Map of ${label}: ${done} of ${map.dots.length} places done` : `Map of ${label}`}>
       <g strokeWidth={map.r / 5} strokeLinejoin="round">
         <use href={`${WORLD_SVG}#land`} fill="var(--land)" stroke="var(--st)" />
@@ -63,7 +63,7 @@ export function ListMap({ map, listId, part, fact = null, done: count, shapes, w
   return (
     <MapExplorer key={`${listId}-${part ?? ""}-${fact ?? ""}-${way ?? ""}`} listId={listId} part={part} fact={fact} rev={count} shapes={shapes} way={way} saw={saw} bounds={map.bounds} all={map.all} own={map.own} filed={map.filed}
       label={label} className={className}>
-      <StillMap map={map} label={label} />
+      <StillMap map={map} label={label} spills />
     </MapExplorer>
   );
 }

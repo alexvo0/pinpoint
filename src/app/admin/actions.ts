@@ -5,6 +5,7 @@ import { CATALOGUE } from "@/lib/shared";
 import { createClient } from "@/lib/supabase/server";
 import type { DoubleThing } from "@/lib/doubles";
 import { getNewNames, isAdmin } from "@/lib/admin";
+import { plain } from "@/lib/list-words";
 import { lookUp } from "@/lib/wikidata-look";
 import type { AnswerRow, CategoryFields, ChoiceScope, FoundName, Item, ListChanges, Match, NameAnswer, NewName, Op, Ref, Result, Settled } from "@/lib/admin-types";
 import type { Fields } from "@/lib/facts";
@@ -30,6 +31,11 @@ export async function saveEntity(id: string, fields: Fields) {
 }
 export async function applySourceValue(id: string, field: string) {
   return idOk(id) ? edit("admin_use_source", { p_id: Number(id), p_field: field }) : BAD;
+}
+/** One choice about one search: this list first, this list not here, or watch that it stays first. */
+export async function saveSearch(words: string, list: string, says: "first" | "not" | "watch", on: boolean) {
+  const w = typeof words === "string" ? plain(words) : "";
+  return idOk(list) && w ? edit("admin_save_search", { p_words: w, p_list: Number(list), p_says: says, p_on: on === true }) : BAD;
 }
 /** Another photo, another crop of the same one, or with null no photo. */
 export async function savePhoto(id: string, photo: { x: number; y: number; path?: string; size?: number; format?: "webp" | "jpg" } | null) {

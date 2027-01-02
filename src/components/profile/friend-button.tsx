@@ -17,7 +17,7 @@ export const inCommon = (n: number) => (n > 0 ? `${n} ${n === 1 ? "friend" : "fr
 
 const MAIN = "inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-6 font-semibold disabled:opacity-60";
 const FILLED = `${MAIN} bg-[var(--b2)] text-white`;
-const SOFT = `${MAIN} bg-segb text-ink`;
+const SOFT = `${MAIN} bg-segb text-ink desk:bg-[var(--c0)]`;
 
 export function useFriend(username: string) {
   const [busy, start] = useTransition();
@@ -36,7 +36,7 @@ export function FriendButton({ username, name, photo, state, signedIn, see, list
   const line = state === "asks_you" ? `${name} wants to be friends.`
     : state === "asked" ? `${name} hasn't answered yet.` : null;
   return (
-    <div className="mt-5 flex flex-col items-center gap-2 text-center">
+    <div className="mt-5 flex flex-col items-center gap-2 text-center desk:mt-3.5 desk:items-start desk:text-left">
       <div className="flex gap-2">
         {(state === "none" || state === "asked") && <AddFriend who={{ username, name, photo }} signedIn={signedIn} state={state} see={see} lists={lists} className={FILLED}><UserPlus size={19} weight="bold" aria-hidden />Add friend</AddFriend>}
         {state === "asks_you" && <>

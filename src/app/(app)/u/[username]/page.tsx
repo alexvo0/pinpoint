@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { CaretRight, Heart, Plus } from "@phosphor-icons/react/dist/ssr";
 import { BackButton } from "@/components/back-button";
 import { Flag } from "@/components/flag";
+import { CategoryTile } from "@/components/icon";
 import { StillMap } from "@/components/list-map";
 import { AboutTap } from "@/components/profile/about-tap";
 import { ArrangeProfile, NotWhileArranging, ProfileButtons } from "@/components/profile/arrange";
@@ -26,7 +27,7 @@ import { diaryDays } from "@/lib/diary-days";
 import { listMap } from "@/lib/geo";
 import { getMyPlace } from "@/lib/nearby";
 import { getListsToLook, getMakerPage } from "@/lib/own-lists-data";
-import { badgeToOffer, getDiaryTop, getFriendsGet, getLaterTop, getPinnedFacts, getProfile, getShownProfile, getStatIdeas, listsToFollow, MAX_PINS, type Profile } from "@/lib/profile";
+import { badgeToOffer, getDiaryTop, getFriendsGet, getLaterTop, getPinnedFacts, getProfile, getShownProfile, getStatIdeas, listsToFollow, MAX_PINS, type Profile, type ProfileList } from "@/lib/profile";
 import { pinned, readyPins, type Been, type Part, type Pinned } from "@/lib/profile-layout";
 import { APP_NAME, SITE_URL } from "@/lib/site";
 import { todayHere } from "@/lib/today";
@@ -48,7 +49,7 @@ export async function generateMetadata({ params }: PageProps<"/u/[username]">): 
 export default function ProfilePage({ params, searchParams }: PageProps<"/u/[username]">) {
   return (
     <main>
-      <div className="mx-auto max-w-[1160px] px-4 pt-5 desk:px-6 desk:pt-8">
+      <div className="px-4 pt-5 desk:px-0 desk:pt-0">
         <Suspense fallback={<LastPage><div className="h-64 animate-pulse rounded-card bg-card/60" aria-label="Loading" /></LastPage>}>
           <Soon params={params}><KeptPage><ProfileContent params={params} searchParams={searchParams} /></KeptPage></Soon>
         </Suspense>
@@ -71,12 +72,12 @@ async function Soon({ params, children }: { params: PageProps<"/u/[username]">["
   return (
     <Suspense fallback={(
       <LastPage>
-        <div className="flex flex-col items-center text-center desk:w-[320px]">
+        <div className="desk:rounded-t-[24px] desk:bg-[image:var(--band)] desk:py-7"><div className={`flex flex-col items-center text-center desk:flex-row desk:gap-7 desk:text-left ${IN}`}>
           <span className="flex rounded-full ring-4 ring-card outline outline-1 outline-offset-4 outline-cl"><Round name={name} username={me.username} photo={photoUrl(me.avatar_url)} mine /></span>
-          <p className="mt-3.5 font-display text-[30px] font-bold leading-[1.05] tracking-[-0.03em] [overflow-wrap:anywhere]">{name}</p>
-          {me.bio && <p className="mx-auto mt-2 max-w-md text-[15px] text-mut [overflow-wrap:anywhere]">{me.bio}</p>}
-        </div>
-        <LoadingRows rows={5} className="mt-16" />
+          <div><p className="mt-3.5 font-display text-[30px] font-bold leading-[1.05] tracking-[-0.03em] [overflow-wrap:anywhere] desk:mt-0 desk:text-[38px]">{name}</p>
+          {me.bio && <p className="mx-auto mt-2 max-w-md text-[15px] text-mut [overflow-wrap:anywhere] desk:mx-0">{me.bio}</p>}</div>
+        </div></div>
+        <div className={IN}><LoadingRows rows={5} className="mt-16" /></div>
       </LastPage>
     )}>{children}</Suspense>
   );
@@ -101,29 +102,38 @@ async function ProfileContent({ params, searchParams }: PageProps<"/u/[username]
 
 async function AsOthers({ username, as }: { username: string; as: "everyone" | "friends" }) {
   const p = await getShownProfile(username, as === "friends" ? "friends" : "public");
-  return p ? <Theirs p={p} mine /> : <p className="mt-10 text-center text-mut">Only your friends can open your profile.</p>;
+  return p ? <Theirs p={p} mine /> : <p className="mt-10 text-center text-mut desk:pt-10">Only your friends can open your profile.</p>;
 }
 
-/** Your name, and everything below it: on a phone in the order somebody chose, on a computer pins and lists beside the name. */
-function Columns({ top, side, parts, order }: { top: ReactNode; /** On a computer below the name. */ side?: ReactNode; parts: Partial<Record<Part, ReactNode>>; order: Part[] }) {
-  const shown = order.filter((p) => parts[p]), wide = shown.filter((p) => p !== "pins" && p !== "later"), two = wide.includes("diary") && wide.length > 1;
-  const left = wide[0] !== "diary";
-  const place = (p: Part) => (p === "pins" ? "desk:order-first desk:col-span-full" : p === "later" && side ? "desk:hidden" : !two ? "" : p === "diary" ? `${left ? "desk:col-start-2" : "desk:col-start-1"} desk:row-start-2 desk:row-span-2` : `${left ? "desk:col-start-1" : "desk:col-start-2"}`);
-  if (!shown.length) return <>{top}</>;
+/** What stands on the sheet of a computer: never wider than reads well. */
+const IN = "desk:mx-auto desk:w-full desk:max-w-[1320px] desk:px-8 wide:px-10";
+
+/** Your name, and everything below it: on a phone in the order somebody chose. On a computer a soft band with the name, the pins in one row, and the diary in a card beside the rest (Alex, 2 Jan 2027). */
+function Columns({ top, below, parts, order }: { top: ReactNode; /** Right below the name. */ below?: ReactNode; parts: Partial<Record<Part, ReactNode>>; order: Part[] }) {
+  // For later stands in the left column of a computer.
+  const shown = order.filter((p) => parts[p]), rest = shown.filter((p) => p !== "pins" && p !== "later"), two = rest.includes("diary") && rest.length > 1;
+  const place = (p: Part) => (p === "pins" ? `desk:order-first desk:col-span-full ${rest.length ? "desk:border-b desk:border-line desk:pb-6" : ""}` : p === "later" ? "desk:hidden" : !two ? "" : p === "diary" ? "desk:col-start-2 desk:row-start-2 desk:row-span-3" : "desk:col-start-1");
   return (
-    <div className="desk:grid desk:grid-cols-[320px_minmax(0,1fr)] desk:items-start desk:gap-14">
-      <div>{top}{side && <div className="mt-8 hidden desk:block">{side}</div>}</div>
-      <div className={`mt-6 flex flex-col gap-6 desk:mt-0 desk:gap-x-8 desk:gap-y-7 ${two ? "desk:grid desk:grid-cols-2 desk:grid-rows-[auto_auto_1fr] desk:items-start" : "desk:max-w-[640px]"}`}>
-        {shown.map((p) => <div key={p} className={`min-w-0 ${place(p)}`}>{parts[p]}</div>)}
+    <>
+      <div className="desk:rounded-t-[24px] desk:bg-[image:var(--band)] desk:py-7"><div className={IN}>{top}</div></div>
+      <div className={IN}>
+        {below}
+        {shown.length > 0 && (
+          <div className={`mt-6 flex flex-col gap-6 desk:gap-x-9 desk:gap-y-7 wide:gap-x-11 ${two ? "desk:grid desk:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] desk:grid-rows-[auto_auto_auto_1fr] desk:items-start" : ""}`}>
+            {shown.map((p) => <div key={p} className={`min-w-0 ${place(p)}`}>{parts[p]}</div>)}
+          </div>
+        )}
       </div>
-    </div>
+    </>
   );
 }
 
 const PinsPart = ({ pins, line, who, end }: { pins: Pinned[]; line: boolean; who: Person; end?: ReactNode }) => (
   <section aria-labelledby="pinned">
-    <div className="mb-2.5 flex items-center justify-between px-1"><h2 id="pinned" className={H2}>Pinned</h2>{end}</div>
-    <PinRow pins={pins} line={line} who={who} />
+    <div className="desk:flex desk:flex-row-reverse desk:items-start desk:gap-4">
+      <div className="mb-2.5 flex items-center justify-between px-1 desk:mb-0 desk:px-0"><h2 id="pinned" className={`${H2} desk:sr-only`}>Pinned</h2>{end}</div>
+      <div className="min-w-0 desk:flex-1"><PinRow pins={pins} line={line} who={who} /></div>
+    </div>
   </section>
 );
 
@@ -157,21 +167,21 @@ function Top({ p, left, right, about, friend }: { p: Profile; left: ReactNode; r
   const friends = <><b className="font-semibold text-ink">{num(p.friends)}</b> {p.friends === 1 ? "friend" : "friends"}</>;
   const name = (
     <>
-      <h1 className="mt-3.5 font-display text-[30px] font-bold leading-[1.05] tracking-[-0.03em] [overflow-wrap:anywhere]">{p.name}</h1>
-      {p.bio ? <p className="mx-auto mt-2 max-w-md text-[15px] text-mut [overflow-wrap:anywhere]">{p.bio}</p>
-        : p.mine && <p className="mt-1 flex min-h-11 items-center justify-center gap-1.5 text-[15px] font-medium text-acc"><Plus size={16} weight="bold" aria-hidden />Add a line about you</p>}
+      <h1 className="mt-3.5 font-display text-[30px] font-bold leading-[1.05] tracking-[-0.03em] [overflow-wrap:anywhere] desk:mt-0 desk:text-[38px]">{p.name}</h1>
+      {p.bio ? <p className="mx-auto mt-2 max-w-md text-[15px] text-mut [overflow-wrap:anywhere] desk:mx-0 desk:max-w-xl">{p.bio}</p>
+        : p.mine && <p className="mt-1 flex min-h-11 items-center justify-center gap-1.5 text-[15px] font-medium text-acc desk:justify-start"><Plus size={16} weight="bold" aria-hidden />Add a line about you</p>}
     </>
   );
   return (
-    <div className="relative">
-      <div className="absolute inset-x-0 top-0 flex justify-between">{left}{right && <span className="ml-auto">{right}</span>}</div>
-      <div className="flex flex-col items-center text-center">
+    <div className="relative desk:flex desk:flex-row-reverse desk:items-center desk:gap-6">
+      <div className="absolute inset-x-0 top-0 flex justify-between desk:static desk:shrink-0 desk:gap-2.5">{left}{right && <span className="ml-auto">{right}</span>}</div>
+      <div className="flex flex-col items-center text-center desk:min-w-0 desk:flex-1 desk:flex-row desk:gap-7 desk:text-left">
         {p.mine ? <PhotoPicker name={p.name} photo={p.photo} />
           : <span className="flex rounded-full ring-4 ring-card outline outline-1 outline-offset-4 outline-cl"><Round name={p.name} username={p.username} photo={p.photo} /></span>}
         <div className="w-full min-w-0">
           {about ? about(name) : name}
-          {p.place && <p className={`flex items-center justify-center gap-1.5 text-[15px] text-mut ${p.mine && !p.bio ? "" : "mt-1.5"}`}><Flag code={p.place.code} size={18} now />{p.place.city ?? p.place.country}</p>}
-          <p className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-mut">
+          {p.place && <p className={`flex items-center justify-center gap-1.5 text-[15px] text-mut desk:justify-start ${p.mine && !p.bio ? "" : "mt-1.5"}`}><Flag code={p.place.code} size={18} now />{p.place.city ?? p.place.country}</p>}
+          <p className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-mut desk:justify-start">
             {p.mine ? <Link href="/diary" className={count}>{things}</Link> : <span className={count}>{things}</span>}
             {p.mine || p.open ? <a href="#lists" className={count}>{lists}</a> : <span className={count}>{lists}</span>}
             {p.mine
@@ -185,6 +195,24 @@ function Top({ p, left, right, about, friend }: { p: Profile; left: ReactNode; r
           {friend}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** On a computer: the lists you made, as small cards below all your lists. */
+function MadeByMe({ lists }: { lists: ProfileList[] }) {
+  const made = lists.filter((l) => l.rule.made);
+  if (!made.length) return null;
+  return (
+    <div className="mt-8 hidden desk:block">
+      <div className="mb-3 flex items-center justify-between"><h2 className={H2}>Made by me</h2><Link href="/made" className="-my-2.5 inline-flex min-h-11 items-center text-[15px] font-medium text-acc">See all</Link></div>
+      <ul className="grid grid-cols-2 gap-3.5 min-[1360px]:grid-cols-3">
+        {made.slice(0, 3).map((l, i) => (
+          <li key={l.id} className={i > 1 ? "hidden min-[1360px]:block" : ""}><Link href={`/l/${l.slug}`} className="flex min-h-[72px] items-center gap-3 rounded-[16px] bg-card p-3 hover:bg-segb">
+            <CategoryTile categoryKey={l.categoryKey} look={l.look} size={44} /><span className="line-clamp-2 min-w-0 text-[14.5px] font-semibold leading-tight">{l.name}</span>
+          </Link></li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -215,7 +243,7 @@ async function Mine({ p }: { p: Profile }) {
     lists: (
       <section aria-labelledby="lists">
         <h2 id="lists" className={`${H2} mb-2 scroll-mt-24 px-1`}>My lists</h2>
-        {lists.length ? <ListRows lists={lists} who={who} look={getListsToLook()} /> : (
+        {lists.length ? <><ListRows lists={lists} who={who} look={getListsToLook()} /><MadeByMe lists={lists} /></> : (
           <p className="rounded-card border border-edge bg-card px-4 py-4 text-sm text-mut">
             {p.lists.length ? "Your lists are all off your profile." : <Link href="/explore" className="font-medium text-acc">Find a list in Explore</Link>}
           </p>
@@ -225,7 +253,7 @@ async function Mine({ p }: { p: Profile }) {
     map: p.been && p.been.codes.length > 0 && <MapPart been={p.been} title="Where you’ve been" href={p.been.slug && `/l/${p.been.slug}`} />,
     later: laterRow,
     diary: (
-      <section aria-labelledby="diary">
+      <section aria-labelledby="diary" className="desk:rounded-[20px] desk:bg-[var(--fill)] desk:p-5">
         <div className="mb-2 flex items-center justify-between px-1">
           <h2 id="diary" className={H2}>Diary</h2>
           {diary.matched > 0 && <Link href="/diary" className="-my-3 inline-flex min-h-11 items-center text-sm font-medium text-acc">All {num(diary.matched)}</Link>}
@@ -245,7 +273,7 @@ async function Mine({ p }: { p: Profile }) {
   return (
     <>
       <NotWhileArranging>
-        <Columns top={<>{top}{badge && !ready && <BadgeOffer key={badge.id} listId={badge.id} name={badge.name}><Badge categoryKey={badge.categoryKey} look={badge.look} size={44} /></BadgeOffer>}</>} side={p.layout.parts.includes("later") && laterRow} parts={parts} order={p.layout.parts} />
+        <Columns top={top} below={badge && !ready && <BadgeOffer key={badge.id} listId={badge.id} name={badge.name}><Badge categoryKey={badge.categoryKey} look={badge.look} size={44} /></BadgeOffer>} parts={parts} order={p.layout.parts} />
       </NotWhileArranging>
       <ArrangeProfile path={path} who={who} lists={p.lists} facts={facts} layout={p.layout} sees={p.sees!} pins={picker} />
     </>
@@ -264,7 +292,7 @@ async function Theirs({ p, mine = false }: { p: Profile; mine?: boolean }) {
     </section>
   );
   // Whoever makes lists for others: their covers first.
-  if (maker) return <MakerProfile m={maker} signedIn={signedIn} friend={signedIn ? friend : null}>{lists && <div className="mx-auto mt-8 max-w-[640px]">{lists}</div>}</MakerProfile>;
+  if (maker) return <div className="desk:mx-auto desk:max-w-[1160px] desk:px-8 desk:pt-8"><MakerProfile m={maker} signedIn={signedIn} friend={signedIn ? friend : null}>{lists && <div className="mx-auto mt-8 max-w-[640px]">{lists}</div>}</MakerProfile></div>;
   const parts: Partial<Record<Part, ReactNode>> = {
     pins: pins.length > 0 && <PinsPart pins={pins} line={!p.layout.pins.length} who={who} />,
     lists,

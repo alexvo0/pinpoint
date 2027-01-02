@@ -2,6 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { daysAgo } from "@/lib/about";
 import { headingOf } from "@/lib/categories";
+import { closedText } from "@/lib/closed";
+import { todosOf, type MadeCount, type MadeList } from "@/lib/made";
 import { cacheLife, cacheTag } from "next/cache";
 import { getMyProfile, getUser, type ViewRow } from "@/lib/data";
 import { photoUrl } from "@/lib/images";
@@ -85,6 +87,20 @@ export const getListsToLook = cache(async (): Promise<string[]> => {
   const { data } = await supabase.rpc("my_lists_to_look");
   return (data ?? []) as string[];
 });
+
+/** Every list you made, with what there is to do on it. Null when it didn't load. */
+export const getMade = cache(async (): Promise<MadeList[] | null> => {
+  const { data, error } = await (await createClient()).rpc("my_made_lists");
+  if (error) return null;
+  type Raw = Omit<MadeList, "todo"> & { ideas?: ListIdea[]; said?: ListSuggestion[]; look?: ListCare };
+  const today = await todayHere();
+  return ((data ?? []) as Raw[]).map(({ ideas, said, look, ...l }) => ({ ...l, path: l.path ?? null, category: l.category ?? null, icon: l.icon ?? null, hue: l.hue ?? null, cover: l.cover ?? null, state: l.state ?? null, todo: todosOf(ideas, said, look, (c, r) => closedText(c, r, today)) }));
+});
+/** How many lists you made, and how much there is to do on them. */
+export async function getMadeCount(): Promise<MadeCount | null> {
+  const { data, error } = await (await createClient()).rpc("my_made_count");
+  return error ? null : (data as MadeCount);
+}
 
 /** What the followers of your list did. Null when it is somebody else's. */
 export async function getListStats(id: string): Promise<ListStats | null> {

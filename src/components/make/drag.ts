@@ -13,7 +13,7 @@ export function shiftOf(d: Drag | null, i: number): number {
   return i > d.from && i <= d.to ? -d.height : i < d.from && i >= d.to ? d.height : 0;
 }
 
-/** Drags a row of a list by its handle, and scrolls the page near the edges, or on a computer the column of Home it stands in. The rows only move for real when you let go. */
+/** Drags a row of a list by its handle, and scrolls the page near the edges. The rows only move for real when you let go. */
 export function useDrag(drop: (from: number, to: number) => void) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const stop = useRef<(() => void) | null>(null);
@@ -22,21 +22,19 @@ export function useDrag(drop: (from: number, to: number) => void) {
     const li = e.currentTarget.closest("li");
     if (e.button !== 0 || !li?.parentElement) return;
     e.preventDefault();
-    const column = li.closest("[data-left]"), box = column && getComputedStyle(column).overflowY === "auto" ? column : null;
-    const gone = () => (box ? box.scrollTop : window.scrollY);
-    const mids = [...li.parentElement.children].map((x) => { const b = x.getBoundingClientRect(); return b.top + gone() + b.height / 2; });
-    const height = li.offsetHeight, start = e.clientY + gone();
+    const mids = [...li.parentElement.children].map((x) => { const b = x.getBoundingClientRect(); return b.top + window.scrollY + b.height / 2; });
+    const height = li.offsetHeight, start = e.clientY + window.scrollY;
     let y = e.clientY, at: Drag = { from, to: from, dy: 0, height }, frame = 0;
     const place = () => {
-      const dy = y + gone() - start, mid = mids[from] + dy;
+      const dy = y + window.scrollY - start, mid = mids[from] + dy;
       // Past the middle of a neighbour, on the way there: that is its new place.
       const to = dy > 0 ? mids.reduce((k, m, i) => (i > from && mid + height / 2 > m ? i : k), from) : mids.reduceRight((k, m, i) => (i < from && mid - height / 2 < m ? i : k), from);
       at = { from, to, dy, height };
       setDrag(at);
     };
     const tick = () => {
-      const by = y < (box ? 130 : 90) ? -9 : y > window.innerHeight - 110 ? 9 : 0;
-      if (by) { (box ?? window).scrollBy(0, by); place(); }
+      const by = y < 90 ? -9 : y > window.innerHeight - 110 ? 9 : 0;
+      if (by) { window.scrollBy(0, by); place(); }
       frame = requestAnimationFrame(tick);
     };
     const move = (m: PointerEvent) => { y = m.clientY; place(); };

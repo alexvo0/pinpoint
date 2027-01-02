@@ -1053,6 +1053,23 @@ test("addresses: what has no place yet, and many at once, only on things you mad
   assert.equal(rows[0].lat, 45.76);
 });
 
+test("made by you: every list with who sees it, its followers and what there is to answer, for its maker only", options, async () => {
+  type Made = { id: string; name: string; sees: string; things: number; followers: number; fresh: number; home: boolean; ideas?: unknown[]; look?: { closed?: unknown[] } };
+  const made = (who: string) => call<Made[]>(who, "my_made_lists()"), count = (who: string) => call<{ lists: number; todo: number }>(who, "my_made_count()");
+  assert.deepEqual([await made(SANNE), await count(SANNE)], [[], { lists: 0, todo: 0 }]);
+  const secret = await newList(SANNE, "Secret", ["3"]), l = await make("Steep", [{ id: "3" }, { id: "4" }]);
+  await call(TOM, "join_shared($1)", await link(l.id, "look"));
+  await suggest(l.id, "add", [{ id: "5" }]);
+  await db.query("update public.entities set attributes = attributes || '{\"closed\": \"2019\"}' where id = 4");
+  const got = await made(SANNE), steep = got.find((x) => x.id === l.id)!, mine = got.find((x) => x.id === secret.id)!;
+  assert.deepEqual([steep.followers, steep.fresh, steep.things, steep.ideas?.length, steep.look?.closed?.length], [1, 1, 2, 1, 1]);
+  assert.deepEqual([mine.sees, mine.followers, mine.things, mine.ideas, mine.look], ["private", 0, 1, undefined, undefined]);
+  assert.deepEqual(await count(SANNE), { lists: 2, todo: 2 });
+  // Helping with a list or following it doesn't make it yours, and nobody gets in without an account.
+  assert.deepEqual([await made(TOM), await count(TOM)], [[], { lists: 0, todo: 0 }]);
+  await assert.rejects(as(null, "select public.my_made_lists()"), /permission denied/);
+});
+
 test("names: your own drafts are said to be yours", options, async () => {
   await as(SANNE, `select public.my_new_list('Birds', 'other', '[{"name": "Kingfisher"}]'::jsonb, false, '{}', '{}'::jsonb)`);
   const [{ r }] = await as<{ r: { exact: { name: string; mine: boolean }[] | null }[] }>(SANNE, "select public.my_match(array['kingfisher', 'jaws']) as r");

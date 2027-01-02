@@ -32,7 +32,7 @@ export function Toaster() {
   const p = msg.total ? Math.min(100, Math.round(((msg.done ?? 0) / msg.total) * 100)) : null;
   const said = (
     <div role="status" aria-live="polite"
-      className={`toast fixed inset-x-4 ${over ? "bottom-20 desk:bottom-20" : "bottom-28 desk:bottom-8"} z-[60] mx-auto flex max-w-sm items-center gap-3 rounded-card px-4 py-3`}>
+      className={`toast mid fixed inset-x-4 ${over ? "bottom-20 desk:bottom-20" : "bottom-28 desk:bottom-8"} z-[60] mx-auto flex max-w-sm items-center gap-3 rounded-card px-4 py-3`}>
       {msg.badge && <span className="-my-1.5 -ml-1.5 flex"><PieceBadge {...msg.badge} size={56} /></span>}
       {p != null && !msg.badge && (
         <span aria-hidden className="tn relative grid size-9 shrink-0 place-items-center rounded-full text-[10px] font-semibold tabular-nums"

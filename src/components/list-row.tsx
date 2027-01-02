@@ -16,7 +16,7 @@ import type { ListRow, SamePlace } from "@/lib/data";
 import type { Way } from "@/lib/ways";
 
 /** What every row of one list needs to know about it. */
-export type RowList = { /** The list is finished: a thin glow around the rows, in this colour. */ glow?: string; id: string; /** The name in its address: which chain it is about. */ slug?: string; categoryKey: string | null; ranked: boolean; /** Ranks of three figures or more. */ wide: boolean; byYear: boolean; /** A cut list sends 16 names; a phone shows the first so many. */ few: number | null; /** What the rows have in common. */ same: SamePlace | null; /** What somebody tracks here, when it isn’t the ordinary tick. */ way?: Way | null; /** What a tick here says they saw, on a list of venues. */ saw?: string | null; /** A list of races people take part in: of which sport. */ sport?: string | null; /** Rows to add: a plus instead of a box. */ plus?: boolean; /** Everything here is yours: no boxes. */ own?: boolean; /** What its maker shows with the things, by thing. */ photos?: Record<string, string[]> | null; /** A visual list: large photos. */ guide?: boolean; /** You made it: names that could be several things. */ which?: string[]; /** What a tick means on this list, "visited", when its category doesn’t say it. */ word?: string | null; /** Signed in, so a row can be pulled aside to save it for later. */ later?: boolean; /** Signed in, so a ticked row can be pulled aside to take the log off. */ pull?: boolean; /** For who doesn’t follow it yet: what the maker says goes before where it is. */ open?: boolean };
+export type RowList = { /** The list is finished: a thin glow around the rows, in this colour. */ glow?: string; id: string; /** The name in its address: which chain it is about. */ slug?: string; categoryKey: string | null; ranked: boolean; /** Ranks of three figures or more. */ wide: boolean; byYear: boolean; /** A cut list sends 16 names; a phone shows the first so many. */ few: number | null; /** What the rows have in common. */ same: SamePlace | null; /** What somebody tracks here, when it isn’t the ordinary tick. */ way?: Way | null; /** What a tick here says they saw, on a list of venues. */ saw?: string | null; /** A list of races people take part in: of which sport. */ sport?: string | null; /** Rows to add: a plus instead of a box. */ plus?: boolean; /** Everything here is yours: no boxes. */ own?: boolean; /** What its maker shows with the things, by thing. */ photos?: Record<string, string[]> | null; /** A visual list: large photos. */ guide?: boolean; /** The page of who comes in by a link: the number beside the name, the box on the corner of the photo. */ letter?: boolean; /** You made it: names that could be several things. */ which?: string[]; /** What a tick means on this list, "visited", when its category doesn’t say it. */ word?: string | null; /** Signed in, on the page of the list itself: a row opens in its place on a computer. */ opens?: boolean; /** Signed in, so a row can be pulled aside to save it for later. */ later?: boolean; /** Signed in, so a ticked row can be pulled aside to take the log off. */ pull?: boolean; /** For who doesn’t follow it yet: what the maker says goes before where it is. */ open?: boolean };
 
 /** On a list about one city: what the thing is and its area. A thing outside the city says its own place. */
 function hereLine(r: ListRow, list: RowList, same: SamePlace): string | null {
@@ -74,6 +74,8 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
   const tick = (look: "pill" | "box" | "plus" | "none") => <Tick entityId={r.entityId} done={r.done} logged={r.logged} name={r.name} rating={r.rating} full={!!r.loggedYear || seen.length > 1} listId={list.id} via={r.via} way={list.way} saw={list.saw} look={look} pill={countWord(list.categoryKey ?? r.categoryKey, list.word)} onTicked={onTicked} />;
   // Adding happens in a pop-up, so the details unfold there.
   const below = list.plus ? { id: r.entityId, name: r.name } : undefined;
+  // On a computer the row opens where it stands, beside the map.
+  const opens = list.opens && !list.plus ? { listId: list.id, id: r.entityId, name: r.name, href, yours: r.logged && list.way !== "spotted" } : undefined;
   const box = tick(list.plus ? "plus" : list.own ? "none" : "box");
   const row = `min-h-14 items-center gap-3 ${list.open && list.photos ? "pl-2.5 pr-4" : "px-4"}`;
   if (list.guide) {
@@ -82,10 +84,10 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
       <FreshRow below={below}><li data-id={r.entityId} data-where={where ?? undefined} className={phoneHidden ? "hidden desk:block" : ""}>
         <div className="relative overflow-hidden rounded-map">
           {photos ? <ThingPhoto large photos={photos} name={r.name} tip={r.note} href={href} /> : <span className="flex aspect-[3/2] items-center justify-center bg-segb"><CategoryTile categoryKey={r.categoryKey} size={72} /></span>}
-          {list.ranked && r.rank != null && <span className="pointer-events-none absolute left-3 top-3 grid h-9 min-w-9 place-items-center rounded-full bg-white px-2 font-display text-base font-semibold text-[#17181C]">{r.rank}</span>}
-          <span className="absolute bottom-3 right-3">{tick("pill")}</span>
+          {!list.letter && list.ranked && r.rank != null && <span className="pointer-events-none absolute left-3 top-3 grid h-9 min-w-9 place-items-center rounded-full bg-white px-2 font-display text-base font-semibold text-[#17181C]">{r.rank}</span>}
+          {list.letter ? <span className="absolute right-3 top-3 grid size-11 place-items-center [--card:rgb(255_255_255/.85)] [--ring:#fff]">{tick("box")}</span> : <span className="absolute bottom-3 right-3">{tick("pill")}</span>}
         </div>
-        <RowText large href={href} entityId={r.entityId} name={r.name} title={<span className="block font-display text-[23px] font-semibold leading-tight tracking-[-0.02em] [overflow-wrap:anywhere]">{r.name}</span>}
+        <RowText large href={href} entityId={r.entityId} name={r.name} title={<span className={`font-display font-semibold leading-tight tracking-[-0.02em] [overflow-wrap:anywhere] text-[23px] ${list.letter ? "flex gap-3" : "block"}`}>{list.letter && list.ranked && r.rank != null && <span className="text-[19px] leading-[1.45] text-mut">{r.rank}</span>}{r.name}</span>}
           line={line && <span className="mt-1 flex items-center gap-1.5 text-[15px] text-mut">{r.country && <Flag code={r.country} size={16} />}<span className="truncate">{line}</span></span>}
           note={r.note && <span className="mt-1.5 block [overflow-wrap:anywhere]">{r.note}</span>} below={<><RowPeople id={r.entityId} />{ask && <WhichOne listId={list.id} id={r.entityId} name={r.name} />}</>} />
       </li></FreshRow>
@@ -95,7 +97,7 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
   const pull = { on: !!list.pull && !list.plus, save: !!list.later, id: r.entityId, name: r.name, wished: r.wished, done: r.done, through: r.done && !r.logged, way: list.way ?? null };
   if (seen.length > 1) {
     return (
-      <FreshRow below={below}><li data-id={r.entityId} data-where={where ?? undefined} className={`${phoneHidden ? "hidden desk:block" : ""} border-b border-line last:border-b-0`}>
+      <FreshRow below={below} opens={opens}><li data-id={r.entityId} data-where={where ?? undefined} className={`${phoneHidden ? "hidden desk:block" : ""} border-b border-line last:border-b-0`}>
         <PullRow {...pull} className="">
         <Unfold className={`flex ${row}`} label={`Each time you logged ${r.name}`} head={inside} tail={<><RowPeople id={r.entityId} /><MyColumn>{box}</MyColumn></>}>
           <ul className="border-t border-line bg-bg py-1.5 pl-[60px] pr-4 text-[15px]">
@@ -114,7 +116,7 @@ export function Row({ r, list, i, onTicked }: { r: ListRow; list: RowList; i: nu
     );
   }
   return (
-    <FreshRow below={below}><li data-id={r.entityId} data-where={where ?? undefined} className={`${phoneHidden ? "hidden desk:block" : ""} border-b border-line last:border-b-0`}>
+    <FreshRow below={below} opens={opens}><li data-id={r.entityId} data-where={where ?? undefined} className={`${phoneHidden ? "hidden desk:block" : ""} border-b border-line last:border-b-0`}>
       <PullRow {...pull} className={`flex ${row}`}>{inside}<RowPeople id={r.entityId} /><MyColumn>{pull.on && pull.save && !list.own && <RowHeart id={r.entityId} done={r.done} />}{box}</MyColumn></PullRow>
     </li></FreshRow>
   );

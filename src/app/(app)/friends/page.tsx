@@ -20,7 +20,7 @@ const ROWS = "card";
 export default function FriendsPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 pt-5 desk:px-6">
-      <PageTop title="Friends" back="/me" label="Back to your profile" />
+      <PageTop inMenu title="Friends" back="/me" label="Back to your profile" />
       <Suspense fallback={<LoadingRows rows={3} className="mt-4" />}>
         <FriendsContent />
       </Suspense>

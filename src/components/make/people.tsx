@@ -22,23 +22,10 @@ const pill = "tap-tall relative min-h-10 rounded-full px-4 text-sm font-semibold
 
 /** Ideas of others, who sees the list, who helps, and what they changed. */
 export function EditPeople({ list, links, ideas, changes, friends, suggested }: { list: OwnList; links: ListLinks | null; ideas: ListIdea[]; changes: ListChange[]; friends: Friend[]; suggested: ListSuggestion[] }) {
-  const { error, pending, run } = useChange();
-  const sees = seesOf(list);
   return (
     <div className="mt-4 grid gap-5">
       <IdeasOfOthers items={ideas} />
-      {!list.taken_down && <div>
-        <WhoSees value={sees} disabled={pending} onChange={(to) => run(() => saveOwnList(list.id, { visibility: to }), { private: "Only you see it now", friends: "Your friends can see it now", public: "Everyone can find it now" }[to])} />
-        <p className="mt-2 text-sm text-mut">
-          {sees === "private" ? null
-            : sees === "friends" ? "Friends find it on your profile."
-            : list.review === "approved" ? `Approved by ${APP_NAME}. We check again after a change.`
-            : list.review === "declined" ? <>Not approved{list.reason ? <>: <b className="font-semibold text-ink">{list.reason}</b></> : null}. Change it to ask again.</>
-            : list.review === "waiting" ? `It shows in Explore. ${APP_NAME} is going to check it.`
-            : <>It shows in Explore.{" "}<button type="button" disabled={pending} className="tap-tall relative font-medium text-acc" onClick={() => run(() => askCheck(list.id), "Asked. It is on our list to check")}>Ask for a check</button></>}
-        </p>
-        <Wrong text={error} />
-      </div>}
+      {!list.taken_down && <Seen list={list} />}
       {list.public && <Link href={`/make/${list.id}/followers`} className={`${card} ${line}`}><ChartBar size={20} className="text-mut" aria-hidden /><span className="flex-1 font-medium">How it’s doing</span><span className="text-[15px] text-mut">{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</span><CaretRight size={15} className="text-mut" aria-hidden /></Link>}
       {links && !list.taken_down && <Helpers list={list} links={links} friends={friends} />}
       <Changes items={changes} />
@@ -47,15 +34,34 @@ export function EditPeople({ list, links, ideas, changes, friends, suggested }: 
   );
 }
 
+/** Who sees it, with what that means now. */
+export function Seen({ list, bare = false }: { list: OwnList; /** In a card that says what it is already. */ bare?: boolean }) {
+  const { error, pending, run } = useChange(), sees = seesOf(list);
+  return (
+    <div>
+      <WhoSees bare={bare} value={sees} disabled={pending} onChange={(to) => run(() => saveOwnList(list.id, { visibility: to }), { private: "Only you see it now", friends: "Your friends can see it now", public: "Everyone can find it now" }[to])} />
+      <p className="mt-2 text-sm text-mut">
+        {sees === "private" ? null
+          : sees === "friends" ? "Friends find it on your profile."
+          : list.review === "approved" ? `Approved by ${APP_NAME}. We check again after a change.`
+          : list.review === "declined" ? <>Not approved{list.reason ? <>: <b className="font-semibold text-ink">{list.reason}</b></> : null}. Change it to ask again.</>
+          : list.review === "waiting" ? `It shows in Explore. ${APP_NAME} is going to check it.`
+          : <>It shows in Explore.{" "}<button type="button" disabled={pending} className="tap-tall relative font-medium text-acc" onClick={() => run(() => askCheck(list.id), "Asked. It is on our list to check")}>Ask for a check</button></>}
+      </p>
+      <Wrong text={error} />
+    </div>
+  );
+}
+
 /** People on the list and what each of them may do. Everybody starts with suggesting (Alex, 26 Dec 2026). */
-function Helpers({ list, links, friends }: { list: OwnList; links: ListLinks; friends: Friend[] }) {
+export function Helpers({ list, links, friends, bare = false }: { /** In a card that is there already. */ bare?: boolean; list: OwnList; links: ListLinks; friends: Friend[] }) {
   const { error, pending, run } = useChange();
   const [open, setOpen] = useState<Person | null>(null), [choose, setChoose] = useState(false);
   const code = links.look ?? links.add, left = friends.filter((f) => !links.people.some((p) => p.username === f.username));
   return (
-    <section id="share" aria-labelledby="helps" className="scroll-mt-24">
-      <h2 id="helps" className={head}>Who helps</h2>
-      <div className={card}>
+    <section id={bare ? undefined : "share"} aria-label="Who helps" className="scroll-mt-24">
+      {!bare && <h2 className={head}>Who helps</h2>}
+      <div className={bare ? "border-b border-line" : card}>
         <ul>
           {links.people.map((p) => (
             <li key={p.id} className="border-b border-line"><button type="button" aria-haspopup="dialog" onClick={() => setOpen(p)} className={line}>
@@ -70,7 +76,7 @@ function Helpers({ list, links, friends }: { list: OwnList; links: ListLinks; fr
         </button>
         {code && <div className="p-3"><button type="button" onClick={() => sharePath(`/s/${code}`, list.name)} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-tabs bg-tint px-4 font-medium text-tk"><Export size={19} aria-hidden />Send this link</button></div>}
       </div>
-      <button type="button" role="switch" aria-checked={list.together} disabled={pending} onClick={() => run(() => doTogether(list.id, !list.together), list.together ? "You don\u2019t do it together any more" : "You do this list together now")} className="mt-3 flex min-h-16 w-full items-center gap-3 rounded-card border border-edge bg-card px-4 py-2 text-left disabled:opacity-50">
+      <button type="button" role="switch" aria-checked={list.together} disabled={pending} onClick={() => run(() => doTogether(list.id, !list.together), list.together ? "You don\u2019t do it together any more" : "You do this list together now")} className={`flex min-h-16 w-full items-center gap-3 px-4 py-2 text-left disabled:opacity-50 ${bare ? "" : "mt-3 rounded-card border border-edge bg-card"}`}>
         <UsersThree size={22} className="shrink-0 text-mut" aria-hidden /><span className="flex-1 leading-snug"><span className="block font-medium">Do it together</span><span className="block text-sm text-mut">Everyone sees who ticked what, and can change things</span></span><Switch on={list.together} />
       </button>
       <Wrong text={error} />
@@ -122,7 +128,7 @@ function ChooseFriends({ list, friends, onClose }: { list: OwnList; friends: Fri
 const SAYS = { add: ["Add", "Put it on"], off: ["Take off", "Take it off"], tip: ["A note for", "Use this note"] } as const;
 
 /** What people who see the list came up with. Yes does it at once. */
-function IdeasOfOthers({ items }: { items: ListIdea[] }) {
+export function IdeasOfOthers({ items }: { items: ListIdea[] }) {
   const { error, pending, run } = useChange();
   if (!items.length) return null;
   return (
@@ -154,7 +160,7 @@ const said = (c: ListChange) => {
   return `${c.who} ${{ add: `added ${what}`, off: `took off ${what}`, move: "changed the order", note: `wrote a note for ${what}` }[c.action]}`;
 };
 
-function Changes({ items }: { items: ListChange[] }) {
+export function Changes({ items }: { items: ListChange[] }) {
   const { error, pending, run } = useChange();
   if (!items.length) return null;
   return (

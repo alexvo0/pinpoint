@@ -46,16 +46,56 @@ export function DetailsBelow(props: Props) {
   return <li ref={box} className="border-b border-line pt-1 last:border-b-0"><Ask {...props} flat onForm={see} /></li>;
 }
 
+type About = { photo: string | null; facts: { label: string; value: string }[] };
+const SMALL = "inline-flex min-h-9 items-center gap-1.5 text-sm font-medium";
+/** On a computer: the row opens in its place, so the map beside it stays whole (Alex, 2 Jan 2027). What you log, a photo and a few facts, and the way to its page. */
+export function DetailsHere({ listId, id, name, href, yours, off, onClose, onFilled }: { listId: string; id: string; name: string; href: string; yours: boolean; off: Off; onClose: () => void; onFilled: Props["onFilled"] }) {
+  const box = useRef<HTMLLIElement>(null), filled = useRef(false), [form, setForm] = useState<LogFormData | null>(null), [saver, setSaver] = useState<QuickLog | null>(null), [about, setAbout] = useState<About | null>(null);
+  /** Row and details both in sight, without moving the list when they are already. */
+  const see = () => { requestAnimationFrame(() => {
+    const el = box.current, row = el?.previousElementSibling;
+    if (!el || !row) return;
+    const top = row.getBoundingClientRect().top - 96, below = el.getBoundingClientRect().bottom + 24 - window.innerHeight;
+    if (top < 0 || below > 0) window.scrollBy({ top: top < 0 ? top : Math.min(below, top), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }); };
+  useEffect(see, []);
+  useEffect(() => {
+    const stop = new AbortController();
+    void fetch(`/details/about?id=${id}`, { signal: stop.signal }).then((r) => (r.ok ? r.json() as Promise<About> : null)).then((a) => { if (a) { setAbout(a); see(); } }, () => {});
+    return () => stop.abort();
+  }, [id]);
+  const visits = form?.visits ?? 0, remove = () => removeWith({ form, saver, filled: filled.current, off, close: onClose });
+  return (
+    <li ref={box} data-unfolded={listId} onKeyDown={(e) => { if (e.key === "Escape" && !e.defaultPrevented) { onClose(); (box.current?.previousElementSibling?.querySelector("a") as HTMLElement | null)?.focus(); } }} className="pb-2.5">
+      {about && (about.photo || about.facts.length > 0) && (
+        <div className="flex items-center gap-4 px-4 pb-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {about.photo && <img src={about.photo} alt="" className="h-[84px] w-[126px] shrink-0 rounded-[14px] object-cover" />}
+          <dl className="flex flex-wrap gap-x-6 gap-y-1.5 text-sm">{about.facts.map((f) => <div key={f.label}><dt className="text-mut">{f.label}</dt><dd className="font-medium">{f.value}</dd></div>)}</dl>
+        </div>
+      )}
+      {yours && <Ask id={id} name={name} flat onFilled={(more, last) => { filled.current = true; onFilled(more, last); }} onForm={(f) => { setForm(f); see(); }} onSaver={setSaver} />}
+      <div className="-mt-1 flex items-center justify-between gap-4 px-4">
+        <Link href={href} className={`${SMALL} text-acc`}>{visits > 1 ? `All ${visits} visits` : "Open its page"}<CaretRight size={13} weight="bold" aria-hidden /></Link>
+        {yours && form && <button type="button" onClick={remove} className={`${SMALL} text-mut hover:text-bad`}><Trash size={16} aria-hidden />Remove</button>}
+      </div>
+    </li>
+  );
+}
+
+/** Takes the log off that these details are of. */
+function removeWith({ form, saver, filled, off, close }: { form: LogFormData | null; saver: QuickLog | null; filled: boolean; off?: Off; close: () => void }) {
+  const last = form?.last, visits = form?.visits ?? 0, full = filled || visits > 1 || !!form?.photos || (!!last && !isBare({ ...last, private: false }));
+  close();
+  // What was typed last is still on its way once this is gone.
+  setTimeout(() => void (saver?.settled() ?? Promise.resolve()).then(() => off?.({ full, ...(visits > 1 && last && { log: last.id }) })), 50);
+}
+
 /** From a list: a small pop-up over it. With several visits it is about the last one, and the others are one tap away. */
 export function DetailsSheet({ id, name, where, off, onClose }: { id: string; name: string; where: string | null; off?: Off; onClose: (filled: boolean) => void }) {
   const box = useRef<HTMLDialogElement>(null), filled = useRef(false), [form, setForm] = useState<LogFormData | null>(null), [saver, setSaver] = useState<QuickLog | null>(null), visits = form?.visits ?? 0;
   const close = () => box.current?.close();
-  const remove = () => {
-    const last = form?.last, full = filled.current || visits > 1 || !!form?.photos || (!!last && !isBare({ ...last, private: false }));
-    close();
-    // What was typed last is still on its way once this is gone.
-    setTimeout(() => void (saver?.settled() ?? Promise.resolve()).then(() => off?.({ full, ...(visits > 1 && last && { log: last.id }) })), 50);
-  };
+  const remove = () => removeWith({ form, saver, filled: filled.current, off, close: () => close() });
   return (
     <Panel shown ref={box} aria-label={`Details of ${name}`} onClose={(e) => { if (e.target === box.current) onClose(filled.current); }}>
       <div className="flex items-center gap-2 pb-1.5 pl-4 pr-2 pt-1 desk:pt-4">

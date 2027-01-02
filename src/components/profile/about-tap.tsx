@@ -11,7 +11,7 @@ export function AboutTap({ me, place, children }: { me: { name: string; username
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" aria-label={`${me.name}. Change your name and line`} title="Change your name and line" onClick={() => setOpen(true)} className="block w-full rounded-tile text-center desk:mx-auto">{children}</button>
+      <button type="button" aria-label={`${me.name}. Change your name and line`} title="Change your name and line" onClick={() => setOpen(true)} className="block w-full rounded-tile text-center desk:text-left">{children}</button>
       {open && (
         <Sheet title="About you" onClose={() => setOpen(false)}>
           <AboutYou {...me} onSaved={() => setOpen(false)} />

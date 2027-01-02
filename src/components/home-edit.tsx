@@ -38,7 +38,7 @@ export function HomeEdit({ lists: nowLists, themes: nowThemes, layout: nowLayout
   const put = (l: HomeList, onHome: boolean) => save(() => setLists(lists.map((x) => (x.id === l.id ? { ...x, onHome } : x))), () => setListOnHome(l.id, onHome));
 
   const shown = lists.filter((l) => l.onHome), off = lists.filter((l) => !l.onHome);
-  const byTheme = groupByTheme(shown, themes).filter((g) => g.ids.length > 0), several = byTheme.length > 1, as = several ? themesAs(layout, shown.length) : "headings";
+  const byTheme = groupByTheme(shown, themes).filter((g) => g.ids.length > 0), several = byTheme.length > 1, as = several ? themesAs(layout) : "headings";
   /** Do the lists of a theme stand together in this order? */
   const kept = (all: HomeList[]) => { const on = all.filter((l) => l.onHome); return groupByTheme(on, themes).flatMap((g) => g.ids).join() === on.map((l) => l.id).join(); };
   // Without themes one row of lists, in the order they stand on Home.

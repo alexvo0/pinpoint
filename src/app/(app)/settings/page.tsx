@@ -38,7 +38,7 @@ export default function SettingsPage() {
 }
 
 /** Back to your profile, or to Home without an account. */
-const Top = ({ back }: { back: string }) => <PageTop title="Settings" back={back} label={back === "/" ? "Back to Home" : "Back to your profile"} />;
+const Top = ({ back }: { back: string }) => <PageTop inMenu title="Settings" back={back} label={back === "/" ? "Back to Home" : "Back to your profile"} />;
 
 /** Three groups of about the height they get, so nothing jumps. */
 function Waiting() {

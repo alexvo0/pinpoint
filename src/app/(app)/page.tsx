@@ -1,9 +1,10 @@
 import { Suspense, type ComponentProps } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ThisDayLine } from "@/components/this-day";
 import { getThisDay } from "@/lib/profile";
 import { onPhone } from "@/lib/phone";
-import { getHomeLists, getList, getUser, listOpts, usedThemes, type HomeNumbers } from "@/lib/data";
+import { getHomeLists, getUser, usedThemes, type HomeNumbers } from "@/lib/data";
 import { HomeFrame } from "@/components/home-frame";
 import { HomeLists } from "@/components/home-lists";
 import { HomeLeft, KeptLists, LastHome } from "@/components/last-home";
@@ -13,22 +14,20 @@ import { FirstStepsCard } from "@/components/first-steps";
 import { getFirstSteps } from "@/lib/own-lists-data";
 import { Bell } from "@/components/bell";
 import { getNewsCount } from "@/lib/news";
-import { LoadingList, LoadingRows } from "@/components/loading";
-import { ListView } from "@/components/list-view";
-import { oursInfo } from "@/components/open/ours";
-import { partKey, partQuery } from "@/lib/list-parts";
+import { LoadingRows } from "@/components/loading";
+import { DiaryNow, MadeNow, SideColumn, SideLoading, YourMap } from "@/components/home-side";
+import { KeptPage, LastPage, Piece } from "@/components/last-page";
+import { partQuery } from "@/lib/list-parts";
 
-/** On a computer your lists scroll apart from the list beside them, or one you click far down opens out of sight (1 Jan 2027). */
-const LEFT = "desk:sticky desk:top-16 desk:-mx-3 desk:-mt-6 desk:h-[calc(100dvh-4rem)] desk:self-start desk:overflow-y-auto desk:overscroll-contain desk:px-3 desk:pb-10 desk:pt-6 desk:[scrollbar-width:thin]";
+/** A computer has your lists in the middle and a soft column beside them: your map and your diary. */
+const SPLIT = "desk:-mb-10 desk:flex desk:min-h-[calc(100dvh-20px)]", MIDDLE = "desk:min-w-0 desk:flex-1 desk:px-9 desk:pb-10 desk:pt-7 wider:px-14", LISTS = "loose desk:mx-auto desk:max-w-[760px]";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <main>
-      <div className="mx-auto max-w-[1400px] px-4 pb-16 pt-6 desk:px-6 desk:pb-0">
-        <Suspense fallback={<HomeLoading />}>
-          <HomeContent searchParams={searchParams} />
-        </Suspense>
-      </div>
+    <main className="px-4 pb-16 pt-6 desk:p-0">
+      <Suspense fallback={<HomeLoading />}>
+        <HomeContent searchParams={searchParams} />
+      </Suspense>
     </main>
   );
 }
@@ -36,27 +35,28 @@ export default function Home({ searchParams }: PageProps<"/">) {
 /** Your last Home on this device, until the new one is in. */
 function HomeLoading() {
   return (
-    <div className="desk:grid desk:grid-cols-[minmax(320px,420px)_1fr] desk:gap-8">
-      <section aria-label="Your lists" className={LEFT}><LastHome piece="all"><LoadingRows /></LastHome></section>
-      <div className="hidden desk:block"><LoadingList /></div>
+    <div className={SPLIT}>
+      <div className={MIDDLE}><section aria-label="Your lists" className={LISTS}><LastHome piece="all"><LoadingRows /></LastHome></section></div>
+      <SideColumn><LastPage piece="side"><SideLoading /></LastPage></SideColumn>
     </div>
   );
 }
 
 async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   const [user, { lists, themes, layout, numbers }, sp, phone, day] = await Promise.all([getUser(), getHomeLists(), searchParams, onPhone(), getThisDay()]);
-  const top = lists.find((l) => l.onHome);
-  const pick = typeof sp.l === "string" ? sp.l : top?.slug;
-  // The part you look at, if any: its line below the list is lit then.
-  const part = typeof sp.part === "string" ? sp.part : typeof sp.fact === "string" ? sp.fact : typeof sp.l === "string" ? null : (top?.parts?.length === 1 ? partKey(top.parts[0]) : null);
-  const home = { lists, themes, layout, pick, part };
+  // Until 2 Jan 2027 a computer opened a list on Home itself; those addresses lead to its page.
+  if (typeof sp.l === "string") {
+    const key = typeof sp.part === "string" ? sp.part : typeof sp.fact === "string" ? sp.fact : null;
+    redirect(!key ? `/l/${encodeURIComponent(sp.l)}` : sp.own === "1" ? `/l/${encodeURIComponent(sp.l)}/${encodeURIComponent(key)}` : `/l/${encodeURIComponent(sp.l)}?${new URLSearchParams(partQuery(key))}`);
+  }
+  const home = { lists, themes, layout };
 
   return (
-    <div className="desk:grid desk:grid-cols-[minmax(320px,420px)_1fr] desk:gap-8">
+    <div className={SPLIT}>
       {user && <Suspense><Hello /></Suspense>}
-      <section aria-labelledby="my-lists" data-left className={LEFT}>
+      <div className={MIDDLE}><section aria-labelledby="my-lists" className={LISTS}>
         <HomeLeft>
-        <HomeFrame signedIn={!!user} bell={user && <Suspense fallback={<Bell n={0} />}><News /></Suspense>} lists={lists} themes={themes} layout={layout} used={usedThemes().then((x) => [...x])} chosen={{ pick, part }}>
+        <HomeFrame signedIn={!!user} bell={user && <Suspense fallback={<Bell n={0} />}><News /></Suspense>} lists={lists} themes={themes} layout={layout} used={usedThemes().then((x) => [...x])}>
           <Suspense><Steps /></Suspense>
           {day.length > 0 && <div data-day-only><ThisDayLine rows={day} /></div>}
           {!user && (
@@ -67,14 +67,17 @@ async function HomeContent({ searchParams }: { searchParams: PageProps<"/">["sea
           <Suspense fallback={<LastHome piece="lists"><HomeLists {...home} /></LastHome>}><KeptLists user={lists.length ? user?.id ?? null : null}><Counted {...home} numbers={numbers} /></KeptLists></Suspense>
         </HomeFrame>
         </HomeLeft>
-      </section>
-      <section className="hidden desk:block" aria-label="Chosen list">
-        {pick && !phone ? (
-          <Suspense key={pick} fallback={<LoadingList />}><ChosenList slug={pick} sp={part ? { ...sp, ...partQuery(part), ...(typeof sp.l !== "string" && { own: "1" }) } : sp} /></Suspense>
-        ) : null}
-      </section>
+      </section></div>
+      {user && lists.length > 0 && !phone && (
+        <SideColumn><Suspense fallback={<LastPage piece="side"><SideLoading /></LastPage>}><KeptPage><Piece name="side"><Beside /></Piece></KeptPage></Suspense></SideColumn>
+      )}
     </div>
   );
+}
+
+/** Comes in after your lists, so they never wait for it. */
+function Beside() {
+  return <div className="space-y-6"><YourMap /><Suspense><MadeNow /></Suspense><DiaryNow /></div>;
 }
 
 /** The bell with its number, which nothing on Home waits for. */
@@ -95,10 +98,4 @@ async function Steps() {
 /** The same lists with their numbers, as soon as those are counted. */
 async function Counted({ numbers, ...rest }: Omit<ComponentProps<typeof HomeLists>, "numbers"> & { numbers: Promise<HomeNumbers> }) {
   return <HomeLists {...rest} numbers={await numbers} />;
-}
-
-/** The list chosen on a computer. Streams on its own so the left half shows at once. */
-async function ChosenList({ slug, sp }: { slug: string; sp: Record<string, string | string[] | undefined> }) {
-  const list = await getList(slug, listOpts(sp));
-  return list ? <div className="rounded-map border border-edge bg-card/70 p-6"><ListView list={list} ours={await oursInfo(list)} compact /></div> : null;
 }

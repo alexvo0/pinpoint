@@ -15,6 +15,7 @@ export function useDetails(id: string, name: string, off?: Off) {
   const row = useFresh();
   return (el: HTMLElement) => {
     if (row?.toggle) { row.toggle(); return true; }
+    if (row?.open()) return true;
     show?.({ id, name, where: el.closest<HTMLElement>("[data-where]")?.dataset.where || null, onFilled: () => row?.setFresh(false), off: off ?? row?.off });
     return !!show;
   };

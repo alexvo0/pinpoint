@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: PageProps<"/l/[slug]">): Prom
 
 export default function Page({ params, searchParams }: PageProps<"/l/[slug]">) {
   return (
-    <main className="mx-auto max-w-[1400px] px-4 pt-6 desk:px-6">
+    <main className="mx-auto max-w-[1400px] px-4 pt-6 has-[[data-split]]:max-w-none desk:px-6">
       <Suspense fallback={<LastPage><LoadingList /></LastPage>}>
         <Soon params={params}><KeptPage><Content params={params} searchParams={searchParams} /></KeptPage></Soon>
       </Suspense>

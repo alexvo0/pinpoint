@@ -14,7 +14,7 @@ import type { Way } from "@/lib/ways";
 import { keepAndSend, takeBack, useWaiting } from "@/lib/waiting";
 
 type Kind = "logged" | "wishlisted";
-const BUTTON = "inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-full border border-edge bg-card pl-3 pr-4.5 text-[15px] font-semibold leading-tight";
+const BUTTON = "inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-full border border-edge bg-[var(--c0)] pl-3 pr-4.5 text-[15px] font-semibold leading-tight";
 type Props = {
   entityId: string; name: string; logged: boolean; wished: boolean; /** The wish is private, and stays so as a log. */ hidden: boolean;
   /** Ticked through another log, not logged itself. */ through: boolean;
@@ -95,7 +95,7 @@ export function LogButton({ entityId, name, logged, wished, hidden, through, don
       </button>
       {!state.logged && (
         <button type="button" onClick={() => tap("wishlisted")} aria-pressed={state.wished} aria-label={wishLabel} title={wishLabel}
-          className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-edge bg-card ${state.wished ? "text-acc" : ""}`}>
+          className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-edge bg-[var(--c0)] ${state.wished ? "text-acc" : ""}`}>
           <Heart size={22} weight={state.wished ? "fill" : "regular"} aria-hidden />
         </button>
       )}

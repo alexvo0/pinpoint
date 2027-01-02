@@ -23,10 +23,10 @@ const count = (n: number) => n.toLocaleString("en");
  * type (indoor or outdoor, the make of a car). The choice lives in the address (`?part=` and `?fact=`) and the two combine. Tap a chosen one again to
  * let go. Holding one (or a right click, or Shift and Enter) follows that part, or stops it.
  */
-export function PartPills({ listId, listName, slug, followed, whole, signedIn, places, facts, fact: factNow, top, topLists, inside, onHome: now }: {
+export function PartPills({ listId, listName, followed, whole, signedIn, places, facts, fact: factNow, top, topLists, inside, onHome: now }: {
   /** Smaller lists inside this one, each with a page of its own. */ inside: InsideList[];
   /** The best of these per city, each a list of its own. */ topLists: TopList[];
-  listId: string; listName: string; slug: string; followed: boolean; /** You follow the whole list, not only parts of it. */ whole: boolean; signedIn: boolean;
+  listId: string; listName: string; followed: boolean; /** You follow the whole list, not only parts of it. */ whole: boolean; signedIn: boolean;
   places: PartChoices | null; facts: FactParts | null; fact: string | null; /** The types to show first, by id. */ top: string[]; onHome: string[];
 }) {
   const href = useHref();
@@ -50,12 +50,11 @@ export function PartPills({ listId, listName, slug, followed, whole, signedIn, p
       action: { label: "Undo", run: () => follow(p, !on, r.position ?? -1, r.way) },
     });
   });
-  // On Home the list itself must be in the address too, or the first row opens.
-  const go = (change: Record<string, string | null>) => router.replace(href({ ...change, all: null, ...(path === "/" ? { l: slug } : {}) }), { scroll: false });
+  const go = (change: Record<string, string | null>) => router.replace(href({ ...change, all: null }), { scroll: false });
   const choosePart = (p: PartItem | null) => start(() => { setPart(p); go({ part: p?.id ?? null }); });
   const chooseFact = (f: string | null) => start(() => { setFact(f); go({ fact: f }); });
 
-  const hrefOf = (t: { slug: string }) => (path === "/" ? `/?l=${t.slug}` : listHref(t.slug));
+  const hrefOf = (t: { slug: string }) => listHref(t.slug);
   const mine = (p: PartItem) => onHome.includes(p.id);
   const canHold = (p: PartItem) => signedIn && (mine(p) || !!p.own || (!!places?.kinds.includes(p.kind) && p.members >= 10 && (!places.total || p.members < places.total)));
   // The message with Undo stands on the page, so the pop-up goes.
