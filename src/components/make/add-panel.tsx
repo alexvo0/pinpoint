@@ -15,17 +15,17 @@ import { keepAndSend } from "@/lib/waiting";
 type For = { id: string; name: string; /** What is on it. */ category: string | null; /** Ids of what is on it, as far as this page knows. */ on: string[]; /** Yours, and nothing is on it: then its first things say what it is of. */ empty?: boolean };
 
 /** Add to a list of your own, or to one you may put things on, without editing it: a pop-up that stays open for several in a row. */
-export function AddTo({ list, className = "bg-tint text-tk" }: { list: For; className?: string }) {
+export function AddTo({ list, className = "bg-tint text-tk", label = "Add", file = false }: { list: For; className?: string; label?: string; /** Opens with bringing in a file. */ file?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className={`tap-tall relative flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold ${className}`}><Plus size={16} weight="bold" aria-hidden />Add</button>
-      {open && <AddPanel list={list} onClose={() => setOpen(false)} />}
+      <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className={`tap-tall relative flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold ${className}`}>{!file && <Plus size={16} weight="bold" aria-hidden />}{file ? "Bring in a file" : label}</button>
+      {open && <AddPanel list={list} file={file} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function AddPanel({ list, onClose }: { list: For; onClose: () => void }) {
+function AddPanel({ list, file, onClose }: { list: For; file: boolean; onClose: () => void }) {
   const box = useRef<HTMLDialogElement>(null), path = usePathname();
   const [added, setAdded] = useState<Set<string>>(() => new Set(list.on));
   const [last, setLast] = useState<{ ids: string[]; name: string } | null>(null), [been, setBeen] = useState(false);
@@ -60,7 +60,7 @@ function AddPanel({ list, onClose }: { list: For; onClose: () => void }) {
           <button type="button" onClick={() => box.current?.close()} className="-mr-2 inline-flex min-h-11 shrink-0 items-center px-2 text-[15px] font-semibold text-acc">Done</button>
         </div>
         <div className="max-h-[66dvh] overflow-y-auto overscroll-contain">
-          <AddThings stay list={list.name} kind={list.category} hint={KINDS.find((k) => k.category === list.category)?.add} has={has} pending={pending} onAdd={add} onBring={bring} onBrought={() => box.current?.close()} onTyping={setTyping} />
+          <AddThings stay file={file} list={list.name} kind={list.category} hint={KINDS.find((k) => k.category === list.category)?.add} has={has} pending={pending} onAdd={add} onBring={bring} onBrought={() => box.current?.close()} onTyping={setTyping} />
           {!typing && <Ideas name={list.name} has={has} onAdd={(p) => add([p])} show={5} pending={pending} />}
         </div>
         {error ? <p role="alert" className="mt-3 px-1 text-sm font-medium text-bad">{error}</p> : last && (

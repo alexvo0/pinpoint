@@ -24,21 +24,21 @@ export function Need({ ok, title, line, go }: { ok: boolean; title: string; line
 }
 
 /** Under Advanced settings: large photos on or off, the cover, and whether the maker is paid (Alex, 27 Dec 2026). */
-export function VisualLines({ list, visual, onLine }: { list: OwnList; visual: Visual; /** To write the line about it. */ onLine: () => void }) {
+export function VisualLines({ list, visual, only, onLine }: { /** On a computer: the lines without a card, and which of them. */ only?: "look" | "paid"; list: OwnList; visual: Visual; /** To write the line about it. */ onLine: () => void }) {
   const { error, pending, run } = useChange();
   const [v, set] = useOptimistic(visual, (old: Visual, c: Partial<Visual>) => ({ ...old, ...c }));
   const [open, setOpen] = useState<"needs" | "cover" | null>(null), [mine, setMine] = useState(visual.mine);
   const n = v.needs, done = visualDone(n), ready = done.filter(Boolean).length;
-  const paid = <Toggle icon={<SealCheck size={20} />} name="I’m paid for this list" on={v.paid} onClick={() => run(() => changeVisual(list.id, { paid: !v.paid }), null, undefined, () => set({ paid: !v.paid }))} />;
+  const paid = <Toggle icon={only ? undefined : <SealCheck size={20} />} name="I’m paid for this list" on={v.paid} onClick={() => run(() => changeVisual(list.id, { paid: !v.paid }), null, undefined, () => set({ paid: !v.paid }))} />;
   return (
     <>
-      <div className={card}>
-        {v.on && n.ready ? <Toggle icon={<Images size={20} />} name={VISUAL} on onClick={() => run(() => changeVisual(list.id, { on: false }), null, undefined, () => set({ on: false }))} />
-          : <Line icon={<Images size={20} />} name={VISUAL} value={ready === done.length ? "Ready" : `${ready} of ${done.length} ready`} onClick={() => setOpen("needs")} />}
-        {v.photos.length > 0 && <Line icon={<ImageSquare size={20} />} name="Cover" value={v.cover?.name ?? "Choose"} onClick={() => setOpen("cover")} />}
-        {paid}
-      </div>
-      {v.paid && <p className="-mt-1.5 px-1 text-sm text-mut">Shows “{SPONSORED}” with your name</p>}
+      {only === "paid" ? paid : <div className={only ? "border-b border-line" : card}>
+        {v.on && n.ready ? <Toggle icon={only ? undefined : <Images size={20} />} name={VISUAL} on onClick={() => run(() => changeVisual(list.id, { on: false }), null, undefined, () => set({ on: false }))} />
+          : <Line icon={only ? undefined : <Images size={20} />} name={VISUAL} value={ready === done.length ? "Ready" : `${ready} of ${done.length} ready`} onClick={() => setOpen("needs")} />}
+        {v.photos.length > 0 && <Line icon={only ? undefined : <ImageSquare size={20} />} name="Cover" value={v.cover?.name ?? "Choose"} onClick={() => setOpen("cover")} />}
+        {!only && paid}
+      </div>}
+      {v.paid && only !== "look" && <p className={only ? "px-4 py-2 text-sm text-mut" : "-mt-1.5 px-1 text-sm text-mut"}>Shows “{SPONSORED}” with your name</p>}
       <Wrong text={error} />
       {open === "needs" && (
         <Sheet title={VISUAL} sub="Large photos, with your notes below" onClose={() => setOpen(null)}>

@@ -40,15 +40,15 @@ const label = "text-sm font-medium text-mut";
 export const SEES: [Sees, string, string, typeof LockSimple][] = [["private", "Only me", "You can still send somebody a link", LockSimple], ["friends", "Friends", "They find it on your profile", UsersThree], ["public", "Everyone", "It shows in Explore and in search", GlobeHemisphereWest]];
 export const seesText = (v: Sees) => SEES.find(([k]) => k === v)!;
 
-export function WhoSees({ value, onChange, disabled }: { value: Sees; onChange: (to: Sees) => void; disabled?: boolean }) {
+export function WhoSees({ value, onChange, disabled, bare = false }: { bare?: boolean; value: Sees; onChange: (to: Sees) => void; disabled?: boolean }) {
   return (
-    <div role="radiogroup" aria-labelledby="who-sees">
-      <h2 id="who-sees" className="mb-1 heading">Who sees it</h2>
+    <div role="radiogroup" aria-label="Who sees it">
+      {!bare && <h2 className="mb-1 heading">Who sees it</h2>}
       <div className="flex gap-0.5 rounded-tile bg-segb p-0.5">
         {SEES.map(([v, name, , Icon]) => (
           <label key={v} className={`relative flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-2 text-sm font-medium after:absolute after:-inset-y-1 after:inset-x-0 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-acc ${value === v ? "bg-sel shadow-sm" : "text-mut"}`}>
-            <input type="radio" name="who" className="sr-only" disabled={disabled} checked={value === v} onChange={() => onChange(v)} />
-            <Icon size={16} aria-hidden />{name}
+            <input type="radio" name={bare ? "who-beside" : "who"} className="sr-only" disabled={disabled} checked={value === v} onChange={() => onChange(v)} />
+            <Icon size={16} aria-hidden className={bare ? "hidden wider:block" : ""} />{name}
           </label>
         ))}
       </div>
