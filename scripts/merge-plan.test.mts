@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isPick, sortOut, type OurList } from "../src/lib/import-goes.ts";
+import { isPick, sameTopic, sortOut, type OurList } from "../src/lib/import-goes.ts";
 import { kindsOf, mergesTo, rowsOf, share, type MergeThing } from "../src/lib/merge-plan.ts";
 import { fitOf, type NameMatch } from "../src/lib/own-lists.ts";
 
@@ -40,4 +40,9 @@ test("only your own words: nothing fits, so you pick a list", () => assert.equal
 test("favourites and trips are never offered to merge", () => {
   for (const name of ["Best musicals", "Top 10 shows", "My favourite museums", "Trips", "Bucket list"]) assert.equal(isPick(name), true, name);
   for (const name of ["Theatre nights", "Musicals", "Shows with Mum"]) assert.equal(isPick(name), false, name);
+});
+test("only a list that says nothing more than what it is of is offered to merge", () => {
+  const ours: Record<string, [string, string[]]> = { musicals: ["musical", ["Musicals", "Musicals", "Theatre"]], museums: ["museum", ["Museums", "Museums", "Museums"]], sites: ["whs", ["World Heritage", "World Heritage Sites"]] };
+  for (const [name, of] of [["Musicals", "musicals"], ["Theatre", "musicals"], ["Theatre nights", "musicals"], ["Musicals I\u2019ve seen", "musicals"], ["My museums", "museums"], ["Museums visited", "museums"], ["World Heritage Sites", "sites"]]) assert.equal(sameTopic(name, ...ours[of]), true, name);
+  for (const [name, of] of [["Amsterdam on a rainy day", "museums"], ["Amsterdam", "museums"], ["Shows with Mum", "musicals"], ["Small museums", "museums"], ["Museums for kids", "museums"], ["Best musicals", "musicals"], ["Concerts", "museums"]]) assert.equal(sameTopic(name, ...ours[of]), false, name);
 });

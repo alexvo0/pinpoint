@@ -2,16 +2,18 @@
 
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { CaretDown, Check, DotsSixVertical, ListNumbers, Plus, SlidersHorizontal, X } from "@phosphor-icons/react";
 import { catalogueNamed, importTo, undoImport } from "@/app/import-actions";
-import { bringIn, makeList, sameList, typeNamed } from "@/app/own-list-actions";
+import { bringIn, changeVisual, makeList, sameList, typeNamed } from "@/app/own-list-actions";
 import { askLine, guessCategory, guessDetails, guessKind, guessLook, guessWord, kindLook, kindOf, KINDS, MAX_NAMES, pickKey, sourceName, versionName, type CategoryOption, type Found, type NamedType, type Pick, type SameList, type Source } from "@/lib/own-lists";
 import { AddThings, Line } from "@/components/make/add-things";
 import { DRAG_MAX, shiftOf, useDrag } from "@/components/make/drag";
 import { Ideas } from "@/components/make/ideas";
+import { EveryoneSheet, ForEveryone } from "@/components/make/for-everyone";
 import { KindPills, LookButton, SEES, seesText } from "@/components/make/parts";
-import { Beside, VisitPanel, visitText } from "@/components/make/visit-panel";
+import { Beside, useBeside, VisitPanel, visitText } from "@/components/make/visit-panel";
 import { SetUp, type Setup } from "@/components/make/set-up";
 import { WhichSheet } from "@/components/make/which-one";
 import { Sheet } from "@/components/profile/sheet";
@@ -21,6 +23,7 @@ import type { LogInput } from "@/lib/log-input";
 import { momentsLine } from "@/lib/log-lines";
 import { LINE } from "@/components/through";
 import { CategoryTile } from "@/components/icon";
+import { countWord } from "@/lib/categories";
 import { showToast } from "@/components/toast";
 import { askWay, followList, followPart } from "@/components/way-sheet";
 import type { OurList } from "@/lib/import-goes";
@@ -124,7 +127,7 @@ const sourceHref = (s: Source) => {
   return `/l/${s.slug}${q && `?${q}`}`;
 };
 
-type Props = { options: CategoryOption[]; start: Found | null; source?: Source | null; /** What comes after /make in the address. */ at: string };
+type Props = { themes: { key: string; name: string }[]; options: CategoryOption[]; start: Found | null; source?: Source | null; /** What comes after /make in the address. */ at: string };
 const never = () => () => {};
 
 /** What was in the making comes back, also after the page was closed. */
@@ -138,7 +141,7 @@ const draftOf = (at: string) => { const d = getDraft(); return d?.at === at ? d 
 const SHOWN = 300;
 const EMPTY: Setup = { look: { icon: null, hue: null }, about: "", details: [], numbers: false, order: "", total: null, sees: "private" };
 
-function Form({ options, start: first, source = null, at, draft, again }: Props & { draft: Draft | null; /** Starts over. */ again: () => void }) {
+function Form({ options, themes, start: first, source = null, at, draft, again }: Props & { draft: Draft | null; /** Starts over. */ again: () => void }) {
   const router = useRouter();
   const best = source !== null && !source.some;
   const [name, setName] = useState(draft?.name ?? (source ? versionName(sourceName({ name: source.name, part: source.part?.name ?? null, fact: source.fact }), source.some) : ""));
@@ -199,13 +202,14 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
   const { drag, grab } = useDrag(move);
   const drags = numbers && picks.length > 1 && picks.length <= DRAG_MAX;
 
+  const beside = useBeside(), guessed = category === "other" ? guessWord(name) : null;
   const save = () => start(async () => {
     setError(null);
     // An empty list stays with you.
     const sees = picks.length ? set.sees : "private";
     const sent = picks.map((p) => ({ ...p, options: undefined }));
     const r = await makeList({ name, category, picks: sent.slice(0, MAX_NAMES), sees, details: set.details, /* The order they stand in, with or without numbers. */ ranked: !set.order,
-      fields: { description: set.about, themes: themesNow, icon: look.icon, hue: look.hue, tick_word: category === "other" ? guessWord(name) : null, show_total: set.total, under: null, default_order: set.order || null, numbers } }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
+      fields: { description: set.about, themes: set.themes ?? themesNow, icon: look.icon, hue: look.hue, tick_word: set.word ?? guessed, show_total: set.total, under: null, default_order: set.order || null, numbers } }).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
     if (!r.ok) { setStep(0); return setError(r.error); }
     // The rest of a long spreadsheet comes after, in parts.
     let left = 0;
@@ -213,7 +217,8 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
       const more = await bringIn(r.data.id, sent.slice(i, i + MAX_NAMES)).catch(() => ({ ok: false as const }));
       if (!more.ok) left = sent.length - i;
     }
-    if (left) showToast({ title: `${left.toLocaleString("en")} did not come along`, line: "Bring in the file again on the list" }); else showToast({ title: "Your list is ready", line: { private: "Only you see it", friends: "Your friends see it on your profile", public: "It is in Explore now" }[sees] });
+    const paid = !set.paid || sees !== "public" || (await changeVisual(r.data.id, { paid: true }).catch(() => ({ ok: false as const }))).ok;
+    if (!paid) showToast({ title: "“I’m paid” was not saved", line: "Switch it on under Edit" }); else if (left) showToast({ title: `${left.toLocaleString("en")} did not come along`, line: "Bring in the file again on the list" }); else showToast({ title: "Your list is ready", line: { private: "Only you see it", friends: "Your friends see it on your profile", public: "It is in Explore now" }[sees] });
     router.push(`/l/${r.data.slug}`);
     // The page can stay in memory after you leave it: the next list starts empty.
     again();
@@ -221,6 +226,8 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
   const [, seen, , Seen] = seesText(set.sees);
   const setup: Setup = { ...set, look, numbers };
   const change = (c: Partial<Setup>) => { const { numbers: num, ...rest } = c; if (num !== undefined) setRanked(num); if (c.details) setAsked(true); setSet((s) => ({ ...s, ...rest })); };
+
+  const everyone = <ForEveryone value={setup} onChange={change} category={option} standard={themesNow ?? option?.themes ?? []} usual={guessed ?? countWord(category)} themes={themes} />;
 
   if (step) return <SetUp value={setup} onChange={change} category={option} categoryKey={category} step={step} onStep={setStep} onClose={() => setStep(0)} canOpen={picks.length > 0}
     done={!name.trim() ? "Give it a name" : pending ? "Making your list" : "Make the list"} pending={pending} onDone={() => (name.trim() ? save() : setStep(0))} />;
@@ -304,16 +311,17 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
         <button type="button" onClick={save} disabled={pending || !name.trim()} className="btn min-h-12 flex-1 rounded-full! disabled:opacity-50">{pending ? "Making your list" : "Make the list"}</button>
       </div>
     )}
-    {who && (
+    {who && set.sees === "public" && !beside ? <EveryoneSheet sees={set.sees} onSees={(sees) => change({ sees })} onClose={() => setWho(false)}>{everyone}</EveryoneSheet> : who && (
       <Sheet title="Who sees it" onClose={() => setWho(false)}>
         <ul role="radiogroup" aria-label="Who sees it" className="overflow-hidden rounded-card border border-edge bg-card">
           {SEES.map(([v, t, line, Icon]) => (
-            <li key={v} className="border-b border-line last:border-b-0"><button type="button" role="radio" aria-checked={set.sees === v} onClick={() => { change({ sees: v }); setWho(false); }} className="flex min-h-[64px] w-full items-center gap-3.5 px-4 text-left hover:bg-bg focus-visible:-outline-offset-2">
+            <li key={v} className="border-b border-line last:border-b-0"><button type="button" role="radio" aria-checked={set.sees === v} onClick={() => { change({ sees: v }); if (v !== "public" || beside) setWho(false); }} className="flex min-h-[64px] w-full items-center gap-3.5 px-4 text-left hover:bg-bg focus-visible:-outline-offset-2">
               <Icon size={22} className="shrink-0 text-mut" aria-hidden /><span className="flex-1"><span className="block font-medium">{t}</span><span className="block text-sm text-mut">{line}</span></span>{set.sees === v && <Check size={20} weight="bold" className="text-tk" aria-hidden />}</button></li>
           ))}
         </ul>
       </Sheet>
     )}
+    {beside && !open && set.sees === "public" && createPortal(<section aria-label="For everyone" className="rounded-card bg-[var(--fill)] p-5"><h2 className="mb-3 font-display text-2xl font-semibold tracking-[-0.03em]">For everyone</h2>{everyone}</section>, beside)}
     {which && <WhichSheet name={which.name} options={which.options} onClose={() => setWhich(null)} onPick={(f) => {
       setPicks((old) => old.map((p) => (pickKey(p) !== pickKey(which) ? p : f ? { ...f, note: p.note, visits: p.visits } : { ...p, which: undefined, options: undefined })).filter((p, i, all) => all.findIndex((x) => pickKey(x) === pickKey(p)) === i));
       setWhich(null);

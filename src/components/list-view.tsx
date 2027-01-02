@@ -22,7 +22,7 @@ import { LogAnyway } from "@/components/log-anyway";
 import { AfterTick, NoteOpened } from "@/components/after-tick";
 import { NearYou } from "@/components/near-you";
 import { sizeText } from "@/lib/explore";
-import { addWord, countWord, hueVars, listLook } from "@/lib/categories";
+import { addWord, countWord, headingOf, hueVars, listLook, plural } from "@/lib/categories";
 import { Round } from "@/components/profile/round";
 import { AddTo } from "@/components/make/add-panel";
 import { SuggestTo, Waiting } from "@/components/make/suggest-to";
@@ -36,7 +36,7 @@ import { TogetherHead, TogetherHost, TogetherLine } from "@/components/together"
 import { ListMap } from "@/components/list-map";
 import { ListFacts } from "@/components/list-facts";
 import { MergeLine } from "@/components/merge-line";
-import { isPick } from "@/lib/import-goes";
+import { isPick, sameTopic } from "@/lib/import-goes";
 import { KnownLine } from "@/components/known-now";
 import { ListArrival } from "@/components/list-arrival";
 import { OpenTicking, OursBar, OursCount, OursLine, SaveBar, type OpenInfo } from "@/components/open/open-ticking";
@@ -58,7 +58,7 @@ async function Facts({ list }: { list: List }) {
 /** One line at most on your own list: that nearly all of it fits one of ours, else what we know of it by now. */
 async function KnownNow({ id, name }: { id: string; name: string }) {
   const [known, offer] = await Promise.all([getKnown(id), isPick(name) ? null : getMergeOffer(id)]);
-  if (offer) return <MergeLine listId={id} name={name} offer={offer} />;
+  if (offer && sameTopic(name, offer.type, [offer.name, plural(offer.type, 2), headingOf(offer.type)])) return <MergeLine listId={id} name={name} offer={offer} />;
   return known.length ? <KnownLine key={known.map((k) => k.id).join()} listId={id} known={known} /> : null;
 }
 
@@ -140,7 +140,7 @@ export function ListView({ list, ours = null }: { list: List; /** Its boxes tick
       {list.mine && list.onlyMe && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut">{list.forFriends ? <UsersThree size={15} aria-hidden /> : <LockSimple size={15} aria-hidden />}{list.takenDown ? "We took this list out of sight. Only you see it" : list.forFriends ? "Your friends see this list" : list.shared ? "Only you and people with the link" : "Only you see this list"}</p>}
       {list.guest && <p className="mt-3 flex items-center gap-1.5 text-sm text-mut"><LockSimple size={15} aria-hidden />{list.about.by.name} shared this with you</p>}
       {list.left && <p className="mt-3 text-sm text-mut">Its maker took this list back. You keep a copy.</p>}
-      {!own && list.mine && <ShareLine key={list.id} listId={list.id} name={list.name} path={list.path} show={list.showShare} />}
+      {!own && list.mine && <ShareLine key={list.id} listId={list.id} name={list.name} path={list.path} things={list.count.total > 0} show={list.showShare} />}
       {!own && list.mine && <Suspense><KnownNow id={list.id} name={list.name} /></Suspense>}
       {!own && list.mine && !list.onlyMe && list.followers > 0 && (
         <Link href={`/make/${list.id}/followers`} className="-mb-2 mt-1.5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-acc"><UsersThree size={17} aria-hidden />{list.followers.toLocaleString("en")} {list.followers === 1 ? "follower" : "followers"}</Link>
