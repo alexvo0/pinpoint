@@ -124,6 +124,7 @@ export function ListRows({ list, filter, offset, tools }: { list: AdminList; fil
 
 const ORDERS: [string, string][] = [["rank", "Ranking"], ["newest", "Newest first"], ["oldest", "Oldest first"], ["logged", "Last logged"], ["az", "A to Z"]];
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const PARTS: [string, string][] = [["continent", "Continents"], ["country", "Countries"], ["city", "Cities"]];
 
 const same = (a: unknown, b: unknown) => typeof a === "string" && typeof b === "string" ? a.trim() === b.trim() : JSON.stringify(a) === JSON.stringify(b);
@@ -136,7 +137,7 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
   const start = {
     name: list.name, description: list.description ?? "", words: list.words ?? "", default_order: list.default_order ?? "", tick_word: list.tick_word ?? "", category: list.type ?? "", under: list.under ?? "", yours_first: list.yours_first, picked: list.picked,
     maker_org_id: list.maker_org_id ?? "", based_on_org_id: list.based_on_org_id ?? "", based_on_note: list.based_on_note ?? "", based_on_url: list.based_on_url ?? "",
-    follow_mode: list.follow_mode ?? "", follow_parts: list.follow_parts ?? PARTS.map(([k]) => k), show_total: list.show_total === null ? "" : String(list.show_total), yearly: list.yearly, said_as: list.said_as ?? "", short_name: list.short_name ?? "",
+    follow_mode: list.follow_mode ?? "", follow_parts: list.follow_parts ?? PARTS.map(([k]) => k), show_total: list.show_total === null ? "" : String(list.show_total), yearly: list.yearly, left_rule: list.left_rule ?? "", left_as: list.left_as ?? "", renews: list.renews ?? [], said_as: list.said_as ?? "", short_name: list.short_name ?? "",
     shown: (list.quiet ? "badge" : list.famous ? "always" : "") as "" | "always" | "badge", place: { part_of: list.part_of_id, bigger: list.bigger } as Place, themes: ownThemes,
   };
   type V = typeof start;
@@ -152,7 +153,7 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
     name: v.name.trim(), description: v.description.trim() || null, words: v.words.trim() || null, default_order: v.default_order || null, tick_word: v.tick_word || null,
     maker_org_id: id(v.maker_org_id), based_on_org_id: id(v.based_on_org_id), based_on_note: v.based_on_note.trim() || null, based_on_url: v.based_on_url.trim() || null,
     part_of_id: id(v.place.part_of ?? ""), bigger: v.place.part_of ? null : v.place.bigger?.trim() || null, famous: !!v.place.part_of && v.shown === "always", quiet: v.shown === "badge",
-    said_as: v.said_as.trim() || null, short_name: v.short_name.trim() || null, under: v.under || null, yours_first: v.yours_first, picked: v.picked, yearly: v.yearly, follow_mode: v.follow_mode || null,
+    said_as: v.said_as.trim() || null, short_name: v.short_name.trim() || null, under: v.under || null, yours_first: v.yours_first, picked: v.picked, yearly: v.yearly, left_rule: v.left_rule || null, left_as: v.left_as.trim() || null, renews: v.renews.length ? v.renews : null, follow_mode: v.follow_mode || null,
     show_total: v.show_total ? v.show_total === "true" : null, follow_parts: v.follow_parts.length % PARTS.length ? v.follow_parts : null, themes: v.themes?.length ? v.themes : null, ...(fixed || !v.category ? {} : { category: v.category }),
   };
   const orgOptions = orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>);
@@ -196,6 +197,12 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
               {pick("show_total", "Total beside the count", <><option value="">The app chooses, up to {TOTAL_UP_TO}</option><option value="true">Always, &ldquo;9 of {list.things.toLocaleString("en")}&rdquo;</option><option value="false">Only the number, &ldquo;9&rdquo;</option></>, "Needed to finish it")}
               {turn("Catalogue", "Opens on what you logged", v.yours_first, (on) => put("yours_first", on))}
               {!v.yours_first && turn("New ones every year", "A finished one says up to which year", v.yearly, (on) => put("yearly", on))}
+              {!v.yours_first && pick("left_rule", "What leaves it", <><option value="">Stays, this list only grows</option><option value="shows">Counts no more, at the bottom</option><option value="counts">Keeps counting for who had it</option></>, "For who logged it")}
+              {v.left_rule === "counts" && <Setting name="What it says then"><input aria-label="What it says then" value={v.left_as} onChange={set("left_as")} maxLength={40} placeholder="Had a star" className={inputClass} /></Setting>}
+              {!v.yours_first && <Setting name="Changes in" small="We look then">
+                <span className="flex flex-wrap gap-x-3">{MONTHS.map((m, i) => (
+                  <label key={m} className="flex min-h-11 items-center gap-2"><input type="checkbox" className={check} checked={v.renews.includes(i + 1)} onChange={(e) => put("renews", MONTHS.flatMap((_, x) => ((x === i ? e.target.checked : v.renews.includes(x + 1)) ? [x + 1] : [])))} />{m}</label>
+                ))}</span></Setting>}
               {!v.yours_first && turn("Only facts", "Nobody chose what is on it, so no mark", !v.picked, (on) => put("picked", !on))}
             </Group>
             <Group title="Following">

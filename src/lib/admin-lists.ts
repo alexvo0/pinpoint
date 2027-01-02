@@ -58,7 +58,7 @@ export function answersOf(rows: Row[], f: Filter, picked: Picked, q: string, nam
 export const SETTING: Record<string, string> = {
   name: "Name", description: "Line about it", words: "Also found by", default_order: "Order", tick_word: "What a tick means", category: "What is on it", under: "Category", yours_first: "Catalogue", picked: "Only facts",
   maker_org_id: "By", based_on_org_id: "Follows a list of", based_on_note: "Which list", based_on_url: "Link", follow_mode: "What people can follow", follow_parts: "Parts", show_total: "Total", shown: "In Explore", famous: "In Explore", quiet: "In Explore",
-  yearly: "New ones every year", said_as: "What is on it says", short_name: "Short name", place: "Part of", part_of_id: "Part of", bigger: "Part of", themes: "Themes",
+  yearly: "New ones every year", left_rule: "What leaves it", left_as: "What it says then", renews: "Changes in", said_as: "What is on it says", short_name: "Short name", place: "Part of", part_of_id: "Part of", bigger: "Part of", themes: "Themes",
 };
 /** "description, famous, quiet" as History keeps it: "Line about it, In Explore". */
 export const settingNames = (detail: string) => [...new Set(detail.split(", ").map((k) => SETTING[k] ?? k))].join(", ");

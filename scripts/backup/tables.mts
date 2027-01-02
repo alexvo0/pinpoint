@@ -88,7 +88,7 @@ export const COPIED: Table[] = [
 export const LEFT_OUT: Record<string, string[]> = {
   "the catalogue, which comes from the imports, the seeds and the migrations": [
     "catalogues", "category_facts", "category_types", "currency_rates", "detail_answers", "entity_type_log_fields", "entity_type_themes", "entity_types",
-    "name_counts", "known_things", "list_well_known", "log_choice_things", "log_choices", "log_field_defs", "organisations", "state_areas", "themes",
+    "name_counts", "known_things", "list_well_known", "log_choice_things", "log_choices", "list_past", "log_field_defs", "organisations", "state_areas", "themes",
   ],
   "lists that wait in the back-end, handed in from a file": ["came_by_hand", "list_draft_pairs", "list_draft_things", "list_drafts"],
   "how the app is doing, which starts again by itself": ["health_counts", "health_days", "health_gaps", "health_pace", "health_slips"],
@@ -97,6 +97,7 @@ export const LEFT_OUT: Record<string, string[]> = {
   "small notes that come up again by themselves": ["first_steps", "first_profile", "list_photos_loose", "things_left"],
   "a list that was merged into another, for thirty days; the list itself is in the copies of before": ["list_merges"],
   "ticks somebody took off a whole list, for thirty days; they are in the copies of before": ["removed_ticks"],
+  "what somebody kept on a list and took the log of, for thirty days, in case it comes back": ["list_had"],
   "what Undo needs right after an import, gone after a day, and what Wikidata said about a name": ["imports", "new_name_looks"],
   "searches that found nothing, gone after ninety days": ["missed_searches", "missed_secret"],
   "which things of a list stand in the files of the bucket shelves (scripts/shelves): only things nobody did anything with": ["shelves", "shelf_counts", "shelf_places"],

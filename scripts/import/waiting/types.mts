@@ -52,12 +52,16 @@ export type ContentCheck = {
   /** How often it changes and when we look again: "Every August, after the promotions". */ changes: string;
   /** Whether people can add what is missing. */ missing: boolean;
   /** A series that things belong to: what they say of it ("Monument"). */ said_as?: string;
+  /** The months in which a new version comes out: [9]. */ renews?: number[];
+  /** What happens with what leaves it: "shows" (at the bottom for who logged it, counts no more), "counts" (keeps counting for who had it, as with lost stars), or null when it only grows. */ leaves?: "shows" | "counts" | null;
+  /** What something says that left a list with "counts": "Had a star". */ left_as?: string;
   /** Its name on the page of the bigger list, when that can be shorter ("Monuments"). */ short_name?: string;
 };
 
 export type WaitingFile = {
   /** The same in every later version of this list. */
   key: string;
+  /** The year of this version, for a list with a new one each year: 2027. What is new says so, what left was on it until the year before. */ edition?: number;
   name: string;
   description?: string;
   /** Slug of a list that is live already and did not come in this way. */

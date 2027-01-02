@@ -52,7 +52,7 @@ async function onServer(...sql: string[]): Promise<void> {
 const LISTS: [slug: string, category: string, things: number, places: boolean][] = [
   ["countries", "country", 6, false], ["cities", "city", 40, true], ["stadiums", "stadium", 300, true], ["mcdonalds", "mcdonalds", 10_050, true],
   ["films", "film", 60, false], ["books", "book", 12, false], ["series", "series", 4, false], ["one-city", "museum", 12, true], ["ranked", "restaurant", 50, true], ["cars", "car", 20, false],
-  ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["finish", "festival", 8, true], ["ski-resorts", "ski_resort", 60, true], ["birds", "animal", 12, false], ["karting", "karting_track", 9, true], ["runs", "event", 8, false], ["tracks", "race_track", 9, true], ["concert-venues", "stadium", 30, true], ["empty", "stadium", 0, false], ["musicals", "musical", 8, false], ["artists", "artist", 8, false], ["own", "city", 5, true], ["own-public", "city", 5, true], ["own-visual", "city", 5, true], ["own-visual-too", "city", 6, true],
+  ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["finish", "festival", 8, true], ["ski-resorts", "ski_resort", 60, true], ["birds", "animal", 12, false], ["karting", "karting_track", 9, true], ["runs", "event", 8, false], ["yearly", "museum", 12, true], ["stars", "restaurant", 35, true], ["tracks", "race_track", 9, true], ["concert-venues", "stadium", 30, true], ["empty", "stadium", 0, false], ["musicals", "musical", 8, false], ["artists", "artist", 8, false], ["own", "city", 5, true], ["own-public", "city", 5, true], ["own-visual", "city", 5, true], ["own-visual-too", "city", 6, true],
 ];
 
 async function fill(db: Client): Promise<void> {
@@ -127,6 +127,12 @@ async function fill(db: Client): Promise<void> {
   await db.query("insert into logs (user_id, entity_id, status, visibility) select $1, unnest($2::bigint[]), 'logged', 'friends'", [noor, cities.slice(0, 3)]);
   await db.query("insert into list_follows (user_id, list_id, position) select $1, id, id from lists", [sam]);
   await db.query("select rebuild_containment_closure()");
+  // Two lists that change every year. Sam logged the first thing of both, which is no longer on them, and nobody the ninth restaurant.
+  await db.query("update lists set left_rule = 'shows', edition = 2027, renews = '{9}' where slug = 'yearly'");
+  await db.query("update lists set left_rule = 'counts', left_as = 'Had a star' where slug = 'stars'");
+  await db.query("update list_members m set new_in = 2027 from entities e where e.id = m.entity_id and e.natural_key = 'yearly:5'");
+  await db.query("select leave_list(l.id, array[e.id], 2026) from lists l, entities e where (l.slug, e.natural_key) in (('yearly', 'yearly:1'), ('stars', 'stars:1'), ('stars', 'stars:9'))");
+  await db.query("insert into notices (user_id, list_id, kind, n) select $1, id, 'renewed', 2027 from lists where slug = 'yearly'", [sam]);
   // What a maker adds to a list: a note, a photo and a pasted name nobody chose yet. And a list that shows as a guide.
   await db.query(`update list_members m set note = repeat('Go early. ', 12), which = m.entity_id = (select min(x.entity_id) from list_members x where x.list_id = m.list_id) from lists l where l.id = m.list_id and l.slug = 'own'`);
   await db.query(`insert into list_photos (list_id, entity_id, user_id, storage_path, width, height)
@@ -605,6 +611,29 @@ async function hideOne(page: Page) {
   await page.keyboard.press("Escape");
   await flip();
   await eye.waitFor({ state: "detached", timeout: 10_000 });
+}
+
+/** A star that was lost stays marked for who went, and is found by who wants to add it. */
+async function lostStar(page: Page) {
+  await page.locator("main li").filter({ hasText: /stars 1\D.*Had a star/ }).first().waitFor({ timeout: 10_000 });
+  await page.getByRole("button", { name: /^Add a/ }).first().click();
+  const box = page.locator("dialog[open]");
+  await box.locator("input").first().fill("stars 9");
+  await box.getByText("Had a star until 2026").waitFor({ timeout: 10_000 });
+  await box.getByRole("button", { name: /^Tick stars 9$/i }).click();
+  await box.getByText("Done, 1 added").waitFor({ timeout: 10_000 });
+  await wait(1500);
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator("main li").filter({ hasText: /stars 9\D.*Had a star/ }).first().waitFor({ timeout: 10_000 });
+}
+
+/** A list with a new version: what came says so, and what left stands apart for who logged it. */
+async function newVersion(page: Page) {
+  await page.getByText(/New in 2027/).first().waitFor({ timeout: 10_000 });
+  const left = page.getByRole("region", { name: "No longer on it" });
+  await left.getByText(/On it until 2026/).waitFor({ timeout: 10_000 });
+  await page.goto(new URL("/notifications", page.url()).href, { waitUntil: "networkidle" });
+  await page.getByText(/yearly 2027 is out/).first().waitFor({ timeout: 10_000 });
 }
 
 /** "Add a McDonald's" on the very long list: typed in two goes, only the answer to all the words counts. */
@@ -1188,6 +1217,7 @@ try {
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/history?about=lists&q=a", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular", "/admin/lists?f=start", "/admin/lists?f=search", "/admin/lists?f=search&q=ferrari", "/admin/lists?f=search&q=nothing+like+this", "/admin/lists?f=alone", "/admin/drafts/1"];
   const outside = ["films", "stadiums", "festivals", "cars", "countries", `stadiums/${place}`];
   const bad: string[] = [...(await act(browser, "signing in with a code", "/login", codeSignsIn(PEOPLE[1]!, /:\d+\/$/), null)), ...(await act(browser, "a first time with a code", "/login", codeSignsIn(MIA, /\/start$/), null)), ...(await act(browser, "a name after the code", "/login", codeSignsIn(KIM, /\/start$/, "Kim Smit"), null)), ...(await act(browser, "a photo and username later", "/", laterOnHome, KIM)), ...(await act(browser, "a name on Home", "/", nameOnHome, LEE)), ...(await act(browser, "saving a list inside Instagram", "/l/festivals", insideInstagram, null)), ...(await act(browser, "arriving signed in from Instagram", "/l/ski-resorts", arrivesSignedIn, PEOPLE[1])), ...(await act(browser, "signing up", "/", signingUp, null)), ...(await act(browser, "the order when signing up", "/admin/lists?f=start&t=sports", orderStart)), ...(await act(browser, "the order of a search", "/admin/lists?f=search&q=city", searchOrder)), ...(await act(browser, "several lists live in one go", "/admin", severalLive)), ...(await act(browser, "saving a list in the back-end", "/admin/lists/1", saveFloats)), ...(await act(browser, "ticks that skip the first minutes", "/l/festivals", ticksSkipStart, null)), ...(await act(browser, "sliding a log off", "/l/festivals", slideOff)), ...(await act(browser, "removing all ticks", "/l/books", allTicksOff)), ...(await Promise.all(outside.map((l) => act(browser!, "ticking without an account", `/l/${l}`, openTick, null)))).flat(), ...(await act(browser, "ticking a long part without an account", "/l/mcdonalds", partTick(`/l/mcdonalds/${place}`), null)),
+    ...(await act(browser, "a star that was lost", "/l/stars?all=1", lostStar)), ...(await act(browser, "a new version of a list", "/l/yearly", newVersion)),
     ...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "the venue of a concert", "/l/artists", venueAtOnce)), ...(await act(browser, "a lap time", "/l/karting", typedTime("sec", "45312", "0 45 312"))), ...(await act(browser, "a lap on a track somebody drove", "/l/tracks", typedTime("min", "83214", "8 32 14"))), ...(await act(browser, "a finish time", "/l/runs", typedTime("h", "35820", "3 58 20"))), ...(await act(browser, "the theatre of a musical", "/explore", theatreAtOnce)), ...(await act(browser, "following after a tick", "/l/ranked", followAfter)), ...(await act(browser, "a row that stays where it is", "/l/ski-resorts?all=1", staysPut)), ...(await act(browser, "finishing a list", "/l/finish", finishList)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
     ...(await act(browser, "closing a row", "/l/stadiums", closeTheRow)), ...(await act(browser, "from Explore to a list and back", "/explore", straightToList, null)), ...(await act(browser, "following without a tick", "/sam/l/own-public", followFirst, null)), ...(await act(browser, "an invitation", `/i/${INVITE}`, invited, null)), ...(await act(browser, "what friends see", "/settings#friends", whoSees)), ...(await act(browser, "hiding a list", "/l/stadiums", hideOne)), ...(await act(browser, "the bell", "/", theBell)), ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "a closed list", "/l/heritage?q=zaanse", logAnyway("Only UNESCO\u2019s own sites are on this list"))), ...(await act(browser, "the pop-up of a closed list", "/l/stadiums", logAnyway(null))), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
     ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "bringing in Letterboxd", "/explore", fromLetterboxd)), ...(await act(browser, "pasting films with a score", "/l/films?filter=logged", pasteFilms)), ...(await act(browser, "the card to paste a list", "/l/films", cardOnce, PEOPLE[1])), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "suggesting several edits", `/e/${things[0]}`, severalEdits)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)), ...(await act(browser, "adding an animal", "/l/birds?filter=logged", addBird)), ...(await act(browser, "adding a musical by name", "/l/musicals?filter=logged", addNamed("a musical", "The Village Show"))), ...(await act(browser, "adding a film by name", "/l/films?filter=logged", addNamed("a film", "Our Holiday Film"))), ...(await act(browser, "adding a car by name", "/l/cars?filter=logged", addCar)),
