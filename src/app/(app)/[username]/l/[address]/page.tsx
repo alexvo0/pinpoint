@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function Page({ params, searchParams }: Props) {
   return (
-    <main className="mx-auto max-w-[1400px] px-4 pt-4 desk:px-6 desk:pt-6">
+    <main className="mx-auto max-w-[1400px] px-4 pt-4 has-[[data-split]]:max-w-none desk:px-6 desk:pt-6">
       <Suspense fallback={<LastPage><LoadingList /></LastPage>}>
         <Soon params={params}><KeptPage><Content params={params} searchParams={searchParams} /></KeptPage></Soon>
       </Suspense>

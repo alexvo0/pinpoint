@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { LoadingList, LoadingRows } from "@/components/loading";
 import { going, goingTo, onGoing } from "@/lib/going";
 import { opened, tapped } from "@/lib/pace";
+import { isComputer } from "@/lib/row-open";
 
 /** What is there this soon after the tap needs no help. */
 const SOON = 90;
@@ -16,6 +17,8 @@ function pageOf(e: MouseEvent): { a: HTMLAnchorElement; url: URL } | null {
   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return null;
   const a = (e.target as Element | null)?.closest?.("a");
   // One that opens a pop-up is no other page, and back is there at once.
+  // A name on a list opens its row there, on a computer.
+  if (a?.hasAttribute("data-opens") && e.defaultPrevented && isComputer()) return null;
   if (!a?.href || (a.target && a.target !== "_self") || a.hasAttribute("download") || a.hasAttribute("aria-haspopup") || a.hasAttribute("aria-expanded") || a.getAttribute("aria-label") === "Back") return null;
   const url = new URL(a.href);
   return url.origin === location.origin && url.pathname !== location.pathname ? { a, url } : null;
@@ -82,7 +85,7 @@ function Ahead({ path }: { path: string }) {
     return () => own.remove();
   }, [path]);
   return (
-    <div data-ahead className="fixed inset-0 z-20 overflow-hidden bg-bg desk:top-16"><div className="hue-top h-full">
+    <div data-ahead className="fixed inset-0 z-20 overflow-hidden bg-bg desk:inset-y-2.5 desk:left-[76px] desk:right-2.5 desk:rounded-[24px] wide:left-[248px] wider:left-[276px]"><div data-sheet className="hue-top h-full">
       <main ref={box} aria-hidden className="mx-auto max-w-[1400px] px-4 pt-6 desk:px-6">
         {!kept && (/\/l\//.test(path) ? <LoadingList /> : <LoadingRows />)}
       </main>

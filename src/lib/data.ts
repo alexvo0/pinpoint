@@ -174,16 +174,16 @@ export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeLis
     const scopes = await scopesOf(supabase, [...lines].map(([id, some]) => ({ id: Number(id), total: counts.get(id)?.total ?? 0, parts: some.filter((p) => !p.fact).map((p) => Number(p.id)) })));
     return { counts, lines, scopes: new Map([...scopes].map(([id, x]) => [s(id), x])) };
   });
-  const [{ data }, { data: foldedRows }, { data: byTheme }, { data: partRows }, ruleOf] = await Promise.all([
+  const [{ data }, { data: openRows }, { data: byTheme }, { data: partRows }, ruleOf] = await Promise.all([
     supabase.from("list_follows").select(`list_id, way, position, on_home, whole, lists(id,name,slug,icon,hue,tick_word,show_total,left_at,for_friends,list_people(can_add),${MARK_COLS},own:entity_types!lists_category_id_fkey(key),catalogues(entity_types(key,under:shown_under_id(key))))`)
       .eq("user_id", user.id).order("position").order("followed_at"),
-    countsOnly ? { data: [] } : supabase.from("user_list_settings").select("list_id").eq("user_id", user.id).eq("parts_folded", true),
+    countsOnly ? { data: [] } : supabase.from("user_list_settings").select("list_id").eq("user_id", user.id).eq("parts_open", true),
     countsOnly ? { data: null } : supabase.rpc("my_home_themes"),
     supabase.rpc("my_chosen_parts"),
     getTotalRules(),
   ]);
   const { themes = [], lists: themesOf = {}, layout } = (byTheme ?? {}) as { themes?: HomeTheme[]; lists?: Record<string, number[]>; layout?: HomeLayout | null };
-  const folded = new Set((foldedRows ?? []).map((r) => s(r.list_id)));
+  const unfolded = new Set((openRows ?? []).map((r) => s(r.list_id)));
   const rows = ((data ?? []) as unknown as { on_home: boolean; whole: boolean; lists: (ListRec & { left_at: string | null; for_friends: boolean; /** Only your own place on it. */ list_people: { can_add: boolean }[]; /** The category of the list itself, where its things don’t say it. */ own: { key: string } | null; catalogues: { entity_types: { under: { key: string } | null } | null } | null }) | null }[])
     .flatMap((r) => (r.lists ? [{ onHome: r.on_home, whole: r.whole, rec: r.lists }] : []));
   const recs = rows.map((r) => r.rec);
@@ -195,7 +195,7 @@ export async function getHomeLists(countsOnly = false): Promise<{ lists: HomeLis
   const codes = new Map(flagged.map((p) => [p.id, p.code]));
   for (const parts of partsOf.values()) for (const p of parts) p.code = codes.get(p.id) ?? null;
   const lists = summarise(recs, new Map(), new Set(recs.map((r) => s(r.id))), ruleOf, waysOf(data)).map((l, i) => ({
-    ...l, open: recs[i].visibility === "public", away: awayOf(recs[i], user.id), folded: folded.has(l.id), onHome: rows[i].onHome, parts: rows[i].whole ? null : partsOf.get(l.id) ?? [], themes: themesOf[l.id] ?? [],
+    ...l, open: recs[i].visibility === "public", away: awayOf(recs[i], user.id), folded: !unfolded.has(l.id), onHome: rows[i].onHome, parts: rows[i].whole ? null : partsOf.get(l.id) ?? [], themes: themesOf[l.id] ?? [],
     category: recs[i].own?.key ?? recs[i].catalogues?.entity_types?.under?.key ?? l.categoryKey,
   }));
   return { lists, themes, layout: layout ?? { themes: null, open: [] }, numbers };

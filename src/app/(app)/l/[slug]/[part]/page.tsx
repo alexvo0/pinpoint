@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** A part of a list as a list of its own: "Ferrari cars", "Museums in Amsterdam" (Alex, 25 Dec 2026). */
 export default function PartPage({ params, searchParams }: Props) {
   return (
-    <main className="mx-auto max-w-[1400px] px-4 pt-6 desk:px-6">
+    <main className="mx-auto max-w-[1400px] px-4 pt-6 has-[[data-split]]:max-w-none desk:px-6">
       <Suspense fallback={<LastPage><LoadingList /></LastPage>}>
         <Soon params={params}><KeptPage><PartContent params={params} searchParams={searchParams} /></KeptPage></Soon>
       </Suspense>

@@ -22,7 +22,7 @@ import { LogAnyway } from "@/components/log-anyway";
 import { AfterTick, NoteOpened } from "@/components/after-tick";
 import { NearYou } from "@/components/near-you";
 import { sizeText } from "@/lib/explore";
-import { addWord, countWord } from "@/lib/categories";
+import { addWord, countWord, hueVars, listLook } from "@/lib/categories";
 import { AddTo } from "@/components/make/add-panel";
 import { SuggestTo, Waiting } from "@/components/make/suggest-to";
 import { ListMenu } from "@/components/list-menu";
@@ -39,7 +39,7 @@ import { isPick } from "@/lib/import-goes";
 import { KnownLine } from "@/components/known-now";
 import { ListArrival } from "@/components/list-arrival";
 import { OpenTicking, OursBar, OursCount, OursLine, SaveBar, type OpenInfo } from "@/components/open/open-ticking";
-import { Suspense } from "react";
+import { Suspense, type CSSProperties } from "react";
 import { LastPage, Piece } from "@/components/last-page";
 
 type List = NonNullable<Awaited<ReturnType<typeof getList>>>;
@@ -63,7 +63,9 @@ async function KnownNow({ id, name }: { id: string; name: string }) {
 
 /** With fewer of your own than this on a catalogue, a few close by stand below them. */
 const FEW_OF_YOURS = 5;
-const MAP_BOX = (compact?: boolean) => (compact ? "aspect-[16/5]" : "aspect-[2/1] desk:aspect-[1.1/1]");
+/** On a computer the list stands at the left, on a little of its own colour, and its map fills the right side from top to bottom (Alex, 2 Jan 2027). */
+const SPLIT = "desk:-mx-6 desk:-mb-10 desk:-mt-6 desk:min-h-[calc(100dvh-20px)] desk:rounded-l-[24px] desk:bg-[linear-gradient(180deg,color-mix(in_srgb,var(--wash)_62%,transparent),transparent_230px)] desk:bg-[length:min(46%,760px)_230px] desk:bg-no-repeat", LEFT = "desk:px-8 wider:px-10";
+const MAP_BOX = (compact?: boolean) => (compact ? "aspect-[16/5]" : "aspect-[2/1] desk:aspect-auto desk:h-[calc(100dvh-44px)]");
 
 async function MapOf({ list, name, compact }: { list: List; name: string; compact?: boolean }) {
   const map = list.map ?? await list.soon.map;
@@ -71,7 +73,7 @@ async function MapOf({ list, name, compact }: { list: List; name: string; compac
 }
 async function PillsOf({ list }: { list: List }) {
   const p: Pills = (await list.soon.pills) ?? list;
-  return <PartPills listId={list.id} listName={list.name} slug={list.slug} followed={list.followed} whole={list.followsWhole} signedIn={list.signedIn}
+  return <PartPills listId={list.id} listName={list.name} followed={list.followed} whole={list.followsWhole} signedIn={list.signedIn}
     places={p.partChoices} facts={list.factParts} fact={list.fact} top={p.topTypes} topLists={p.topLists} inside={p.inside} onHome={p.onHome} />;
 }
 
@@ -82,7 +84,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
     : list.filter === "through" ? "Nothing here is ticked through another log"
     : list.filter === "later" ? "Nothing saved for later on this list"
     : list.filter === "notyet" ? "You have them all" : "This list is empty for now";
-  const forRows: RowList = { id: list.id, slug: list.slug, categoryKey: list.categoryKey, ranked: list.ranked, wide: list.total > 99, byYear: list.sort === "newest" || list.sort === "oldest", few: list.cut ? FEW : null, same: list.same, way: list.way, saw: list.saw, sport: list.sport, photos: list.photos, guide: list.guide, word: list.word, which: list.which.length ? list.which : undefined, pull: list.signedIn, later: list.signedIn && !ours };
+  const forRows: RowList = { id: list.id, slug: list.slug, categoryKey: list.categoryKey, ranked: list.ranked, wide: list.total > 99, byYear: list.sort === "newest" || list.sort === "oldest", few: list.cut ? FEW : null, same: list.same, way: list.way, saw: list.saw, sport: list.sport, photos: list.photos, guide: list.guide, word: list.word, which: list.which.length ? list.which : undefined, pull: list.signedIn, later: list.signedIn && !ours, opens: !compact && list.signedIn && !ours && !list.guide };
   // A catalogue that shows what you logged: your list, that you add to.
   const mineOnly = list.yoursFirst && list.filter === "logged" && !list.q;
   if (mineOnly) forRows.own = true;
@@ -92,7 +94,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
   const closed = !list.takesMissing && list.about.by.kind !== "person" && !list.names, why = closed ? whyClosed(list.slug, list.categoryKey, list.name) : null;
   const mapped = !!list.map || !!list.soon.map, two = !compact && mapped;
   // A part as a list of its own: its name, its count, its Follow, and what list it comes from.
-  const { own } = list, name = own?.name ?? list.name, whole = compact ? `/?l=${list.slug}` : listHref(list.slug);
+  const { own } = list, name = own?.name ?? list.name, whole = listHref(list.slug);
   const count = own ? { done: own.done, total: own.total } : { done: list.allDone, total: list.allTotal };
   // A short list shows how far you are in its badge, so it needs no line for that.
   const short = !ours && list.signedIn && isShort(count, list.rule) && (!list.mark || list.mark === "pinpoint");
@@ -108,8 +110,9 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
   const hidden = list.showsOthers && !ours ? list.hidden : null, eye = hidden && <span role="img" aria-label="Only you see this" title="Only you see this" className="grid size-9 place-items-center rounded-full bg-segb text-mut"><EyeSlash size={18} aria-hidden /></span>;
   const place = part ? listHref(list.slug, part.part) : list.path;
   const page = (
-    <div className={two ? "desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(320px,44%)] desk:gap-x-8" : compact ? "" : "mx-auto max-w-3xl"}>
-    <div className={two ? "desk:col-start-1 desk:row-start-1" : ""}>
+    <div data-split={two || undefined} style={two ? { "--wash": hueVars(listLook(list.categoryKey, list.look).hue).tint } as CSSProperties : undefined}
+      className={two ? `${SPLIT} desk:grid desk:grid-cols-[minmax(400px,46%)_minmax(0,1fr)] desk:grid-rows-[auto_1fr] wider:grid-cols-[760px_minmax(0,1fr)]` : compact ? "" : "mx-auto max-w-3xl"}>
+    <div className={two ? `desk:col-start-1 desk:row-start-1 desk:pt-7 ${LEFT}` : ""}>
       {!compact && <Suspense><ListArrival /></Suspense>}
       {list.signedIn && !ours && !list.failed && (
         <NoteOpened list={{ href: place, name: open.name, categoryKey: list.categoryKey, look: list.look, line: open.done ? doneText(open, list.rule, countWord(list.categoryKey, list.word)) : sizeText({ ...open, categoryKey: list.categoryKey, under: list.sport, word: list.word, catalogue: part ? part.large : list.catalogue }) ?? "", follow: list.followed || list.mine || list.left ? null : { list: list.id, part: part?.part?.id ?? null } }} />
@@ -121,7 +124,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
           : <CategoryTile categoryKey={list.categoryKey} look={list.look} size={compact ? 36 : 44} mark={list.mark} />}
         <div className={`min-w-0 flex-1 ${compact ? "pt-1.5" : "pt-2.5 desk:pt-2"}`}>
           <h1 className={`font-display font-bold text-balance [overflow-wrap:anywhere] leading-[1.08] tracking-[-0.03em] ${compact ? "text-2xl" : "text-[22px] desk:text-[32px]"}`}>{name}</h1>
-          {own && <p className="mt-1 text-sm text-mut">Part of <Link href={whole} scroll={!compact} className="tap-tall relative font-medium text-acc">{list.name}</Link></p>}
+          {own && <p className="mt-1 text-sm text-mut">Part of <Link href={whole} className="tap-tall relative font-medium text-acc">{list.name}</Link></p>}
           {!own && list.partOf && <p className="mt-1 text-sm text-mut">Part of <Link href={listHref(list.partOf.slug)} className="tap-tall relative font-medium text-acc">{list.partOf.name}</Link></p>}
           {list.concerts > 0 && <p className="mt-1 text-sm text-mut">{!list.yoursFirst && `${list.total.toLocaleString("en")} on it, `}{list.concerts.toLocaleString("en")} {list.concerts === 1 ? "concert" : "concerts"}</p>}
           {/* Whose list it follows, where somebody chose what is on it. "World Heritage" says it by itself. */}
@@ -161,14 +164,14 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
     </div>
     {/* One map: under the title on a phone, the right column on a computer. */}
     {mapped && (
-      <div className={`mt-2.5 ${two ? "desk:col-start-2 desk:row-span-2 desk:row-start-1 desk:mt-0" : ""}`}>
-        <div className={two ? "desk:sticky desk:top-24" : ""}>
+      <div className={`mt-2.5 ${two ? "desk:col-start-2 desk:row-span-2 desk:row-start-1 desk:mt-0 desk:py-3 desk:pr-3" : ""}`}>
+        <div className={two ? "desk:sticky desk:top-[22px]" : ""}>
           {/* The rows never wait for the map: it comes in where it will stand. */}
           <Suspense fallback={<LastPage piece="map"><div aria-hidden className={`rounded-map border border-edge bg-[var(--sea)] ${MAP_BOX(compact)}`} /></LastPage>}><Piece name="map"><MapOf list={list} name={name} compact={compact} /></Piece></Suspense>
         </div>
       </div>
     )}
-    <div className={two ? "desk:col-start-1 desk:row-start-2" : ""}>
+    <div className={two ? `desk:col-start-1 desk:row-start-2 desk:pb-10 ${LEFT}` : ""}>
       {list.soon.few && !ours && <Suspense fallback={<LastPage piece="few"><FewSoon n={Math.min(list.toGo, FEW_LEFT)} /></LastPage>}><Piece name="few"><FewLeft list={list} rows={forRows} all={own && !compact ? `${listHref(list.slug, own.part)}?filter=notyet` : `${whole}${compact ? "&" : "?"}filter=notyet`} /></Piece></Suspense>}
       <ListThroughLine key={list.id} listId={list.id} count={list.through} show={list.explainThrough && list.through > 0} />
       {!own && list.hasPills && (
@@ -190,7 +193,7 @@ export function ListView({ list, ours = null, compact }: { list: List; /** Its b
       {list.yoursFirst && list.signedIn && !ours && !own && !closed && !list.failed && !list.allDone && !list.q && !list.part && !list.fact && !compact && !list.way && list.categoryKey && <BringHere id={list.id} kind={list.categoryKey} />}
       {!own && list.ideas.length > 0 && <Waiting key={list.ideas.map((i) => i.id).join()} items={list.ideas} by={list.about.by.name} />}
       <TogetherHead />
-      <div className="mt-1.5">
+      <div className={`mt-1.5 ${compact ? "" : "loose desk:-mx-4"}`}>
         {forRows.later && !forRows.own && !list.guide && list.rows.length > 0 && <PullOnce />}
         {list.rows.length && list.near ? (
           <NearRows key={list.id} rows={list.rows} list={forRows} ask={list.near.ask} stay={stay} />

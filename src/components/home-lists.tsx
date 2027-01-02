@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useOptimistic, useState, type ReactNode } from "react";
+import { startTransition, useEffect, useOptimistic, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CaretDown } from "@phosphor-icons/react";
@@ -15,11 +15,12 @@ import { showToast } from "@/components/toast";
 import { SettleFinished } from "@/components/finished";
 import { Badge } from "@/components/profile/pins";
 import { isFinished } from "@/lib/total";
+import { keepSide, sideRows } from "@/lib/side";
 import { groupByTheme, themesAs, THEMES_FROM, type HomeLayout, type HomeTheme } from "@/lib/home-themes";
 import { themeLook } from "@/lib/theme-look";
 
 /** The menu of a row on a computer may stand out below its card, so the first and last row have the round corners too. */
-const CARD = "card [&>li:first-child>div>[data-swipe]]:rounded-t-[17px] [&>li:last-child>div:last-child>[data-swipe]]:rounded-b-[17px] has-[[aria-haspopup=menu][aria-expanded=true]]:overflow-visible";
+const CARD = "card desk:-mx-4 [&>li:first-child>div>[data-swipe]]:rounded-t-[17px] [&>li:last-child>div:last-child>[data-swipe]]:rounded-b-[17px] has-[[aria-haspopup=menu][aria-expanded=true]]:overflow-visible";
 /** A row: a list, or one part of it when that is all you follow. Several parts stand below the row of their list, which counts them together. */
 type Row = { key: string; list: HomeList; part: PartRef | null };
 /** What a chip narrows your lists down to. */
@@ -30,14 +31,16 @@ type Chip = { key: string; name: string; theme: HomeTheme | null; has: (l: HomeL
  * theme the row shows its categories instead. Under Arrange somebody chooses headings, folded themes or none. Finished lists stand at the end as badges (Alex, 30 Dec 2026): Home is for what you still do.
  * Without `numbers` yet, the names stand there already.
  */
-export function HomeLists({ lists: all, themes, layout, numbers, pick, part }: {
-  lists: HomeList[]; themes: HomeTheme[]; layout: HomeLayout; numbers?: HomeNumbers; pick: string | undefined; part: string | null;
+export function HomeLists({ lists: all, themes, layout, numbers }: {
+  lists: HomeList[]; themes: HomeTheme[]; layout: HomeLayout; numbers?: HomeNumbers;
 }) {
   const sp = useSearchParams();
+  // The left column of a computer has the same lists, so it asks nothing here.
+  useEffect(() => { if (numbers && all.length) keepSide(sideRows(all, themes, layout, numbers.counts)); }, [all, themes, layout, numbers]);
   const lists = all.filter((l) => l.onHome), off = all.length - lists.length;
   const groups = groupByTheme(lists, themes);
   const several = groups.length > 1;
-  const as = several ? themesAs(layout, lists.length) : "none";
+  const as = several ? themesAs(layout) : "none";
   const only = several ? null : groups[0]?.theme ?? null;
   const kinds = [...new Set(lists.flatMap((l) => asCategory(l.category) ?? []))];
   // Folded themes do the same as the row of themes.
@@ -62,7 +65,7 @@ export function HomeLists({ lists: all, themes, layout, numbers, pick, part }: {
   const each = inThemes.map((l): Row => ({ key: l.id, list: l, part: l.parts?.length === 1 ? l.parts[0] : null }));
   const going = each.filter((r) => !isDone(r)), finished = each.filter(isDone);
   const rows = (some: Row[]) => some.map((r) => (
-    <HomeRow key={r.key} list={r.list} own={r.part} count={count(r)} lines={r.part ? undefined : numbers?.lines.get(r.list.id)} scope={r.list.parts ? undefined : numbers?.scopes.get(r.list.id)} pick={pick} part={part} only={chip?.key} />
+    <HomeRow key={r.key} list={r.list} own={r.part} count={count(r)} lines={r.part ? undefined : numbers?.lines.get(r.list.id)} scope={r.list.parts ? undefined : numbers?.scopes.get(r.list.id)} />
   ));
   const theme = chip?.theme ?? only;
   // Full, and nobody said so yet. Several parts together have no badge of their own.

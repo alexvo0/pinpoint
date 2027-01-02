@@ -33,11 +33,14 @@
   --any-tint: #E8E9EE; --any-mid: #A3A7B5; --any-deep: #535766;
   /* The line around a card and the ground of a small button: calm on a page, clear in a panel (.panel). */
   --edge: transparent; --pill: color-mix(in srgb, var(--ink) 6%, transparent);
+  /* A computer: the soft ground around the white sheet, the sheet, and what lies on it. --c0 and --b0 are the card and ground of a phone, for what floats. */
+  --c0: #fff; --b0: #F4F4F6; --main: #fff; --fill: #F7F6FB; --side: #F4F2FA; --canvas: linear-gradient(160deg, #EFEBFB 0%, #F4F1FA 42%, #FAF0F6 100%);
   color-scheme: light dark;
 }
 /* Dark: follows the device unless the person chose Light or Dark in Settings (class on <html>). */
 :root.dark {
     --bg: #120E26; --card: #1E1838; --ink: #F6F5FB; --mut: #ADA8C6; --cl: #322A58; --line: #2D2650;
+    --c0: #1E1838; --b0: #120E26; --main: #1A1433; --fill: #241D44; --side: #1F183C; --canvas: linear-gradient(160deg, #17112F, #120E26 60%, #1B1030);
     --acc: #A99CFF; --tint: #33296A; --tk: #D5CEFF; --b1: #705BF5; --b2: #5A44EE;
     --sky: #3D2C94; --sky2: #4A2560; --g1: rgba(62,52,112,.66); --g2: rgba(38,31,74,.52); --ge: rgba(255,255,255,.16);
     --p1: rgba(33,26,62,.9); --pe: rgba(255,255,255,.14); --sea: #17122E; --land: #261F45; --vis: #7A6AE0; --done: #705BF5; --st: #3A3260;
@@ -56,6 +59,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
     --bg: #120E26; --card: #1E1838; --ink: #F6F5FB; --mut: #ADA8C6; --cl: #322A58; --line: #2D2650;
+    --c0: #1E1838; --b0: #120E26; --main: #1A1433; --fill: #241D44; --side: #1F183C; --canvas: linear-gradient(160deg, #17112F, #120E26 60%, #1B1030);
     --acc: #A99CFF; --tint: #33296A; --tk: #D5CEFF; --b1: #705BF5; --b2: #5A44EE;
     --sky: #3D2C94; --sky2: #4A2560; --g1: rgba(62,52,112,.66); --g2: rgba(38,31,74,.52); --ge: rgba(255,255,255,.16);
     --p1: rgba(33,26,62,.9); --pe: rgba(255,255,255,.14); --sea: #17122E; --land: #261F45; --vis: #7A6AE0; --done: #705BF5; --st: #3A3260;
@@ -81,7 +85,7 @@
   --font-display: var(--font-funnel), "Segoe UI", sans-serif;
   --radius-tick: 9px; --radius-tile: 13px; --radius-tabs: 14px; --radius-card: 18px;
   --radius-button: 20px; --radius-map: 24px; --radius-sheet: 36px;
-  --breakpoint-desk: 1000px;
+  --breakpoint-desk: 1000px; --breakpoint-wide: 1240px; --breakpoint-wider: 1700px;
 }
 
 html { background: var(--bg); color: var(--ink); }
@@ -132,7 +136,7 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .stay[data-up] { background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); border-radius: 0 0 18px 18px; box-shadow: 0 6px 18px rgba(20, 16, 60, .08); }
 /* Panels. A little light of the app's colour shines through, so they never look plain white. */
 .panel {
-  --edge: var(--cl); --pill: var(--card);
+  --edge: var(--cl); --pill: var(--card); --card: var(--c0); --bg: var(--b0);
   position: fixed; inset: auto 8px max(8px, env(safe-area-inset-bottom)); margin: 0 auto; padding: 0;
   width: auto; max-width: 480px; max-height: 86dvh; overflow-y: auto; overscroll-behavior: contain;
   border-radius: 32px; border: 1px solid var(--pe); color: var(--ink); text-align: left;
@@ -169,6 +173,23 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .hue-top { background: radial-gradient(60% 260px at 85% 0, color-mix(in srgb, var(--sky) 45%, transparent), transparent),
   radial-gradient(50% 220px at 10% 0, color-mix(in srgb, var(--sky2) 45%, transparent), transparent);
   background-repeat: no-repeat; background-size: 100% 340px; }
+
+/* A computer: a white sheet beside the left column (src/components/side.tsx), with soft grey cards on it. Without that column, such as a shared list for who has no account, the page stands alone. */
+@media (min-width: 1000px) {
+  body:has([data-side]) { background: var(--canvas) fixed; }
+  [data-side] ~ [data-sheet], [data-ahead] [data-sheet] { --card: var(--fill); --bg: var(--main); background: var(--main); }
+  [data-side] ~ [data-sheet] { margin: 10px 10px 10px 0; border-radius: 24px; min-height: calc(100dvh - 20px); }
+  [data-sheet] :is([role="menu"], input, textarea, select) { --card: var(--c0); }
+  /* Rows that stand on the sheet itself, without a card. */
+  [data-side] ~ [data-sheet] .loose, [data-ahead] .loose { --card: var(--main); --bg: var(--fill); }
+  /* A row of a list: its box at the left, the small pencil only while somebody points at it, because a tap on the row opens it. */
+  li[data-id] [data-box] { order: -1; }
+  @media (pointer: fine) { li[data-id] [data-pencil]:not(:focus-visible) { opacity: 0; } li[data-id]:hover [data-pencil] { opacity: 1; } }
+  /* The row that stands open, with what belongs to it, is one soft block. */
+  li[data-id]:has(+ li[data-unfolded]), li[data-unfolded] { --card: color-mix(in srgb, var(--tint) 46%, var(--main)); --pill: var(--main); --edge: transparent; background: var(--card); border: 0; }
+  li[data-id]:has(+ li[data-unfolded]) { border-radius: 18px 18px 0 0; }
+  li[data-unfolded] { border-radius: 0 0 18px 18px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

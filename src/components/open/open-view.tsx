@@ -33,7 +33,7 @@ function Frame({ asks = false, top, by, maker, photo, name, line, paid, count, m
   const who = <><Round name={by} username={maker ?? undefined} photo={photo} size={36} /><span className="min-w-0 text-[15px] font-semibold">{by}{asks && <span className="font-normal text-mut"> asks you to do this together</span>}</span></>;
   return (
     <div className="pb-20 desk:mx-auto desk:grid desk:max-w-[1040px] desk:grid-cols-[360px_minmax(0,1fr)] desk:items-start desk:gap-12 desk:pb-10 desk:pt-4">
-      <div className="desk:sticky desk:top-24">
+      <div className="desk:sticky desk:top-6">
         {top}
         <div className="mt-5">{maker ? <Link href={`/u/${maker}`} className="flex min-h-11 w-fit max-w-full items-center gap-2.5">{who}</Link> : <span className="flex min-h-11 items-center gap-2.5">{who}</span>}</div>
         <h1 className="mt-2 text-balance font-display text-[34px] font-semibold leading-[1.05] tracking-[-0.03em] hyphens-auto [overflow-wrap:anywhere] desk:text-[42px]">{name}</h1>

@@ -33,7 +33,7 @@ export function Tick(props: TickProps) {
 const OpenTick = ({ name, on, flip, look, pill }: TickProps & { on: boolean; flip: () => void }) => look === "pill" ? (
   <button type="button" aria-pressed={on} aria-label={on ? `${name}, done` : `Tick ${name}`} onClick={flip} className={`${PILL} ${on ? "bg-done text-white" : "bg-white text-[#17181C]"}`}><PillBox on={on} />{pillWord(pill)}</button>
 ) : (
-  <button type="button" aria-pressed={on} aria-label={on ? `${name}, done` : `Tick ${name}`} onClick={flip} className="-m-2 inline-flex size-11 shrink-0 items-center justify-center"><Box on={on} /></button>
+  <button type="button" aria-pressed={on} aria-label={on ? `${name}, done` : `Tick ${name}`} onClick={flip} data-box className="-m-2 inline-flex size-11 shrink-0 items-center justify-center"><Box on={on} /></button>
 );
 /** On a large photo: the box with a word, "Been here". White on any photo, violet once it is yours. */
 const PILL = "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold shadow-lg";
@@ -164,7 +164,7 @@ function OwnTick({ entityId, done, logged, name, rating: before = null, full = f
   return (
     <>
     {mine && !bare && (
-      <DetailsLink entityId={entityId} name={name} off={off} aria-label={`${rating ? "Change" : "Add"} details of ${name}`}
+      <DetailsLink entityId={entityId} name={name} off={off} data-pencil={rating ? undefined : ""} aria-label={`${rating ? "Change" : "Add"} details of ${name}`}
         className={`-my-2 -ml-2 -mr-1.5 inline-flex h-11 min-w-7 shrink-0 items-center justify-end gap-1 text-sm tabular-nums ${fresh ? "text-acc" : "text-mut hover:text-acc"}`}>
         {rating ? <Rating value={rating} /> : <PencilSimple size={16} aria-hidden />}
       </DetailsLink>
@@ -176,6 +176,7 @@ function OwnTick({ entityId, done, logged, name, rating: before = null, full = f
       aria-label={through ? `Tick ${name} yourself` : state ? `${name}, done` : `Tick ${name}`}
       onPointerDown={down} onPointerUp={up} onPointerLeave={up} onClick={click}
       onContextMenu={(e) => e.preventDefault()}
+      data-box
       className="-m-2 inline-flex size-11 shrink-0 items-center justify-center"
     >
       {through ? <LinkedBox /> : look === "plus" && !state ? <span className="inline-flex size-[30px] items-center justify-center rounded-full bg-tint text-tk"><Plus size={16} weight="bold" /></span> : (

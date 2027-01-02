@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/s/[code]">): Prom
 
 export default function SharedPage({ params, searchParams }: PageProps<"/s/[code]">) {
   return (
-    <main className="mx-auto max-w-[1400px] px-4 pt-4 desk:px-6 desk:pt-6">
+    <main className="mx-auto max-w-[1400px] px-4 pt-4 has-[[data-split]]:max-w-none desk:px-6 desk:pt-6">
       <Suspense fallback={<LoadingList />}><Shared params={params} searchParams={searchParams} /></Suspense>
     </main>
   );

@@ -34,16 +34,14 @@ export function StayOnTop({ children, back }: { children: React.ReactNode; /** O
   const mark = useRef<HTMLDivElement>(null);
   const [up, setUp] = useState(false);
   useEffect(() => {
-    // Below the bar of the app on a computer.
-    const top = window.matchMedia("(min-width: 1000px)").matches ? -65 : -1;
-    const seen = new IntersectionObserver(([e]) => setUp(!e.isIntersecting && e.boundingClientRect.top < 100), { rootMargin: `${top}px 0px 0px 0px` });
+    const seen = new IntersectionObserver(([e]) => setUp(!e.isIntersecting && e.boundingClientRect.top < 100), { rootMargin: "-1px 0px 0px 0px" });
     if (mark.current) seen.observe(mark.current);
     return () => seen.disconnect();
   }, []);
   return (
     <>
       <div ref={mark} className="mt-1.5 h-px" />
-      <div data-up={up || undefined} className="stay sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-1.5 px-4 py-1.5 desk:top-16 desk:-mx-2 desk:px-2">{back && up && <BackButton className="-ml-1" />}{children}</div>
+      <div data-up={up || undefined} className="stay sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-1.5 px-4 py-1.5 desk:-mx-2 desk:px-2">{back && up && <BackButton className="-ml-1" />}{children}</div>
     </>
   );
 }

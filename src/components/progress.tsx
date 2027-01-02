@@ -43,10 +43,10 @@ export function CountRing({ done, total, rule, categoryKey, look }: { done?: num
 }
 
 /** "of 197 visited", small and grey below the name of a list, beside a <CountRing>. Without a total only the note, if there is one. */
-export function OfTotal({ done, total, rule, categoryKey, word: own, note = "" }: { done: number; total: number; rule: TotalRule; categoryKey: string | null; /** Of the list itself, see countWord(). */ word?: string | null; note?: string }) {
+export function OfTotal({ done, total, rule, categoryKey, word: own, note = "", bare = false }: { done: number; total: number; rule: TotalRule; categoryKey: string | null; /** Of the list itself, see countWord(). */ word?: string | null; note?: string; /** Without the word: among many lists the ring says enough. */ bare?: boolean }) {
   const word = countWord(categoryKey, own), n = done.toLocaleString("en");
   if (showsTotal({ done, total }, rule)) {
-    return <span className="block text-sm font-normal text-mut"><span className="sr-only">{n} </span>of {total.toLocaleString("en")} {word}{note}</span>;
+    return <span className="block text-sm font-normal text-mut"><span className="sr-only">{n} </span>of {total.toLocaleString("en")}{bare ? <span className="sr-only"> {word}</span> : ` ${word}`}{note}</span>;
   }
   const rest = note.replace(/^(, | · )/, "");
   return <><span className="sr-only">{n} {word}</span>{rest && <span className="block text-sm font-normal text-mut">{rest}</span>}</>;

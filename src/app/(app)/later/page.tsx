@@ -100,7 +100,7 @@ async function LaterContent({ searchParams }: { searchParams: PageProps<"/later"
         {map && (
           <div className="mt-3 desk:col-start-2 desk:row-span-2 desk:row-start-1">
             <MapExplorer listId="" part={null} fact={null} rev={rows.length} shapes={false} bounds={map.bounds} all={map.all} label="what you saved for later" given={map.given} hearts={map.ids}
-              className="aspect-[5/3] desk:sticky desk:top-24 desk:aspect-auto desk:h-[calc(100dvh-240px)] desk:min-h-[380px]">
+              className="aspect-[5/3] desk:sticky desk:top-6 desk:aspect-auto desk:h-[calc(100dvh-240px)] desk:min-h-[380px]">
               {map.still && <StillMap map={map.still} label="what you saved for later" />}
             </MapExplorer>
           </div>

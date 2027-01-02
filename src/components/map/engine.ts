@@ -321,6 +321,13 @@ export async function createMap(el: HTMLElement, o: {
       hearts = new Set(ids); far = where;
       redraw();
     },
+    /** Where a thing stands, as far as the map knows. */
+    spotOf(id: string): [number, number] | null { const p = [points, long?.own ?? [], far].flatMap((some) => some.filter((x) => x[4] === id))[0]; return p ? [p[0], p[1]] : null; },
+    /** Brings a spot into view when it isn't, as close as the map is now. */
+    see(lng: number, lat: number) {
+      const p = map.project([lng, lat]), { clientWidth: w, clientHeight: h } = map.getContainer();
+      if (p.x < 50 || p.y < 50 || p.x > w - 50 || p.y > h - 50) map.easeTo({ center: [lng, lat], duration: still() ? 0 : 500 });
+    },
     setPicked(ids: string[]) { if (ids.join() === picked.join()) return; picked = ids; redraw(); },
     setTwoFingers(on: boolean) { if (on) map.cooperativeGestures.enable(); else map.cooperativeGestures.disable(); },
     zoom(by: 1 | -1) { map.easeTo({ zoom: map.getZoom() + by, duration: still() ? 0 : 250 }); },
