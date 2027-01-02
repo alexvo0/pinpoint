@@ -109,3 +109,28 @@ test("a list is searched by the start of a place name", options, async () => {
   assert.deepEqual(await onList("ital"), ["San Siro"]);
   assert.deepEqual(await onList("taly"), []);
 });
+
+test("an address finds what stands there, also a branch known by another name, in a list and through everything", options, async () => {
+  await db.query("reset role");
+  const { rows: [{ id: kind }] } = await db.query("insert into public.entity_types (key, name, primitive) values ('mcdonalds', 'McDonald''s', 'place') returning id");
+  const add = async (name: string, attributes: object) => (await db.query("insert into public.entities (entity_type_id, canonical_name, slug, lat, lng, source, natural_key, attributes) values ($1, $2::text, public.slugify($2::text), 41.8, -87.6, 'overture', $2::text, $3) returning id::text", [kind, name, attributes])).rows[0].id as string;
+  const named = await add("McDonald's Chicago, Washington Park", { brand: "McDonald's", known: "Washington Park", city: "Chicago", address: "70 E Garfield" });
+  const plain = await add("McDonald's Chicago, 75 W Garfield", { brand: "McDonald's", city: "Chicago", address: "75 W Garfield" });
+  await add("McDonald's Chicago, Far Side", { brand: "McDonald's", known: "Far Side", city: "Chicago", address: "170 E Garfield" });
+  const find = async (q: string) => { await db.query("set role anon"); try { return ((await db.query("select public.search_things($1) as j", [q])).rows[0].j as { id: string }[]).map((x) => x.id); } finally { await db.query("reset role"); } };
+  assert.deepEqual(await find("70 garfield chicago"), [named]);
+  assert.deepEqual(await find("75 garfield chicago"), [plain]);
+  // A number that stands in the name only is no house.
+  assert.deepEqual(await find("70 washington park"), []);
+  // People can't ask for the numbers themselves.
+  await db.query("set role anon");
+  await assert.rejects(db.query("select public.address_hits('70 garfield')"), /permission denied/); await db.query("reset role");
+  await db.query(`insert into public.catalogues (key, name, entity_type_id, size_class) values ('adr', 'Adr', ${kind}, 'large')`);
+  const { rows: [{ id: list }] } = await db.query("insert into public.lists (catalogue_id, name, slug, kind, is_official, visibility) select id, 'Adr', 'adr', 'manual', true, 'public' from public.catalogues where key = 'adr' returning id");
+  await db.query("insert into public.list_members (list_id, entity_id) select $1, id from public.entities where entity_type_id = $2 on conflict do nothing", [list, kind]);
+  for (const fn of ["my_list_page", "my_long_list_page"]) {
+    const { rows: [{ j }] } = await db.query(`select public.${fn}(p_list_id => $1, p_q => '70 garfield chicago') as j`, [list]);
+    assert.ok((j.rows as { id: string }[]).some((r) => r.id === named), fn);
+  }
+  await db.query("set role anon");
+});

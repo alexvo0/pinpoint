@@ -149,6 +149,7 @@ async function fill(db: Client): Promise<void> {
   await db.query("insert into friend_links (user_id, code) values ($1, $2)", [PEOPLE[0]!.id, INVITE]);
   // Noor added a place that wasn't on a list, which waits for the back-end.
   await db.query("update lists set takes_missing = true where slug in ('mcdonalds', 'ski-resorts')");
+  await db.query(`update entities set canonical_name = 'McDonald''s Chicago, 70 E Garfield', attributes = attributes || '{"brand": "McDonald''s", "city": "Chicago", "address": "70 E Garfield"}' where natural_key = 'mcdonalds:4321'`);
   // Ten ski areas of six resorts: enough for the one pill that opens them.
   await db.query(`update entities set attributes = attributes || jsonb_build_object('ski_areas', jsonb_build_array('Made-up area ' || id % 10)) where entity_type_id = (select id from entity_types where key = 'ski_resort')`);
   // Birds go by their name: the two we have are not offered again.
@@ -883,6 +884,9 @@ async function firstTicks(page: Page) {
 async function addMissing(page: Page) {
   await page.getByRole("button", { name: /^Add a/ }).first().click();
   const box = page.locator("dialog[open]");
+  // An address as a map gives it, with more words than ours has: what is there already comes up.
+  await box.locator("input").first().fill("70 E Garfield Blvd, Chicago, IL 60615, United States");
+  await box.getByText("70 E Garfield", { exact: true }).first().waitFor({ timeout: 10_000 });
   await box.locator("input").first().fill("nowhere at all");
   await box.getByRole("button", { name: "Search the map" }).waitFor({ timeout: 10_000 });
   await box.getByRole("button", { name: "Add it yourself" }).click();

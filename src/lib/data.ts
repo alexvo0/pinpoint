@@ -12,6 +12,7 @@ import { closedText } from "@/lib/closed";
 import { aboutFor, lineFor } from "@/lib/about";
 import type { Asked } from "@/lib/answers";
 import { missingFor } from "@/lib/missing";
+import { firstTry, otherHouse } from "@/lib/address";
 import { branchCalled, branchName, byItsName, chainOf, isBranch, wordsFor } from "@/lib/missing-words";
 import type { Missing } from "@/lib/missing-words";
 import { photoUrl } from "@/lib/images";
@@ -372,9 +373,11 @@ export async function getNearRows(a: NearAsk, at: { lat: number; lng: number }):
 export type AddAnswer = { rows: ListRow[]; /** On a list with the homes of a sport: other venues with these words, for who saw it there. */ guests?: ListRow[]; near: string | null; more: boolean; /** On a list where a missing place can be added: what we know of and isn't on it. */ missing?: Missing[] | null; /** Nothing there has a place, so a name is enough. */ named?: boolean; /** The details that the form for a new one asks. */ asks?: Asked[]; /** Where a map to point on opens. */ around?: { lat: number; lng: number } | null };
 const ADD_ROWS = 40;
 /** Before a search: what is around you, or else the list's own order, or from A to Z. Of all cities the best known come first, not the villages next door. With one: everything with that name, also what is on your list. */
+/** An address as a map gives it, with the name before it, has to fit. */
+const MOST_TYPED = 160;
 /** What to look for on a list. On a very long one a single letter finds thousands, so that waits for the next. */
 function searchFor(typed: string, chain: ReturnType<typeof chainOf>, total: number) {
-  const q = wordsFor(chain, typed.slice(0, 80));
+  const q = wordsFor(chain, typed.slice(0, MOST_TYPED));
   return total > VERY_LONG && /^[a-z0-9]$/i.test(q) ? "" : q;
 }
 
@@ -383,16 +386,24 @@ export async function getRowsToAdd(listId: string, typed: string, fact: string |
   const own = async () => (await db.rpc("list_basics", { p_list: id })).data as Basics | null;
   const [about, here] = await Promise.all([shared(() => sharedLongBasics(id, VERY_LONG), async () => null).catch(() => null).then((b) => b ?? own()), typed.length > 1 || fact ? null : getNearSpot().catch(() => null)]);
   if (!about) return null;
-  const q = searchFor(spelled(typed), null, about.total);
+  let q = searchFor(spelled(typed), null, about.total);
   const spot = about.placed && !(about.ranked && about.total > VERY_LONG) ? here : null;
   const missing = part ? null : missingFor(listId, q).catch(() => null);
   const guests = about.hosts && !part && q.length > 2 ? db.rpc("my_hosts_to_add", { p_list: id, p_q: q }).then((r) => ((r.data ?? []) as ViewRow[]).map((r) => rowOf(r))) : null;
-  const ask = (fn: string) => db.rpc(fn, { p_list_id: id, p_part: part ? Number(part) : null, p_filter: q ? "all" : "notyet", p_sort: spot ? "near" : about.ranked ? "rank" : "az", p_q: q || null, p_limit: ADD_ROWS, p_offset: 0,
+  const ask = (fn: string, q: string) => db.rpc(fn, { p_list_id: id, p_part: part ? Number(part) : null, p_filter: q ? "all" : "notyet", p_sort: spot ? "near" : about.ranked ? "rank" : "az", p_q: q || null, p_limit: ADD_ROWS, p_offset: 0,
     ...(fact ? { p_fact: fact } : {}), ...(spot ? { p_lat: spot.lat, p_lng: spot.lng } : {}) });
   // Never the slow one after the quick one: when that ran out of time, this would only make it wait longer.
-  const { data } = await ask(about.total > VERY_LONG && !fact ? "my_long_list_page" : "my_list_page");
+  const fn = about.total > VERY_LONG && !fact ? "my_long_list_page" : "my_list_page", { data } = await ask(fn, q);
   if (!data) return null;
-  const page = data as { matched: number; rows: ViewRow[] };
+  let page = data as { matched: number; rows: ViewRow[] };
+  // Nothing with all these words: perhaps an address as a map gives it, which ours writes shorter.
+  if (q && !page.rows.length) {
+    const again = await firstTry(q, async (q) => {
+      const got = (await ask(fn, q)).data as typeof page | null, rows = got?.rows.filter((r) => !otherHouse(q, `${r.name} ${r.street ?? ""} ${r.local ?? ""}`));
+      return rows?.length ? { matched: got!.matched, rows } : null;
+    });
+    if (again) { q = again.q; page = again.got; }
+  }
   return { rows: withSaid(page.rows.map((r) => ({ ...rowOf(r, runs), metres: null })), await says, listId, fact), near: spot?.name ?? null, more: page.matched > page.rows.length, guests: (await guests) ?? [], ...(await missing) };
 }
 
@@ -455,7 +466,7 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   const yoursFirst = !!user && l.yours_first && !wanted && !opts.fact;
   const names = l.yours_first && !wanted && !opts.fact ? shared(sharedNameCounts, () => readNameCounts(supabase)).then((n) => n[catKey ?? ""] ?? 0, () => 0) : 0;
   let filter: ListFilter = (["logged", "through", "notyet", "later"] as const).find((x) => x === opts.filter) ?? (yoursFirst && !opts.filter && !(opts.q ?? "").trim() && !opts.all ? "logged" : "all");
-  const q = searchFor(opts.q ?? "", chainOf(catKey, slug), base.total);
+  let q = searchFor(opts.q ?? "", chainOf(catKey, slug), base.total);
   // A part by a fact ("setting:indoor"), only on a list that has that fact: Home keeps the address when you switch lists.
   const fact = opts.fact && FACT.test(opts.fact) && base.factKeys.includes(opts.fact.split(":")[0]) ? opts.fact : null;
 
@@ -559,6 +570,11 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   let pg = await page(guess, guessLimit);
   // A catalogue opens on what you logged. With nothing yet there is only the rest to show.
   if (filter === "logged" && !opts.filter && !failed && pg.matched === 0) { filter = "all"; pg = await page(guess, limitFor(known.total)); }
+  // An address as a map gives it has more words than ours: then with fewer of them.
+  if (q && !failed && pg.matched === 0) {
+    const typed = q, again = await firstTry(typed, async (x) => { q = x; const got = await page(guess, guessLimit); return got.matched ? got : null; });
+    if (again) pg = again.got; else q = typed;
+  }
   const sorts = sortsFor(pg);
   const long = pg.total > LONG;
   const sort: ListSort = failed ? guess : sorts.find((x) => x === opts.sort) ?? startFor(pg, sorts);
@@ -1197,7 +1213,7 @@ export async function getIdeaList(name: string, city: string | null): Promise<{ 
 
 /** Search things (name or alias, accents ignored) and lists, by name and by what they are about. Category narrows the things. */
 export async function search(q: string, categoryKey: string | null, /** Also say where the things are, for the map. */ spots = false) {
-  const term = q.trim().slice(0, 80);
+  const term = q.trim().slice(0, MOST_TYPED);
   if (term.length < 2) return { best: null, things: [] as SearchHit[], groups: [] as SearchGroup[], few: 0, lists: [] as SearchList[], categories: [] as string[], at: new Map<string, [number, number]>(), close: false, failed: false };
   const supabase = await createClient(), says = askSaid(supabase);
   const user = await getUser();
@@ -1213,7 +1229,15 @@ export async function search(q: string, categoryKey: string | null, /** Also say
   const [index, { rules, recs, lists: known }, cityId] = await Promise.all([searchIndex(), wordyLists(), getNearCity().then((c) => c?.id ?? null, () => null)]);
   const order = orderLists(index, term, { cityId, rules });
   const [exact, exactLists, { data: partHits }, { data: follows }, chosen] = await Promise.all([
-    supabase.rpc("search_things", { p_q: spelled(term), p_category: inCategory, p_limit: 60 }),
+    supabase.rpc("search_things", { p_q: spelled(term), p_category: inCategory, p_limit: 60 }).then(async (r) => {
+      // Nothing called that: an address as a map gives it has more words than ours.
+      if (r.error || r.data?.length) return r;
+      const again = await firstTry(term, async (x) => {
+        const next = await supabase.rpc("search_things", { p_q: x, p_category: inCategory, p_limit: 60 }), hits = ((next.data ?? []) as SearchHit[]).filter((h) => !otherHouse(x, h.name));
+        return hits.length ? { ...next, data: hits } : null;
+      });
+      return again?.got ?? r;
+    }),
     // Your own private lists are never among everybody's, so only the name finds them.
     supabase.rpc("search_lists", { p_q: term, p_limit: 6 }).then((r) => listsById(idsOf(r).filter((id) => !recs.has(s(id))))),
     supabase.rpc("search_list_parts", { p_q: term, p_limit: 6 }),
