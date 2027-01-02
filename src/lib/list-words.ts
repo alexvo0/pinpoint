@@ -13,9 +13,9 @@ export type Indexed<T extends Wordy> = { l: T; name: string; /** The words of wh
 export const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[’']/g, "").replace(/&/g, " and ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 /** "Museums" and "museum" are one word, and so are "movies" and "movie". */
 const one = (w: string) => (w.length < 4 || /(ss|us|is)$/.test(w) ? w : w.replace(/ies?$/, "y").replace(/(ch|sh|x)es$/, "$1").replace(/s$/, ""));
-const fold = (s: string) => plain(s).split(" ").map(one).join(" ");
+export const fold = (s: string) => plain(s).split(" ").map(one).join(" ");
 /** Words that say nothing about which list. */
-const SMALL = new Set("a all an and around at best by do for from i in is list me my near nearby of on see the to top visit visited what where with".split(" "));
+export const SMALL = new Set("a all an and around at best by do for from i in is list me my near nearby of on see the to top visit visited what where with".split(" "));
 const NAME = 6, WHOLE_NAME = 8, OWN = 7, CATEGORY = 4, THEME = 2;
 
 export function indexLists<T extends Wordy>(lists: T[], byCategory: Record<string, string>): Indexed<T>[] {

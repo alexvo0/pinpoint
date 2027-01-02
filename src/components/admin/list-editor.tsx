@@ -199,7 +199,7 @@ export function ListDetails({ list, categories, headings, orgs, themes, ownTheme
               {!v.yours_first && turn("Only facts", "Nobody chose what is on it, so no mark", !v.picked, (on) => put("picked", !on))}
             </Group>
             <Group title="Following">
-              {pick("follow_mode", "What people can follow", <><option value="">The app chooses, by length</option><option value="whole">Only the whole list</option><option value="both">The whole list, or a part</option><option value="part">Ask which part first</option></>)}
+              {pick("follow_mode", "What people can follow", <><option value="">The app chooses</option><option value="whole">Only the whole list</option><option value="both">The whole list, or a part</option><option value="part">Ask which part first</option></>)}
               {v.follow_mode !== "whole" && <Setting name="Parts">
                 <span className="flex flex-wrap gap-x-4">{PARTS.map(([k, l]) => (
                   <label key={k} className="flex min-h-11 items-center gap-2"><input type="checkbox" className={check} checked={v.follow_parts.includes(k)} disabled={v.follow_parts.length === 1 && v.follow_parts.includes(k)}

@@ -80,6 +80,7 @@ export const COPIED: Table[] = [
   { name: "public.double_pairs" },
   { name: "public.log_answers_settled" },
   { name: "public.log_choice_names" },
+  { name: "public.list_searches" },
   { name: "public.suggestions", owner: "t.user_id" },
 ];
 
