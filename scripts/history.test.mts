@@ -106,6 +106,7 @@ test("a shorter way to write a long title", () => {
   assert.deepEqual(shorter("Atomic Habits: An Easy & Proven Way", { by: "James Clear" }), { name: "Atomic Habits", maker: true });
   assert.deepEqual(shorter("The Hobbit, or There and Back Again", { by: "J.R.R. Tolkien" }), { name: "The Hobbit", maker: true });
   assert.deepEqual([shorter("Dune (1984)", { year: 1984 }), shorter("Dune: Part Two", { year: 2024 }), shorter("Dune", { by: "x" })], [{ name: "Dune", maker: false }, null, null]);
+  assert.deepEqual(shorter("Birdman or (The Unexpected Virtue of Ignorance)", { year: 2014 }), { name: "Birdman", maker: false });
 });
 
 test("a film seen twice keeps what they wrote both times", () => {

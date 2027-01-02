@@ -51,24 +51,32 @@ export function FromApp({ app, tables, onDone, onClose }: { app: string; tables:
 
   const [busy, setBusy] = useState<string | null>(null), [error, setError] = useState<string | null>(null), router = useRouter();
   /** Names that come close, one kind after the other: a film and a series can have the same name. */
-  const [ask, setAsk] = useState<{ at: number; plans: Plan[]; said: Answers[] } | null>(null);
+  const [ask, setAsk] = useState<{ at: number; go: typeof go; plans: Plan[]; said: Answers[] } | null>(null);
   // The same keys on a second try, so it goes on where it stopped.
   const keys = useRef(new Map<string, string>()), made = useRef<string[]>([]);
   const wrong = (words: string) => { setBusy(null); setError(words); };
   const start = async () => {
     setError(null); setBusy("Looking them up");
-    const got: Plan[] = [];
-    for (const p of go) { const r = await planOf(p); if ("error" in r) return wrong(r.error); got.push(nearOf(r, p.things.map((t) => t.name))); }
-    await next({ at: -1, plans: got, said: [] });
+    const got: Plan[] = [], to: typeof go = [];
+    for (const p of go) {
+      const r = await planOf(p);
+      if ("error" in r) return wrong(r.error);
+      // Letterboxd has short series among its films ("The Queen's Gambit"): what is no film we know, but is such a series, goes to Series.
+      const own = new Set(p.things.map((t) => t.name)), fresh = app === "Letterboxd" ? (r.sorted?.fresh ?? []).filter((n) => own.has(n)) : [], s = fresh.length ? await planTitles("series", fresh, p.years, p.told) : null;
+      const series = s && !("error" in s) && s.sorted ? s : null, moved = (t: { name: string }) => !!series?.sorted?.sure.has(t.name), stays = p.things.filter((t) => !moved(t));
+      if (stays.length) { to.push({ ...p, things: stays }); got.push(nearOf(r, stays.map((t) => t.name))); }
+      if (series && stays.length < p.things.length) { to.push({ ...p, kind: "series", name: "Series", things: p.things.filter(moved) }); got.push(nearOf(series, [])); }
+    }
+    await next({ at: -1, go: to, plans: got, said: [] });
   };
   const next = async (now: NonNullable<typeof ask>, answer?: Answers) => {
     const said = answer ? [...now.said, answer] : now.said;
     let at = now.at + 1;
     for (; at < now.plans.length && !now.plans[at].sorted?.near.length; at++) said.push({});
     if (at < now.plans.length) { setBusy(null); return setAsk({ ...now, at, said }); }
-    await add(now.plans, said);
+    await add(now.go, now.plans, said);
   };
-  const add = async (all: Plan[], said: Answers[]) => {
+  const add = async (go: NonNullable<typeof ask>["go"], all: Plan[], said: Answers[]) => {
     setError(null); setBusy("Adding");
     let n = 0, before = 0, to: string | null = null;
     for (const [i, p] of go.entries()) {

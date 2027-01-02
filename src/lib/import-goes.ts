@@ -184,10 +184,12 @@ export function plainTopic(name: string): string | null {
 export function toldOf(cells: string[][], name = 0, year = 1, by = 2): Map<string, Told> {
   return new Map(cells.slice(1).map((r) => [r[name].slice(0, 200), { ...(/^\d{4}$/.test(r[year]) && { year: Number(r[year]) }), ...(r[by] && { by: r[by] }) }]));
 }
-/** Shorter ways to write a title that nobody knows in full: "Dune (1984)", "Atomic Habits: An Easy & Proven Way". A shorter one only counts with the right maker. */
+/** Shorter ways to write a title that nobody knows in full: "Dune (1984)", "Atomic Habits: An Easy & Proven Way". A shorter one only counts with the right maker, or for a second title ("Birdman or (The ...)") with the right year. */
 export function shorter(name: string, { year, by }: Told): { name: string; maker: boolean } | null {
   const m = /^(.+) \((\d{4})\)$/.exec(name);
   if (m && Number(m[2]) === year) return { name: m[1], maker: false };
   const cut = by ? /^(.{3,}?)(?:: | [-\u2013\u2014] |, or,? | \()/.exec(name) : null;
-  return cut ? { name: cut[1], maker: true } : null;
+  if (cut) return { name: cut[1], maker: true };
+  const second = !by && year ? /^(.{3,}?),? or (?=[(A-Z])/.exec(name) : null;
+  return second ? { name: second[1], maker: false } : null;
 }
