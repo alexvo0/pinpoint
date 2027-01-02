@@ -1,7 +1,7 @@
 // The files Letterboxd, Goodreads, The StoryGraph and IMDb give, as short made-up ones with the headings of the real ones.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { columnsOf, parseTable, rowsOf, togetherByName } from "../src/lib/bring-in.ts";
+import { appThings, columnsOf, parseTable, rowsOf, togetherByName } from "../src/lib/bring-in.ts";
 import { historyOf } from "../src/lib/history.ts";
 import { recognise, sameMaker, shorter, sortOut, toldOf, toldRow } from "../src/lib/import-goes.ts";
 import type { NameRow } from "../src/lib/name-files.ts";
@@ -106,4 +106,12 @@ test("a shorter way to write a long title", () => {
   assert.deepEqual(shorter("Atomic Habits: An Easy & Proven Way", { by: "James Clear" }), { name: "Atomic Habits", maker: true });
   assert.deepEqual(shorter("The Hobbit, or There and Back Again", { by: "J.R.R. Tolkien" }), { name: "The Hobbit", maker: true });
   assert.deepEqual([shorter("Dune (1984)", { year: 1984 }), shorter("Dune: Part Two", { year: 2024 }), shorter("Dune", { by: "x" })], [{ name: "Dune", maker: false }, null, null]);
+});
+
+test("a film seen twice keeps what they wrote both times", () => {
+  const [films] = read({ "reviews.csv": `Date,Name,Year,Letterboxd URI,Rating,Rewatch,Review,Tags,Watched Date
+2020-02-10,Parasite,2019,https://boxd.it/2,4.5,,Wow,,2020-02-09
+2024-05-10,Parasite,2019,https://boxd.it/3,5,Yes,Still wow,,2024-05-09
+2024-05-10,Heat,1995,https://boxd.it/4,4,,,,2024-05-09` });
+  assert.deepEqual(appThings(films).map((x) => [x.name, x.done.length, x.note]), [["Parasite", 2, "Wow\n\nStill wow"], ["Heat", 1, undefined]]);
 });

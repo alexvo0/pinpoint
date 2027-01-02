@@ -204,6 +204,13 @@ export function togetherByName(rows: FileRow[]): (Omit<FileRow, "done" | "rating
   return [...out.values()];
 }
 
+/** Everything in a table of another app, with what they wrote each time in one note. */
+export function appThings(t: FileTable) {
+  const rows = rowsOf(t.cells, columnsOf(t)), notes = new Map<string, Set<string>>();
+  for (const r of rows) if (r.note) notes.set(r.name, (notes.get(r.name) ?? new Set()).add(r.note));
+  return togetherByName(rows).map((x) => { const all = notes.get(x.name); return all ? { ...x, note: [...all].join("\n\n").slice(0, 2000) } : x; });
+}
+
 type Feature = { geometry?: { coordinates?: unknown } | null; properties?: Record<string, unknown> | null };
 /** GeoJSON, which is how Google hands over starred and labelled places. */
 export function rowsOfGeo(json: unknown): FileRow[] {

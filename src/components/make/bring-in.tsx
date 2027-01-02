@@ -14,24 +14,45 @@ import { newKey } from "@/lib/waiting";
 import { wayOptions, type Way } from "@/lib/ways";
 import { showToast } from "@/components/toast";
 import { Sheet } from "@/components/profile/sheet";
+import { FromApp } from "@/components/make/from-app";
 import { Field, inputClass } from "@/components/admin/ui";
 import { RatingStars } from "@/components/rating";
 import { logDate } from "@/lib/log-lines";
 
 const away = (href: string, name: string) => <a href={href} target="_blank" rel="noopener noreferrer" className="font-medium text-acc">{name}</a>;
-/** Everything but a spreadsheet. A new kind of file is one more entry here, and its reader in lib/bring-in.ts. */
-const SOURCES: { name: string; line: string; Icon: Icon; accept: string; steps: ReactNode[] }[] = [
-  { name: "Google Maps", line: "Your saved and starred places", Icon: GoogleLogo, accept: ".zip,.csv,.json", steps: [
+/** Other apps and kinds of files. A new one is one more entry here, and its reader in lib/bring-in.ts or lib/history.ts. Apps of
+    others have a letter in a colour of ours, never their logo. */
+const SOURCES: { name: string; mark: Icon | { letter: string; colour: string }; accept: string; steps: ReactNode[] }[] = [
+  { name: "Letterboxd", mark: { letter: "L", colour: "#3f7d4e" }, accept: ".zip,.csv", steps: [
+    <>Open {away("https://letterboxd.com/settings/data/", "your Letterboxd data")} and sign in</>, "Tap Export your data", "Choose the zip here, without opening it",
+  ] },
+  { name: "Goodreads", mark: { letter: "G", colour: "#8a6a3f" }, accept: ".csv", steps: [
+    <>Open {away("https://www.goodreads.com/review/import", "Import and export")} on a computer. The app can\u2019t do it</>, "Tap Export Library and wait for the link", "Choose that file here",
+  ] },
+  { name: "StoryGraph", mark: { letter: "S", colour: "#2f7f86" }, accept: ".csv", steps: [
+    <>Open {away("https://app.thestorygraph.com", "StoryGraph")} and go to Manage account</>, "Make an export of your library and download it", "Choose that file here",
+  ] },
+  { name: "IMDb", mark: { letter: "I", colour: "#7d6a14" }, accept: ".csv", steps: [
+    <>Open {away("https://www.imdb.com/list/ratings", "your IMDb ratings")} and sign in</>, "Tap the three dots, then Export, and download it", "Choose that file here. Your watchlist is a file of its own",
+  ] },
+  { name: "Google Maps", mark: GoogleLogo, accept: ".zip,.csv,.json", steps: [
     <>Open {away("https://takeout.google.com", "takeout.google.com")} and tap Deselect all.</>,
     "Tick Saved for your own lists, and Maps (your places) for starred places.",
     "Make the export. Google mails you a file; choose that one here.",
   ] },
-  { name: "A map file", line: "KML or GeoJSON, such as from Google My Maps", Icon: MapTrifold, accept: ".kml,.kmz,.json,.geojson", steps: [
+  { name: "A map file", mark: MapTrifold, accept: ".kml,.kmz,.json,.geojson", steps: [
     <>In {away("https://www.google.com/maps/d/", "Google My Maps")}, open your map and tap the three dots next to its name.</>,
     "Tap Export to KML/KMZ and download it.",
     "Choose that file here. Files from other map apps work too.",
   ] },
 ];
+
+function Mark({ of }: { of: (typeof SOURCES)[number]["mark"] }) {
+  const box = "grid size-[30px] shrink-0 place-items-center rounded-tile";
+  if ("letter" in of) return <span aria-hidden className={`${box} text-sm font-semibold text-white`} style={{ background: of.colour }}>{of.letter}</span>;
+  const Sign = of;
+  return <span aria-hidden className={`${box} bg-segb text-mut`}><Sign size={18} /></span>;
+}
 
 /** A column of the file and what it becomes. The name can't be left out: another column takes it over. */
 function ColumnLine({ head, value, now, options, onPick }: { head: string; value: string; now: string; options: [string, string][]; onPick: (v: string) => void }) {
@@ -113,13 +134,15 @@ export function BringIn({ onRows, onSheet, onClose, word: wordFor, goes, pasted 
   });
   const [starred, setStarred] = useState<FileRow[]>([]);
   const table = tables?.[at];
+  /** A file of Letterboxd and such, which says by itself what it all is. On a list of their own it comes in like a spreadsheet. */
+  const app = goes ? tables?.find((t) => t.app)?.app : undefined;
   const names = useMemo(() => (!table || !cols ? [] : togetherByName(table.cells.length ? rowsOf(table.cells, cols) : starred).slice(0, MOST)), [table, cols, starred]);
   const width = table ? Math.max(0, ...table.cells.slice(0, 200).map((r) => r.length)) : 0, columns = Array.from({ length: width }, (_, i) => i);
   // Where they go: a list of ours when we recognise it.
   const called = goes?.typed?.trim() || table?.name || "", says = { names: [goes?.typed?.trim() ?? "", table?.name ?? ""].filter(Boolean), ranked: !!table && !!cols && isRanked(table.cells, cols.heading), heads: !table || !cols?.heading ? [] : [table.cells[0][cols.name] ?? "", ...table.cells[0].filter((_, i) => i !== cols.name)], kind: goes?.here?.kind ?? table?.kind };
   const years = useMemo(() => (table && cols ? yearsOf(table.cells, cols.heading, cols.name) : new Map<string, number>()), [table, cols]);
   const byApp = useMemo(() => (table?.app ? toldOf(table.cells) : null), [table]);
-  const to = useGoes(names.map((t) => t.name), says, years, !!goes?.own, !!goes && names.length > 0, goes?.here?.id, byApp), ours = to.plan?.target.to === "ours" ? to.plan.target.list : null;
+  const to = useGoes(names.map((t) => t.name), says, years, !!goes?.own, !!goes && !app && names.length > 0, goes?.here?.id, byApp), ours = to.plan?.target.to === "ours" ? to.plan.target.list : null;
   const word = ours ? countWord(ours.type) : to.plan?.target.to === "new" || !goes ? wordFor?.(table?.name ?? "") ?? "done" : goes?.here ? countWord(goes.here.kind) : "done", ways = ours && !ours.followed ? wayOptions(ours.ways) : null;
   const [picked, setPicked] = useState<Way | null>(null), way = ours?.followed ? ((ours.way ?? null) as Way | null) : ways ? picked : null;
   // The year behind a pasted name is that of the film, or when they saw the band. On a list of their own it stays as a note.
@@ -201,10 +224,10 @@ export function BringIn({ onRows, onSheet, onClose, word: wordFor, goes, pasted 
       if (wrong) setError(wrong); else onClose();
     });
   };
-  const upload = (accept: string) => (
+  const upload = (accept: string, words = "Choose a file") => (
     <>
       <label className="btn relative flex min-h-12 cursor-pointer items-center justify-center gap-2 px-5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-acc">
-        <FileArrowUp size={21} aria-hidden />{busy ? "Reading" : "Choose a file"}
+        <FileArrowUp size={21} aria-hidden />{busy ? "Reading" : words}
         <input type="file" disabled={busy} accept={accept} onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} className="absolute inset-0 cursor-pointer opacity-0" />
       </label>
       {error && <p role="alert" className="text-sm font-medium text-[var(--motor-deep)]">{error}</p>}
@@ -212,8 +235,9 @@ export function BringIn({ onRows, onSheet, onClose, word: wordFor, goes, pasted 
   );
   const go = (to: typeof other) => { setError(null); setOther(to); };
   const back = (to: typeof other) => <button type="button" onClick={() => go(to)} className="-my-2 inline-flex min-h-11 items-center gap-1 justify-self-start font-medium text-mut"><CaretLeft size={16} aria-hidden />Back</button>;
+  if (app && goes) return <FromApp app={app} tables={tables!} onDone={goes.onDone} onClose={onClose} />;
   return (<>
-    <Sheet title={table ? (isText ? "Bring in your list" : table.cells.length ? "Bring in a spreadsheet" : "Bring in a file") : !other ? "Bring in a lot at once" : other === "all" ? "Import other files" : other.name} onClose={onClose} foot={table && cols ? () => (
+    <Sheet title={table ? (isText ? "Bring in your list" : table.cells.length ? "Bring in a spreadsheet" : "Bring in a file") : !other ? "Bring in a lot at once" : other === "all" ? "From another app" : other.name} onClose={onClose} foot={table && cols ? () => (
       <>
         <button type="button" disabled={busy} onClick={() => (pasted && isText ? onClose() : setTables(null))} className="min-h-12 rounded-button bg-segb px-5 font-medium">{isText ? (pasted ? "Cancel" : "Back") : "Other file"}</button>
         <button type="button" disabled={!things.length || busy || (!!goes && !to.plan) || to.looking || (both && now.order === null)} onClick={bring} className="btn min-w-0 flex-1 px-5 disabled:opacity-50">
@@ -226,8 +250,8 @@ export function BringIn({ onRows, onSheet, onClose, word: wordFor, goes, pasted 
             <textarea rows={5} value={text} onChange={(e) => setText(e.target.value)} onPaste={(e) => { const words = e.clipboardData.getData("text/plain"); if (!text.trim() && paste(words)) { e.preventDefault(); setText(words); } }}
               placeholder={"One on each line, such as\nParasite 9\nPast Lives 8.5"} autoComplete="off" className={`${inputClass} py-2.5`} /></label>
           {text.trim().includes("\n") && <button type="button" onClick={() => paste(text)} className="btn min-h-12 px-5">Next</button>}
-          <div className="grid gap-1.5"><span className="font-medium">Or a spreadsheet</span>{upload(".csv,.tsv,.txt,.xlsx")}</div>
-          <button type="button" onClick={() => go("all")} className="-my-1 min-h-11 text-sm font-medium text-mut">Import other files (e.g. Google Maps)</button>
+          <div className="grid gap-1.5"><span className="font-medium">Or a spreadsheet</span>{upload(".csv,.tsv,.txt,.xlsx,.zip")}</div>
+          <button type="button" onClick={() => go("all")} className="-my-1 flex min-h-11 items-center justify-center gap-1 text-sm font-medium text-acc">From Letterboxd, Goodreads or another app<CaretRight size={14} className="shrink-0" aria-hidden /></button>
         </div>
       ) : (!table || !cols) && other === "all" ? (
         <div className="grid gap-4 px-1 pb-1">
@@ -235,9 +259,8 @@ export function BringIn({ onRows, onSheet, onClose, word: wordFor, goes, pasted 
           <ul className="overflow-hidden rounded-card border border-edge bg-card">
             {SOURCES.map((s) => (
               <li key={s.name} className="border-b border-line last:border-b-0">
-                <button type="button" onClick={() => go(s)} className="flex min-h-16 w-full items-center gap-3 px-4 text-left hover:bg-bg">
-                  <s.Icon size={22} className="shrink-0 text-mut" aria-hidden />
-                  <span className="min-w-0 flex-1 py-2"><span className="block font-medium">{s.name}</span><span className="block text-sm text-mut">{s.line}</span></span>
+                <button type="button" onClick={() => go(s)} className="flex min-h-[54px] w-full items-center gap-3 px-4 text-left hover:bg-bg focus-visible:-outline-offset-2">
+                  <Mark of={s.mark} /><span className="min-w-0 flex-1 font-medium">{s.name}</span>
                   <CaretRight size={16} className="shrink-0 text-mut" aria-hidden />
                 </button>
               </li>
@@ -247,8 +270,8 @@ export function BringIn({ onRows, onSheet, onClose, word: wordFor, goes, pasted 
       ) : (!table || !cols) && other && other !== "all" ? (
         <div className="grid gap-4 px-1 pb-1">
           {back("all")}
-          <ol className="grid list-decimal gap-1.5 pl-5 text-mut">{other.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
-          {upload(other.accept)}
+          <ol className="grid gap-3.5">{other.steps.map((s, i) => <li key={i} className="flex gap-3"><span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-tint text-sm font-semibold text-tk">{i + 1}</span><span className="min-w-0 flex-1 pt-0.5 leading-snug">{s}</span></li>)}</ol>
+          {upload(other.accept, "Choose the file")}
         </div>
       ) : (
         <div className="grid gap-4 px-1 pb-1">
