@@ -300,10 +300,11 @@ export async function ideasFor(name: string): Promise<OwnResult<Ideas>> {
   const list = await getIdeaList(term, city?.name ?? null).catch(() => null);
   if (list) {
     const r = await thingsOn({ list: list.id, slug: list.slug, name: list.name, part: null, fact: null, some: true }, "");
-    if (r.ok && r.data.rows.length) return { ok: true, data: { from: list.name, ideas: r.data.rows.map(({ done, place, ...pick }) => ({ pick, line: done ? "You have this one" : place !== city?.name ? place : null })) } };
+    if (r.ok && r.data.rows.length) return { ok: true, data: { from: list.name, ideas: r.data.rows.map(({ done, place, ...pick }) => ({ pick, line: done ? "You ticked this" : place !== city?.name ? place : null })) } };
   }
   if (!city) return none;
-  const places = await knownPlaces(term, "", null).catch(() => []);
+  // In the Netherlands a "coffeeshop" sells something else than coffee.
+  const places = (await knownPlaces(term, "", null).catch(() => [])).filter((p) => /coffeeshop/i.test(term) || !/coffeeshop|^the bulldog/i.test(p.name));
   return { ok: true, data: { from: null, ideas: places.map(({ kind, line, ...pick }) => ({ pick, line, kind })) } };
 }
 

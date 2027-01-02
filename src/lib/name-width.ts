@@ -11,6 +11,9 @@ export function nameWidth(name: string): number {
 /** The size at which a name fits on one line, from 16 down to 14 px. The box around it is a container (`container-type: inline-size`). */
 export const fitName = (name: string): string => `clamp(14px, calc(100cqw / ${nameWidth(name)}), 16px)`;
 
+/** The name of a list in a row may stand on two lines, but not for want of a few pixels: then it gets a little smaller. `less`: what stands beside it, in pixels. */
+export const fitList = (name: string, less = 0): string => `clamp(15px, calc((100cqw - ${less}px) / ${nameWidth(name)}), 16px)`;
+
 /** The room for a name on a phone, beside a flag and a tick, at the smallest size. */
 const ROOM = 235, SMALLEST = 14;
 /** An airport can do without "International" when its name doesn't fit on a phone. */

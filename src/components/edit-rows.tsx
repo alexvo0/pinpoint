@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, DotsSixVertical, Minus, Plus } from "@phosphor-icon
 import { CategoryTile } from "@/components/icon";
 import { shiftOf, useDrag } from "@/components/make/drag";
 import type { ListLook } from "@/lib/categories";
+import { fitList } from "@/lib/name-width";
 
 const CARD = "rounded-card border border-edge bg-card";
 type EditList = { id: string; name: string; categoryKey: string | null; look: ListLook; parts?: { name: string; own?: string | null }[] | null };
@@ -65,8 +66,8 @@ function Name({ list: l, dim = false }: { list: EditList; dim?: boolean }) {
   return (
     <span className="flex min-w-0 flex-1 items-center gap-3.5">
       <CategoryTile categoryKey={l.categoryKey} look={l.look} />
-      <span className={`min-w-0 flex-1 py-2 font-medium leading-snug ${dim ? "text-mut" : ""}`}>
-        <span className="line-clamp-2">{own ?? l.name}</span>
+      <span className={`min-w-0 flex-1 py-2 [container-type:inline-size] font-medium leading-snug ${dim ? "text-mut" : ""}`}>
+        <span className="line-clamp-2" style={{ fontSize: fitList(own ?? l.name) }}>{own ?? l.name}</span>
         {!own && l.parts && l.parts.length > 0 && <span className="block truncate text-sm font-normal text-mut">{l.parts.map((p) => p.name).join(", ")}</span>}
       </span>
     </span>

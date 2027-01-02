@@ -8,6 +8,7 @@ import { removeUnheld } from "@/app/own-list-actions";
 import type { Scope } from "@/lib/countries";
 import type { Count, HomeList, Leaves } from "@/lib/data";
 import { followedName, listHref, type PartCount, type PartRef } from "@/lib/list-parts";
+import { fitList } from "@/lib/name-width";
 import { showsTotal, type TotalRule } from "@/lib/total";
 import { CategoryTile } from "@/components/icon";
 import { Flag } from "@/components/flag";
@@ -91,7 +92,7 @@ export function HomeRow({ list: l, own = null, count, lines: now = [], scope, sm
 
   // The whole row opens the list; the arrow lies on top of it.
   const link = "after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-acc";
-  const name = <span className="line-clamp-2">{own?.own ?? l.name}</span>;
+  const name = <span className="line-clamp-2" style={{ fontSize: fitList(own?.own ?? l.name, lines.length > 0 ? 44 : 0) }}>{own?.own ?? l.name}</span>;
   return (
     <li className="border-b border-line last:border-b-0">
       {typeof ask === "string" ? <Ask title={`Leave ${called}?`} sub={LEAVES[ask]} yes="Leave list" goes onYes={() => listAway(true)} onClose={() => setAsk(null)} />
@@ -106,7 +107,7 @@ export function HomeRow({ list: l, own = null, count, lines: now = [], scope, sm
           </div>
         ) : <div className={`relative flex min-h-[62px] items-center gap-3.5 px-4 desk:hover:bg-bg`}>
           <CategoryTile categoryKey={l.categoryKey} look={l.look} />
-          <div className="min-w-0 flex-1 py-2">
+          <div className="min-w-0 flex-1 py-2 [container-type:inline-size]">
             <div className="flex items-center text-base font-medium leading-snug">
               <Link href={listHref(l.slug, own)} draggable={false} className={`min-w-0 ${link}`}>{name}</Link>
               {lines.length > 0 && (

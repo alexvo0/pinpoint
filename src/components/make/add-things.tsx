@@ -167,7 +167,7 @@ function Hits({ term, has, add, onAdd, pending, list = "", kind, sends }: { send
       {!busy && !error && (
         <li className="flex border-b border-line last:border-b-0">
           <button type="button" disabled={has(fresh) || pending} onClick={() => add([fresh])} className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2.5 px-4 py-2 text-left text-[15px] font-medium hover:bg-bg">
-            {has(fresh) ? <Check size={16} weight="bold" className="shrink-0 text-tk" aria-hidden /> : <Plus size={16} weight="bold" className="shrink-0 text-tk" aria-hidden />}<span className="min-w-0 [overflow-wrap:anywhere]">{has(fresh) ? sends ? `“${term}” is sent` : `“${term}” is on it` : `Add “${term}” as it is`}</span>
+            {has(fresh) ? <Check size={16} weight="bold" className="shrink-0 text-tk" aria-hidden /> : <Plus size={16} weight="bold" className="shrink-0 text-tk" aria-hidden />}<span className="min-w-0 truncate">{has(fresh) ? sends ? `“${term}” is sent` : `“${term}” is on it` : `Add “${term}”`}</span>
           </button>
           <button type="button" disabled={pending} onClick={() => setFar(true)} aria-label={`Find ${term} on the map`} className="flex min-h-[52px] shrink-0 items-center gap-1.5 border-l border-line px-4 text-[15px] font-medium hover:bg-bg"><MapPin size={17} weight="bold" className="text-tk" aria-hidden />Map</button>
         </li>

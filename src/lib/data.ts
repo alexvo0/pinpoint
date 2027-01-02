@@ -33,7 +33,7 @@ import { askRun, askSaw, readSaw, TOOK_PART, usesText, venueLook, WATCHED } from
 import type { OutOf } from "@/lib/rating";
 import type { Known } from "@/lib/own-lists";
 import { listFacts, type Fact, type RawFacts, type ThingRef } from "@/lib/list-facts";
-import { placeOf } from "@/lib/place-line";
+import { placeOf, saysCountry } from "@/lib/place-line";
 import { REAL_FOLLOWERS, popularOrder } from "@/lib/popular";
 import { getNearCity, getNearSpot, listsNear, type NearList } from "@/lib/nearby";
 import type { HomeLayout, HomeTheme } from "@/lib/home-themes";
@@ -846,7 +846,7 @@ async function followedParts(supabase: Awaited<ReturnType<typeof createClient>>,
 /** What a thing is, for the top of its page: asked for first, so its name and photo stand there while your own logs and counts are on their way. */
 export const getThingHead = cache(async (id: string) => {
   const supabase = await createClient();
-  const [e, { data: img }, { data: at }, { data: usesRow }, says] = await Promise.all([
+  const [e, { data: img }, { data: at }, { data: usesRow }, says, { data: inCity }] = await Promise.all([
     getThing(id),
     // The picture is read here only: one row by entity id, never in list or search queries.
     supabase.from("entity_images")
@@ -857,15 +857,19 @@ export const getThingHead = cache(async (id: string) => {
     // Only for venues; empty for anything else.
     supabase.rpc("venue_uses", { p_ids: [Number(id)] }),
     askSaid(supabase),
+    supabase.from("containment_edges").select("up:entities!containment_edges_parent_id_fkey!inner(canonical_name,entity_types!inner(key))").eq("child_id", id).eq("kind", "geographic").eq("up.entity_types.key", "city").limit(1),
   ]);
   if (!e) return null;
   const type = (e as unknown as { entity_types: { key: string; name: string; repeatable: boolean; status_labels: Record<string, string> } }).entity_types;
   const attrs = (e.attributes ?? {}) as Record<string, unknown>, uses = ((usesRow ?? []) as { uses: string[] }[])[0]?.uses ?? [];
+  // A building says its town, as on a list: "Canal ring · Amsterdam · Netherlands".
+  const town = ((inCity ?? []) as unknown as { up: { canonical_name: string } }[])[0]?.up.canonical_name ?? (typeof attrs.city === "string" ? attrs.city : null);
+  const line = lineFor(type?.key ?? null, attrs, e.canonical_name as string), named = town && !saysCountry(type?.key ?? "") && !line.some((x) => x.includes(town)) ? [...line, town] : line;
   return {
     e, type, attrs, uses, at: (at ?? []) as { name: string; code?: string }[],
     name: e.canonical_name as string, summary: (e.summary as string | null) ?? null, categoryKey: type?.key ?? null, categoryName: type?.name ?? null,
     closed: closedText(attrs.closed, attrs.reopens), look: type?.key === "stadium" ? venueLook(uses) : null, image: (img as EntityImage | null) ?? null,
-    facts: [...withCountry(lineFor(type?.key ?? null, attrs, e.canonical_name as string), ((at ?? []) as { name: string }[]).map((c) => c.name)), ...sayer(says)(id, e.canonical_name as string)],
+    facts: [...withCountry(named, ((at ?? []) as { name: string }[]).map((c) => c.name)), ...sayer(says)(id, e.canonical_name as string)],
   };
 });
 export type ThingHead = Omit<NonNullable<Awaited<ReturnType<typeof getThingHead>>>, "e" | "type" | "attrs" | "uses" | "at">;

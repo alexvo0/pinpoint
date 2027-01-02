@@ -6,7 +6,7 @@ import { setHomeLayout, setHomeOrder, setHomeTheme, setListOnHome } from "@/app/
 import { EditRows, OffRows } from "@/components/edit-rows";
 import { showToast } from "@/components/toast";
 import type { HomeList } from "@/lib/data";
-import { groupByTheme, inOrder, themesAs, type HomeLayout, type HomeTheme, type ThemesAs } from "@/lib/home-themes";
+import { groupByTheme, inOrder, themesAs, THEMES_FROM, type HomeLayout, type HomeTheme, type ThemesAs } from "@/lib/home-themes";
 
 const CARD = "rounded-card border border-edge bg-card";
 const HEAD = "text-sm font-medium text-mut";
@@ -42,7 +42,7 @@ export function HomeEdit({ lists: nowLists, themes: nowThemes, layout: nowLayout
   /** Do the lists of a theme stand together in this order? */
   const kept = (all: HomeList[]) => { const on = all.filter((l) => l.onHome); return groupByTheme(on, themes).flatMap((g) => g.ids).join() === on.map((l) => l.id).join(); };
   // Without themes one row of lists, in the order they stand on Home.
-  const groups = as === "none" ? [{ theme: null, ids: layout.themes === null ? byTheme.flatMap((g) => g.ids) : shown.map((l) => l.id) }] : byTheme, named = groups.filter((g) => g.theme);
+  const groups = as === "none" ? [{ theme: null, ids: layout.themes === null && shown.length < THEMES_FROM ? byTheme.flatMap((g) => g.ids) : shown.map((l) => l.id) }] : byTheme, named = groups.filter((g) => g.theme);
   const inUse = (all: HomeTheme[]) => new Set(groupByTheme(shown, all).flatMap((g) => g.theme?.id ?? []));
   const on = inUse(themes);
   const toggle = (t: HomeTheme) => {

@@ -148,7 +148,7 @@ function Form({ options, themes, start: first, source = null, at, draft, again }
   const [picks, setPicks] = useState<Pick[]>(draft?.picks ?? (first ? [first] : []));
   // What the list is of: from its name or the things on it, until the maker says it.
   const [said, setSaid] = useState<string | null>(draft?.said ?? null);
-  // Null: "Number them, as a top list?" is still open.
+  // Null: "Number them?" is still open.
   const [ranked, setRanked] = useState<boolean | null>(draft ? draft.ranked : best ? true : null);
   const [settings, setSet] = useState<Setup>({ ...EMPTY, ...draft?.setup }), [asked, setAsked] = useState(!!draft?.setup?.details?.length);
   // The thing whose venue and date are being filled in, and the name that could be several things.
@@ -247,7 +247,7 @@ function Form({ options, themes, start: first, source = null, at, draft, again }
       {there && !typing && !pasting && <LogThere key={there.id} list={there} picks={picks} onDone={again} />}
       {tops && (
         <div className="mt-4 flex items-center gap-2.5 rounded-tabs bg-tint py-1.5 pl-3.5 pr-1.5 text-tk">
-          <ListNumbers size={21} className="shrink-0" aria-hidden /><span className="min-w-0 flex-1 text-[15px] font-medium">Number them, as a top list?</span>
+          <ListNumbers size={21} className="shrink-0" aria-hidden /><span className="min-w-0 flex-1 text-[15px] font-medium">Number them?</span>
           <span className="flex shrink-0 rounded-full bg-segb p-0.5"><button type="button" onClick={() => setRanked(true)} className="tap-tall relative min-h-9 rounded-full bg-sel px-4 text-sm font-semibold text-ink shadow-sm">Yes</button>
           <button type="button" onClick={() => setRanked(false)} className="tap-tall relative min-h-9 rounded-full px-4 text-sm font-semibold text-mut">No</button>
           </span>
