@@ -2,7 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { headers } from "next/headers";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { CaretRight, Info, Moon, NotePencil, SignOut as SignOutIcon, Star } from "@phosphor-icons/react/dist/ssr";
+import { CaretRight, FileText, Info, Moon, NotePencil, ShieldCheck, SignOut as SignOutIcon, Star } from "@phosphor-icons/react/dist/ssr";
 import { PageTop } from "@/components/page-top";
 import { ROW } from "@/components/settings-row-style";
 import { Row, Rows } from "@/components/settings-rows";
@@ -90,6 +90,8 @@ function TheApp({ ratings, install }: { ratings: ReactNode; install: ReactNode }
         </ul>
         <p className="mt-2 text-sm text-mut">Photos of things show their maker and licence when you open them large. {APP_NAME} is not linked to any brand on its lists.</p>
       </Row>
+      <Link href="/privacy" className={ROW}><ShieldCheck size={22} weight="duotone" className="text-mut" aria-hidden /><span className="flex-1 font-medium">Privacy</span><CaretRight size={16} className="text-mut" aria-hidden /></Link>
+      <Link href="/terms" className={ROW}><FileText size={22} weight="duotone" className="text-mut" aria-hidden /><span className="flex-1 font-medium">Terms</span><CaretRight size={16} className="text-mut" aria-hidden /></Link>
     </Rows>
   );
 }

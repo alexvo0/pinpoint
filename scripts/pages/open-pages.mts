@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
+import { strToU8, zipSync } from "fflate";
 import { Client } from "pg";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
 import { handIn } from "../import/hand-in.mts";
@@ -50,7 +51,7 @@ async function onServer(...sql: string[]): Promise<void> {
 /** One list per kind that has a page of its own: with parts and without, long, very long, ranked, empty, and somebody's own. */
 const LISTS: [slug: string, category: string, things: number, places: boolean][] = [
   ["countries", "country", 6, false], ["cities", "city", 40, true], ["stadiums", "stadium", 300, true], ["mcdonalds", "mcdonalds", 10_050, true],
-  ["films", "film", 60, false], ["books", "book", 12, false], ["one-city", "museum", 12, true], ["ranked", "restaurant", 50, true], ["cars", "car", 20, false],
+  ["films", "film", 60, false], ["books", "book", 12, false], ["series", "series", 4, false], ["one-city", "museum", 12, true], ["ranked", "restaurant", 50, true], ["cars", "car", 20, false],
   ["circuits", "race_track", 25, true], ["heritage", "whs", 20, true], ["festivals", "festival", 9, true], ["finish", "festival", 8, true], ["ski-resorts", "ski_resort", 60, true], ["birds", "animal", 12, false], ["karting", "karting_track", 9, true], ["runs", "event", 8, false], ["tracks", "race_track", 9, true], ["concert-venues", "stadium", 30, true], ["empty", "stadium", 0, false], ["musicals", "musical", 8, false], ["artists", "artist", 8, false], ["own", "city", 5, true], ["own-public", "city", 5, true], ["own-visual", "city", 5, true], ["own-visual-too", "city", 6, true],
 ];
 
@@ -175,7 +176,7 @@ async function fill(db: Client): Promise<void> {
   await db.query(`update entities set attributes = jsonb_build_object('make', case when split_part(slug, '-', 2)::int <= 12 then 'Citroën' else 'Fiat' end) where slug like 'cars-%'`);
   await db.query("update lists set follow_mode = 'both' where slug = 'cars'");
   // A catalogue: it opens on what they logged, with a button to add.
-  await db.query("update lists set yours_first = true where slug in ('films', 'cars')");
+  await db.query("update lists set yours_first = true where slug in ('films', 'series', 'cars')");
   // One of shows, with names that a file writes a little differently. Noor brought one we don't have, which waits for the back-end.
   await db.query("update lists set yours_first = true, name = 'Musicals' where slug = 'musicals'");
   await db.query("update entities e set canonical_name = n.name from unnest($1::text[]) with ordinality n(name, i) where e.natural_key = 'musicals:' || n.i", [["Hamilton", "Wicked", "Hadestown", "Les Misérables", "The Phantom of the Opera", "The Rocky Horror Show", "Six", "Cabaret"]]);
@@ -257,7 +258,7 @@ async function makeDatabase(): Promise<{ lists: string[]; things: string[]; edit
   };
   // Names to search, as they stand in the bucket: films of which one is known by its own title too.
   const secret = (await db.query<{ secret: string }>("select secret from name_secret")).rows[0].secret;
-  const film = ([name, by, year, original]: [string, string, number, string?], i: number): Name => ({ qid: 900_001 + i, kind: 1, name, by, year, pages: 50, original });
+  const film = ([name, by, year, original, kind = 1]: (typeof NAMES)[number], i: number): Name => ({ qid: 900_001 + i, kind, name, by, year, pages: 50, original });
   for (const [at, file] of toNameFiles("2027-01-01", "titles", NAMES.map(film), secret).files) names.set(`/storage/v1/object/public/names/titles/${at}`, file);
   await db.end();
   return found;
@@ -265,8 +266,8 @@ async function makeDatabase(): Promise<{ lists: string[]; things: string[]; edit
 
 // ── In between: PostgREST, and a stand-in for signing in ─────────────────────────────────────
 const refused: string[] = [], names = new Map<string, Buffer>();
-const NAMES: [name: string, by: string, year: number, original?: string][] = [["Parasite", "Bong Joon-ho", 2019], ["Memories of Murder", "Bong Joon-ho", 2003], ["Seven Samurai", "Akira Kurosawa", 1954], ["The Conformist", "Bernardo Bertolucci", 1970, "Il conformista"],
-  ["Past Lives", "Celine Song", 2023], ["The King of Comedy", "Martin Scorsese", 1982], ["Aftersun", "Charlotte Wells", 2022], ["Left-Handed Girl", "Shih-Ching Tsou", 2025]];
+const NAMES: [name: string, by: string, year: number, original?: string, kind?: number][] = [["Parasite", "Bong Joon-ho", 2019], ["Memories of Murder", "Bong Joon-ho", 2003], ["Seven Samurai", "Akira Kurosawa", 1954], ["The Conformist", "Bernardo Bertolucci", 1970, "Il conformista"],
+  ["Past Lives", "Celine Song", 2023], ["The King of Comedy", "Martin Scorsese", 1982], ["Aftersun", "Charlotte Wells", 2022], ["Left-Handed Girl", "Shih-Ching Tsou", 2025], ["Chernobyl", "Craig Mazin", 2019, undefined, 3]];
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
 function token(role: string, sub?: string): string {
   const body = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ role, sub, aud: "authenticated", iat: 1, exp: 2e9 })}`;
@@ -948,6 +949,34 @@ async function bringMany(page: Page) {
   await page.getByText("All of it is taken back").waitFor({ timeout: 10_000 });
   await page.locator("main").getByText("Come From Away").first().waitFor({ state: "detached", timeout: 10_000 });
 }
+const LETTERBOXD = {
+  "diary.csv": "Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n2020-02-10,Parasite,2019,https://boxd.it/2,4.5,,,2020-02-09\n2024-05-10,Parasite,2019,https://boxd.it/3,5,Yes,,2024-05-09\n2024-06-10,Our Camping Film,2020,https://boxd.it/5,4,,,2024-06-09",
+  "reviews.csv": "Date,Name,Year,Letterboxd URI,Rating,Rewatch,Review,Tags,Watched Date\n2020-02-10,Parasite,2019,https://boxd.it/2,4.5,,What a house,,2020-02-09",
+  "watched.csv": "Date,Name,Year,Letterboxd URI\n2020-02-10,Parasite,2019,https://boxd.it/2\n2020-02-10,Chernobyl,2019,https://boxd.it/7\n2020-02-10,The Conformist,1970,https://boxd.it/4",
+  "watchlist.csv": "Date,Name,Year,Letterboxd URI\n2020-02-10,Seven Samurai,1954,https://boxd.it/6",
+  "lists/rainy-days.csv": "Letterboxd list export v7\nDate,Name,Tags,URL,Description\n2024-01-02,Rainy days,,https://boxd.it/l,\n\nPosition,Name,Year,URL,Description\n1,Parasite,2019,https://boxd.it/x,\n2,Memories of Murder,2003,https://boxd.it/y,With tea",
+};
+/** Behind the plus: everything of Letterboxd in one file, with a short series among the films, with switches for what comes along (Alex, 2 Jan 2027). */
+async function fromLetterboxd(page: Page) {
+  const file = { name: "letterboxd-sam.zip", mimeType: "application/zip", buffer: Buffer.from(zipSync(Object.fromEntries(Object.entries(LETTERBOXD).map(([k, v]) => [k, strToU8(v)])))) };
+  await page.locator("[data-log]:visible").first().click();
+  await page.getByRole("button", { name: /Bring in a lot at once/ }).click();
+  await page.getByRole("button", { name: "From Letterboxd, Goodreads or another app" }).click();
+  await page.getByRole("button", { name: "Letterboxd", exact: true }).click();
+  await page.getByText("Tap Export your data").waitFor();
+  await page.locator('dialog[open] input[type="file"]').setInputFiles(file);
+  const row = (name: RegExp) => page.getByRole("switch", { name });
+  for (const [name, on] of [[/^4 films you saw/, "true"], [/^1 on your watchlist/, "true"], [/^1 review/, "true"], [/^1 list/, "false"]] as const)
+    if ((await row(name).getAttribute("aria-checked", { timeout: 10_000 })) !== on) throw new Error(`${name} is not ${on}`);
+  await row(/^1 list/).click();
+  await page.getByRole("button", { name: "Add to Films" }).click();
+  await page.getByText("5 and 1 list added").waitFor({ timeout: 15_000 });
+  await page.waitForURL(/\/l\/films$/, { timeout: 15_000 });
+  for (const name of ["The Conformist", "Our Camping Film"]) await page.locator("main:visible").getByText(name).first().waitFor({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Undo" }).click();
+  await page.getByText("All of it is taken back").waitFor({ timeout: 10_000 });
+  await page.locator("main:visible").getByText("Our Camping Film").first().waitFor({ state: "detached", timeout: 10_000 });
+}
 const LIKED = "1. Parasite (9)\n2. Memories of murders (8)\n3. Seven samurai (7)\n4. Il conformista (6.5)\n5. Past lives (6.5)\n6. King of comedy (3)\n7. Left-hand girl (7.5)\n8. Our Holiday Film (8)";
 /** A list out of Notes with a score behind each title, pasted on Films: read apart, all ticked, and what comes close is asked (Alex, 1 Jan 2027). */
 /** The card to bring in a list is only there the first time somebody opens a catalogue without anything logged. */
@@ -1091,7 +1120,7 @@ try {
   await until(`http://localhost:${APP}/login`);
   browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" });
 
-  const everybody = ["/", "/explore", "/explore?tab=popular", "/explore?theme=travel", "/explore?find=", "/explore?find=stadiums", "/explore?find=ferrari", "/explore?find=made-up+area+4", "/l/ski-resorts?fact=ski_areas:made-up%20area%204", "/l/ski-resorts/ski_areas:made-up%20area%204", "/explore?find=nothing+like+this", "/u/sam", "/start", "/start?step=examples", "/start?step=own", "/login",
+  const everybody = ["/", "/explore", "/explore?tab=popular", "/explore?theme=travel", "/explore?find=", "/explore?find=stadiums", "/explore?find=ferrari", "/explore?find=made-up+area+4", "/l/ski-resorts?fact=ski_areas:made-up%20area%204", "/l/ski-resorts/ski_areas:made-up%20area%204", "/explore?find=nothing+like+this", "/u/sam", "/start", "/start?step=examples", "/start?step=own", "/login", "/privacy", "/terms",
     ...lists.filter((l) => !l.startsWith("own")).map((l) => `/l/${l}`), ...things.map((t) => `/e/${t}`), `/l/cars?fact=${encodeURIComponent("make:citroën")}`, `/l/cars/make:${encodeURIComponent("citroën")}`, "/l/cars/nothing",
     `/l/stadiums/${place}`, "/sam/l/own-public", "/sam/l/own-visual", `/s/${SECRET_LINK}`, "/i/nothing", "/l/own-public/picture", `/s/${SECRET_LINK}/picture`, "/u/sam/card", "/u/sam/picture", "/u/sam/picture?look=light"];
   const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, `/?l=cars&own=1&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", /* The pop-up behind the plus. */ "/?log=1", "/explore?tab=friends", "/explore?tab=nearby",
@@ -1102,7 +1131,7 @@ try {
   const bad: string[] = [...(await act(browser, "signing in with a code", "/login", codeSignsIn(PEOPLE[1]!, /:\d+\/$/), null)), ...(await act(browser, "a first time with a code", "/login", codeSignsIn(MIA, /\/start$/), null)), ...(await act(browser, "a name after the code", "/login", codeSignsIn(KIM, /\/start$/, "Kim Smit"), null)), ...(await act(browser, "a photo and username later", "/", laterOnHome, KIM)), ...(await act(browser, "a name on Home", "/", nameOnHome, LEE)), ...(await act(browser, "saving a list inside Instagram", "/l/festivals", insideInstagram, null)), ...(await act(browser, "arriving signed in from Instagram", "/l/ski-resorts", arrivesSignedIn, PEOPLE[1])), ...(await act(browser, "signing up", "/", signingUp, null)), ...(await act(browser, "the order when signing up", "/admin/lists?f=start&t=sports", orderStart)), ...(await act(browser, "several lists live in one go", "/admin", severalLive)), ...(await act(browser, "saving a list in the back-end", "/admin/lists/1", saveFloats)), ...(await act(browser, "ticks that skip the first minutes", "/l/festivals", ticksSkipStart, null)), ...(await act(browser, "sliding a log off", "/l/festivals", slideOff)), ...(await Promise.all(outside.map((l) => act(browser!, "ticking without an account", `/l/${l}`, openTick, null)))).flat(), ...(await act(browser, "ticking a long part without an account", "/l/mcdonalds", partTick(`/l/mcdonalds/${place}`), null)),
     ...(await act(browser, 'searching in "Add a"', "/l/mcdonalds", addSearch)), ...(await act(browser, "the pencil", "/l/stadiums", pencil)), ...(await act(browser, "the venue of a concert", "/l/artists", venueAtOnce)), ...(await act(browser, "a lap time", "/l/karting", typedTime("sec", "45312", "0 45 312"))), ...(await act(browser, "a lap on a track somebody drove", "/l/tracks", typedTime("min", "83214", "8 32 14"))), ...(await act(browser, "a finish time", "/l/runs", typedTime("h", "35820", "3 58 20"))), ...(await act(browser, "the theatre of a musical", "/explore", theatreAtOnce)), ...(await act(browser, "following after a tick", "/l/ranked", followAfter)), ...(await act(browser, "a row that stays where it is", "/l/ski-resorts?all=1", staysPut)), ...(await act(browser, "finishing a list", "/l/finish", finishList)), ...(await act(browser, "pulling a row aside", "/l/stadiums", pullAside)),
     ...(await act(browser, "an invitation", `/i/${INVITE}`, invited, null)), ...(await act(browser, "what friends see", "/settings#friends", whoSees)), ...(await act(browser, "hiding a list", "/l/stadiums", hideOne)), ...(await act(browser, "the bell", "/", theBell)), ...(await act(browser, "swiping a list away", "/", swipeAway)), ...(await act(browser, "adding what is missing", "/l/mcdonalds", addMissing)), ...(await act(browser, "adding a ski resort", "/l/ski-resorts?q=kirchberg", addResort)), ...(await act(browser, "a closed list", "/l/heritage?q=zaanse", logAnyway("Only UNESCO\u2019s own sites are on this list"))), ...(await act(browser, "the pop-up of a closed list", "/l/stadiums", logAnyway(null))), ...(await act(browser, "the number beside To review", "/admin/things", waiting)), ...(await act(browser, "the first ticks", "/start", firstTicks)), ...(await act(browser, "To review, Missing", "/admin", missing)),
-    ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "pasting films with a score", "/l/films?filter=logged", pasteFilms)), ...(await act(browser, "the card to paste a list", "/l/films", cardOnce, PEOPLE[1])), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "suggesting several edits", `/e/${things[0]}`, severalEdits)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)), ...(await act(browser, "adding an animal", "/l/birds?filter=logged", addBird)), ...(await act(browser, "adding a musical by name", "/l/musicals?filter=logged", addNamed("a musical", "The Village Show"))), ...(await act(browser, "adding a film by name", "/l/films?filter=logged", addNamed("a film", "Our Holiday Film"))), ...(await act(browser, "adding a car by name", "/l/cars?filter=logged", addCar)),
+    ...(await act(browser, "bringing in a file behind the plus", "/explore", bringMany)), ...(await act(browser, "bringing in Letterboxd", "/explore", fromLetterboxd)), ...(await act(browser, "pasting films with a score", "/l/films?filter=logged", pasteFilms)), ...(await act(browser, "the card to paste a list", "/l/films", cardOnce, PEOPLE[1])), ...(await act(browser, "logging a list in ours", "/make", logThere)), ...(await act(browser, "names from a file", "/admin", newNames)), ...(await act(browser, "To review, Answers", "/admin", typedAnswers)), ...(await act(browser, "suggesting several edits", `/e/${things[0]}`, severalEdits)), ...(await act(browser, "merging a list", "/l/theatre-nights", mergeShows)), ...(await act(browser, "adding an animal", "/l/birds?filter=logged", addBird)), ...(await act(browser, "adding a musical by name", "/l/musicals?filter=logged", addNamed("a musical", "The Village Show"))), ...(await act(browser, "adding a film by name", "/l/films?filter=logged", addNamed("a film", "Our Holiday Film"))), ...(await act(browser, "adding a car by name", "/l/cars?filter=logged", addCar)),
     ...(await lastVersions(browser, ["/l/stadiums", `/e/${things[0]}`, "/explore", "/u/sam", "/diary"]))];
   let opened = 0;
   for (const phone of [true, false]) {

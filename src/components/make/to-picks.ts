@@ -19,15 +19,15 @@ export async function visitsOf(part: Thing[]): Promise<(t: Thing, id?: string) =
 }
 
 /** Names that are no thing of ours yet, but a film, book or artist we know of: those go on the list as that. */
-export async function withKnown(picks: Pick[], sort: Sort | null): Promise<Pick[]> {
+export async function withKnown(picks: Pick[], sort: Sort | null, /** What the file of another app says: the year of each name. */ said?: Map<string, number>): Promise<Pick[]> {
   if (sort === "places") return picks;
-  const open = picks.filter((p) => !p.id && !p.which && !("place" in p && p.place) && !("address" in p && p.address)), years = open.flatMap((p) => (/^\d{4}$/.test(p.note ?? "") ? [[p.name, Number(p.note)]] : []));
+  const open = picks.filter((p) => !p.id && !p.which && !("place" in p && p.place) && !("address" in p && p.address)), years = said ? open.flatMap((p) => (said.has(p.name) ? [[p.name, said.get(p.name)!]] : [])) : open.flatMap((p) => (/^\d{4}$/.test(p.note ?? "") ? [[p.name, Number(p.note)]] : []));
   const got: Awaited<ReturnType<typeof takeKnown>> = open.length ? await takeKnown(open.map((p) => p.name), sort, Object.fromEntries(years)).catch((): Awaited<ReturnType<typeof takeKnown>> => ({})) : {}, known = new Map(Object.entries(got));
   return picks.map((p): Pick => { const k = open.includes(p) ? known.get(p.name) : undefined; return k ? { ...k, country: null, note: p.note, ...(p.visits && { visits: p.visits.map((v) => ({ ...v, entityId: k.id })) }) } : p; });
 }
 
 /** Looks the names up for a list of their own, at most 500 at a time, and hands each part over. Gives back what went wrong. */
-export async function inParts(things: Thing[], about: string, kind: string | null, say: (done: number) => void, give: (picks: Pick[]) => Promise<string | null>): Promise<string | null> {
+export async function inParts(things: Thing[], about: string, kind: string | null, say: (done: number) => void, give: (picks: Pick[]) => Promise<string | null>, years?: Map<string, number>): Promise<string | null> {
   for (let i = 0; i < things.length; i += MAX_NAMES) {
     say(i);
     const part = things.slice(i, i + MAX_NAMES);
@@ -39,7 +39,7 @@ export async function inParts(things: Thing[], about: string, kind: string | nul
       const all = visits(t, thing?.id), more = { note: t.note, ...(all.length && { visits: all }) };
       if (thing) return { ...thing, ...more };
       return { name: t.name, place: t.place as Place | undefined, address: t.address, ...more, ...(!sure && m && { which: true, options: candidates(m, fit) }) };
-    }), sort));
+    }), sort, years));
     if (error) return error;
   }
   return null;

@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { BEEN } from "@/lib/been";
 import { Floating } from "./floating";
+import { PrivacyLinks } from "@/components/privacy-links";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -18,6 +19,7 @@ export default function LoginPage() {
           <LoginForm hello={<Suspense fallback={<span className="invisible">Sign in</span>}><Hello /></Suspense>}
             foot={<p className="mt-1.5 flex min-h-11 items-center justify-center text-[15px] text-mut">New here?<Link href="/start" className="inline-flex min-h-11 items-center px-1.5 font-semibold text-acc">Get started</Link></p>} />
         </Suspense>
+        <p className="text-sm text-mut"><PrivacyLinks /></p>
       </div>
     </main>
   );

@@ -108,6 +108,18 @@ test("a file counts at once for who brings it, and for nobody else", options, as
   assert.equal((await logs(SAM)).length, 4);
 });
 
+test("a title that nobody knows waits until a second person has it", options, async () => {
+  await db.query("insert into catalogues (key, name, entity_type_id, size_class) values ('films', 'Films', 5, 'large'); insert into lists (name, slug, kind, is_official, catalogue_id, yours_first) values ('Films', 'films', 'manual', true, 5, true)");
+  const id = await free<number>("select id as x from lists where slug = 'films'");
+  await as(SAM); await bring(randomUUID(), id, [{ name: "Our Holiday", logs: [seen] }, { name: "Grandma's Attic", logs: [seen] }]);
+  assert.deepEqual(await names(), []);
+  await as(NOOR); await bring(randomUUID(), id, [{ name: "Our holiday", logs: [seen] }]);
+  assert.deepEqual((await names()).map((n) => [n.name.toLowerCase(), n.people]), [["our holiday", 2]]);
+  // A musical is looked at with the first person, as before.
+  await as(SAM); await bring(randomUUID(), MUSICALS, [{ name: "Waitress", logs: [seen] }]);
+  assert.deepEqual((await names()).map((n) => n.people).sort(), [1, 2]);
+});
+
 test("a log without a date gets that of the file and keeps the seat", options, async () => {
   await db.query("insert into logs (user_id, entity_id, status, rating, fields) values ($1, 2, 'logged', 6, '{\"stand\": \"Stalls\"}')", [SAM]);
   await as(SAM);

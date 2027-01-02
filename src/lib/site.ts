@@ -8,3 +8,6 @@ export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://pinpointlists.com";
 
 export const TAGLINE = "Log once, count everywhere.";
+
+/** Where people write to us. An inbox at Resend. */
+export const CONTACT = "hello@pinpointlists.com";

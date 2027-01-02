@@ -8,6 +8,7 @@ import { saveOpen } from "@/app/start-actions";
 import { AT_BOTTOM, BAR, OVER_TABS } from "@/components/open/bar";
 import { EmailBox, EmailCode, useEmailCode } from "@/components/open/email-code";
 import { Panel } from "@/components/panel";
+import { PrivacyLinks } from "@/components/privacy-links";
 import { Bar, Count } from "@/components/progress";
 import { FinishedPanel } from "@/components/finished";
 import { SuggestEdit } from "@/components/suggest-edit";
@@ -223,7 +224,7 @@ export function SavePanel({ ref: box, title, line, faces, next, kept = "Your tic
         {/* Inside another app they would be signed in there only, not in their own browser. */}
         {!app && <div className="mt-2.5"><EmailBox mail={mail} /></div>}
         {around && <Link href="/explore" className="mt-1.5 flex min-h-11 items-center justify-center text-sm font-medium text-mut underline decoration-cl underline-offset-4">Look around first</Link>}
-        <p className={`${around ? "" : "mt-3"} text-center text-sm text-mut`}>You choose what friends can see.</p>
+        <p className={`${around ? "" : "mt-3"} text-center text-sm text-mut`}>You choose what friends see. <PrivacyLinks /></p>
         {state === "failed" && <p role="alert" className="mt-3 text-center text-sm font-medium text-bad">Google sign-in didn’t start. Try again.</p>}
       </div>
     </Panel>

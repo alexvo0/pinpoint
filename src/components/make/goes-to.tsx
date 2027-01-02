@@ -9,7 +9,7 @@ import { Flag } from "@/components/flag";
 import { inParts, visitsOf, type Thing } from "@/components/make/to-picks";
 import { Sheet } from "@/components/profile/sheet";
 import { asCategory, category, categoryNames, type ListLook } from "@/lib/categories";
-import { goesTo, groupOf, isPick, kindOfNames, recognise, sortOut, type FileSays, type Near, type Option, type OurList } from "@/lib/import-goes";
+import { goesTo, groupOf, isPick, kindOfNames, recognise, sortOut, type FileSays, type Near, type Option, type OurList, type Told } from "@/lib/import-goes";
 import { plain } from "@/lib/list-words";
 import { NAME_KINDS } from "@/lib/name-files";
 import { guessDetails, guessLook, guessWord, MAX_NAMES, NO_PLACE, type NameMatch, type Pick, type Place } from "@/lib/own-lists";
@@ -27,22 +27,38 @@ export type Plan = { target: Target; sorted: Sorted | null };
 /** Without an answer a hundred films we know would go in as new, so then it says to try again. */
 const inFiles = async (names: string[], kinds: string[]) => { const got = await namesInFiles(names, kinds); if (!got) throw new Error("names"); return got; };
 /** What each name is on a list of these kinds, and how many of them stand on each of our lists. */
-async function sortFor(types: string[], found: Found, years: Map<string, number>): Promise<{ sorted: Sorted; ids: string[] }> {
-  const sorted = await sortNames(types, found, years, inFiles, namesCloseInFiles);
+async function sortFor(types: string[], found: Found, years: Map<string, number>, told: Map<string, Told> | null): Promise<{ sorted: Sorted; ids: string[] }> {
+  const sorted = await sortNames(types, found, years, inFiles, namesCloseInFiles, told);
   return { sorted, ids: [...sorted.sure.values()].filter((x) => !x.row).map((x) => x.id) };
 }
 
+/** Films or books out of the file of another app: what they are is known, so they go to our catalogue of them. */
+export async function planTitles(kind: string, names: string[], years: Map<string, number>, told: Map<string, Told>): Promise<Plan | { error: string }> {
+  try {
+    const found: Found = { rows: [], country: null }, types = groupOf(kind);
+    for (let i = 0; i < names.length; i += MAX_NAMES) {
+      const r = await matchNames(names.slice(i, i + MAX_NAMES), "");
+      if (!r.ok) return { error: r.error };
+      found.rows.push(...r.data.rows);
+    }
+    const { sorted, ids } = await sortFor(types, found, years, told), lists = await importLists(ids, types);
+    if (!lists.ok) return { error: lists.error };
+    const to = goesTo(lists.data, types, names.length);
+    return to ? { target: { to: "ours", ...to }, sorted } : { error: "We have no list for these yet." };
+  } catch { return { error: NO }; }
+}
+
 /** Looks the names of a file up as soon as it is picked, and says where they go. */
-export function useGoes(names: string[], says: FileSays, years: Map<string, number>, own: boolean, on: boolean, /** The list of ours they are on: everything goes there. */ here?: string) {
+export function useGoes(names: string[], says: FileSays, years: Map<string, number>, own: boolean, on: boolean, /** The list of ours they are on: everything goes there. */ here?: string, /** What the file of another app says of each name. */ told: Map<string, Told> | null = null) {
   const key = on ? names.join("\n") : "";
   const [got, setGot] = useState<{ key: string; found: Found | null; plan: Plan; first: Plan | null; error: string | null } | null>(null), [busy, setBusy] = useState(false);
-  const now = useRef({ says, years, own, here });
-  useEffect(() => { now.current = { says, years, own, here }; });
+  const now = useRef({ says, years, own, here, told });
+  useEffect(() => { now.current = { says, years, own, here, told }; });
   useEffect(() => {
     if (!key) return;
     let live = true;
     const t = setTimeout(async () => {
-      const all = key.split("\n"), { says: s, years: y, own: mine, here: at } = now.current, NEW: Plan = { target: { to: "new" }, sorted: null };
+      const all = key.split("\n"), { says: s, years: y, own: mine, here: at, told: t } = now.current, NEW: Plan = { target: { to: "new" }, sorted: null };
       const done = (g: Omit<NonNullable<typeof got>, "key">) => { if (live) setGot({ key, ...g }); };
       try {
         const found: Found = { rows: [], country: null };
@@ -55,7 +71,7 @@ export function useGoes(names: string[], says: FileSays, years: Map<string, numb
         // Most films are no thing of ours yet, so a few of the names are looked up among all titles we know.
         if (!types && live && !s.ranked && !s.names.some(isPick)) { const few = all.slice(0, 40); types = kindOfNames(few, await inFiles(few, [...NAME_KINDS])); }
         if (!types) return done({ found, plan: NEW, first: null, error: null });
-        const { sorted, ids } = await sortFor(types, found, y), lists = await importLists(ids, types), to = lists.ok ? goesTo(lists.data, types, all.length, at) : null;
+        const { sorted, ids } = await sortFor(types, found, y, t), lists = await importLists(ids, types), to = lists.ok ? goesTo(lists.data, types, all.length, at) : null;
         const plan: Plan | null = to && { target: { to: "ours", ...to }, sorted };
         done({ found, plan: plan && !mine ? plan : NEW, first: plan, error: null });
       } catch { done({ found: null, plan: NEW, first: null, error: NO }); }
@@ -71,7 +87,7 @@ export function useGoes(names: string[], says: FileSays, years: Map<string, numb
     if (!ready.found) return;
     setBusy(true);
     try {
-      const types = groupOf(target.list.type), { sorted, ids } = await sortFor(types, ready.found, years), lists = await importLists(ids, types);
+      const types = groupOf(target.list.type), { sorted, ids } = await sortFor(types, ready.found, years, told), lists = await importLists(ids, types);
       setGot({ ...ready, plan: { target: { ...target, list: (lists.ok && lists.data.find((l) => l.id === target.list.id)) || target.list }, sorted } });
     } catch { setGot({ ...ready, error: NO }); }
     setBusy(false);
@@ -234,10 +250,10 @@ export async function intoOurs(key: string, plan: Plan, things: Thing[], said: A
 }
 
 /** Onto a list they made, or a new one with the name of the file. Gives where it is. */
-export async function intoOwn(target: Target, things: Thing[], called: string, numbers: boolean, say: (done: number) => void): Promise<{ error: string } | { slug: string; /** Not all of them came along. */ short: boolean }> {
+export async function intoOwn(target: Target, things: Thing[], called: string, numbers: boolean, say: (done: number) => void, /** Films out of another app, with the year of each. */ of?: { kind: string; years: Map<string, number> }): Promise<{ error: string } | { id: string; slug: string; /** Not all of them came along. */ short: boolean }> {
   let made = target.to === "mine" ? { id: target.list.id, slug: target.list.slug } : null;
   const name = (target.to === "mine" ? target.list.name : called).slice(0, 120);
-  const error = await inParts(things, name, null, say, async (picks: Pick[]) => {
+  const error = await inParts(things, name, of?.kind ?? null, say, async (picks: Pick[]) => {
     const sent = picks.map((p) => ({ ...p, options: undefined }));
     if (made) { const r = await bringIn(made.id, sent).catch(() => ({ ok: false as const, error: NO })); return r.ok ? null : r.error; }
     const types = picks.flatMap((p) => p.type ?? []), most = types.toSorted((a, b) => types.filter((t) => t === b).length - types.filter((t) => t === a).length)[0];
@@ -249,7 +265,7 @@ export async function intoOwn(target: Target, things: Thing[], called: string, n
     if (!r.ok) return r.error;
     made = r.data;
     return null;
-  });
-  const at = made as { slug: string } | null;
-  return at ? { slug: at.slug, short: !!error } : { error: error ?? NO };
+  }, of?.years);
+  const at = made as { id: string; slug: string } | null;
+  return at ? { id: at.id, slug: at.slug, short: !!error } : { error: error ?? NO };
 }
