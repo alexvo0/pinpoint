@@ -6,7 +6,7 @@ import { Fragment } from "react";
 import { Compass, House, User } from "@phosphor-icons/react";
 import { useGoing } from "@/components/going";
 import { LogButton } from "@/components/log-host";
-import { ALONE } from "@/components/side";
+import { ALONE } from "@/lib/alone";
 
 const TABS = [
   { href: "/", label: "Home", Icon: House, match: (p: string) => p === "/" || p.startsWith("/l/") || p.startsWith("/e/") || p === "/notifications" },

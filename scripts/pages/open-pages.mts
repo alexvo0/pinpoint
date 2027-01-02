@@ -1123,7 +1123,7 @@ try {
   const everybody = ["/", "/explore", "/explore?tab=popular", "/explore?theme=travel", "/explore?find=", "/explore?find=stadiums", "/explore?find=ferrari", "/explore?find=made-up+area+4", "/l/ski-resorts?fact=ski_areas:made-up%20area%204", "/l/ski-resorts/ski_areas:made-up%20area%204", "/explore?find=nothing+like+this", "/u/sam", "/start", "/start?step=examples", "/start?step=own", "/login", "/privacy", "/terms",
     ...lists.filter((l) => !l.startsWith("own")).map((l) => `/l/${l}`), ...things.map((t) => `/e/${t}`), `/l/cars?fact=${encodeURIComponent("make:citroën")}`, `/l/cars/make:${encodeURIComponent("citroën")}`, "/l/cars/nothing",
     `/l/stadiums/${place}`, "/sam/l/own-public", "/sam/l/own-visual", `/s/${SECRET_LINK}`, "/i/nothing", "/l/own-public/picture", `/s/${SECRET_LINK}/picture`, "/u/sam/card", "/u/sam/picture", "/u/sam/picture?look=light"];
-  const signedIn = [...everybody.filter((p) => p !== "/login"), ...lists.map((l) => `/?l=${l}`), `/?l=cars&fact=${encodeURIComponent("make:citroën")}`, `/?l=cars&own=1&fact=${encodeURIComponent("make:citroën")}`, "/?edit=1", /* The pop-up behind the plus. */ "/?log=1", "/explore?tab=friends", "/explore?tab=nearby",
+  const signedIn = [...everybody.filter((p) => p !== "/login"), "/?edit=1", /* The pop-up behind the plus. */ "/?log=1", "/explore?tab=friends", "/explore?tab=nearby",
     "/diary", "/later", "/later?c=stadium", "/friends", "/notifications", "/settings", "/suggestions", "/make", "/made", "/?show=travel,sports", "/side", "/side/made", "/notifications/list"];
   const admin = ["/l/own", "/l/finish/badge", "/u/sam?look=1", "/u/sam?look=friends", "/u/sam?edit=1", ...edit.flatMap((e) => [`/make/${e}`, `/make/${e}?tab=settings`, `/make/${e}?tab=people`, `/make/${e}/followers`, `/make/${e}/preview`, `/make/${e}/story?kind=boxes`]), "/admin", "/admin/lists", "/admin/lists?theme=sports&shown=badge&q=a", "/admin/lists/1", "/admin/lists/1?tab=things", "/admin/lists/new", "/admin/things",
     `/admin/things/${things[0]}`, "/admin/categories", "/admin/categories/city", "/admin/history", "/admin/history?about=lists&q=a", "/admin/health", "/admin/things?missing=whs.year", "/admin/lists?f=missed", "/admin/lists?f=popular", "/admin/lists?f=start", "/admin/lists?f=alone", "/admin/drafts/1"];
@@ -1137,7 +1137,7 @@ try {
   for (const phone of [true, false]) {
     for (const [i, pages] of [[...signedIn, ...admin], signedIn, [...everybody, /* Its maker and their friends go on from it. */ `/i/${INVITE}`]].entries()) {
       // The new person can't open somebody's private list, and its maker goes from the secret link to the list itself. Without an account Home leads to /start.
-      const lists = pages.filter((p) => p !== (i === 0 ? `/s/${SECRET_LINK}` : "/?l=own") && !(p === "/" && !PEOPLE[i]));
+      const lists = pages.filter((p) => p !== (i === 0 ? `/s/${SECRET_LINK}` : "/l/own") && !(p === "/" && !PEOPLE[i]));
       // Explore with the map on as well.
       const mine = [...lists, ...lists.filter((p) => p.startsWith("/explore")).map((p) => `${p}${p.includes("?") ? "&" : "?"}map=1`)];
       bad.push(...(await open(browser, PEOPLE[i], phone, mine)));

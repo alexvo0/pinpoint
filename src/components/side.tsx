@@ -1,5 +1,6 @@
 "use client";
 
+import { ALONE } from "@/lib/alone";
 import { useEffect, useLayoutEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -14,8 +15,6 @@ import type { MadeCount } from "@/lib/made";
 import { NewsPanel } from "@/components/news-panel";
 
 export type SideMe = { name: string; username: string; photo: string | null };
-/** The page of a list somebody made, or an invitation, for who came through a link and has no account: nothing around it but the list. */
-export const ALONE = /^\/([^/]+\/l|s|i)\/[^/]+$/;
 
 const PAGES = [
   { href: "/", label: "Home", Icon: House, own: false }, { href: "/explore", label: "Explore", Icon: Compass, own: false }, { href: "/diary", label: "Diary", Icon: BookBookmark, own: true },
