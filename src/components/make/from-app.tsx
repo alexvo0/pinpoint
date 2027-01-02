@@ -103,7 +103,7 @@ export function FromApp({ app, tables, onDone, onClose }: { app: string; tables:
       const no = r.find((x) => !x.ok);
       showToast(no && !no.ok ? { title: "That didn\u2019t work", line: no.error } : { title: "All of it is taken back", ...(onto && { line: "Except on lists you had already" }) });
     };
-    showToast({ title: `${andThen([...(n ? [num(n)] : []), ...(more ? [more] : [])])} added`, ...(short && { line: "Some of your lists did not come along" }), stay: 12_000,
+    showToast({ title: `${andThen([...(n ? [go.length === 1 ? count(n, NOUN[go[0].kind]) : num(n)] : []), ...(more ? [more] : [])])} added`, ...(short && { line: "Some of your lists did not come along" }), stay: 12_000,
       action: { label: "Undo", run: () => void undo().catch(() => showToast({ title: "No connection", line: "Try again" })) } });
   };
   const names = go.map((p) => p.name), label = names.length ? `Add to ${andThen(names)}` : on("lists") ? `Add ${count(lists.length, ["list", "lists"])}` : "Add";
