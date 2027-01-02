@@ -8,7 +8,7 @@ import { isFinished } from "@/lib/total";
 /** One of your lists in the left column of a computer. */
 export type SideRow = { id: string; name: string; href: string; categoryKey: string | null; look: ListLook; done: number };
 
-/** Your lists as Home has them: by theme, what is finished at the end, and nothing that is off Home. */
+/** Your lists as Home has them: by theme, what is finished at the end, and nothing from Other lists. */
 export function sideRows(all: HomeList[], themes: HomeTheme[], layout: HomeLayout, counts: Counts): SideRow[] {
   const lists = all.filter((l) => l.onHome);
   const inThemes = themesAs(layout) === "none" ? lists : groupByTheme(lists, themes).flatMap((g) => lists.filter((l) => g.ids.includes(l.id)));

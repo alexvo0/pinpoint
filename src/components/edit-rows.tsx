@@ -1,6 +1,6 @@
 "use client";
 
-import { DotsSixVertical, Minus, Plus } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUp, DotsSixVertical, Minus, Plus } from "@phosphor-icons/react";
 import { CategoryTile } from "@/components/icon";
 import { shiftOf, useDrag } from "@/components/make/drag";
 import type { ListLook } from "@/lib/categories";
@@ -52,9 +52,9 @@ export function OffRows<L extends EditList>({ lists, place, onOn }: { lists: L[]
 }
 
 function Turn({ on, name, place, onClick }: { on: boolean; name: string; place: string; onClick: () => void }) {
-  const word = on ? `Take ${name} off ${place}` : `Put ${name} on ${place}`, Icon = on ? Minus : Plus;
+  const word = place === "Home" ? (on ? `Move ${name} to Other lists` : `Move ${name} up`) : on ? `Take ${name} off ${place}` : `Put ${name} on ${place}`, Icon = place === "Home" ? (on ? ArrowDown : ArrowUp) : on ? Minus : Plus;
   return (
-    <button type="button" aria-label={word} title={on ? `Take off ${place}` : `Put on ${place}`} onClick={onClick} className="flex min-h-[62px] w-12 shrink-0 items-center justify-center">
+    <button type="button" aria-label={word} title={word} onClick={onClick} className="flex min-h-[62px] w-12 shrink-0 items-center justify-center">
       <span className={`inline-flex size-6 items-center justify-center rounded-full ${on ? "bg-off text-ink" : "bg-[var(--b2)] text-white"}`}><Icon size={13} weight="bold" aria-hidden /></span>
     </button>
   );

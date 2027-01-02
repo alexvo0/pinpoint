@@ -19,7 +19,7 @@ export type Tracks = { ways: string[]; way: Way | null } | null;
 export const failed = () => showToast({ title: "That didn\u2019t work", line: "Try again in a moment" });
 
 /**
- * Follow a list. Once you do, the button opens a small menu: keep the list off Home, show a total or only your number, or stop following it.
+ * Follow a list. Once you do, the button opens a small menu: keep the list under Other lists, show a total or only your number, or stop following it.
  * `asks`: following may ask something first (which part, or what they track), so the button waits for the answer.
  * `leaves`: you cannot find this list again once you stop following it, so that takes a second tap.
  */
@@ -69,13 +69,13 @@ export function FollowPartButton({ listId, name, part, called, followed, whole, 
     if (position !== null || ("stopped" in r && r.stopped)) return;
     const undo = { label: "Undo", run: () => follow(true, r.position ?? -1, r.way) };
     if (yes) showToast(onHome || !followed ? { title: `${called} is on Home`, ...(whole ? { line: `Below ${name}` } : {}), ...(path === "/" ? {} : { action: { label: "See it", run: () => router.push("/") } }) } : { title: `You follow ${called}` });
-    else showToast({ title: whole ? `${called} is off Home` : `You don\u2019t follow ${called} any more`, line: whole ? `You still follow ${name}` : "What you ticked stays", action: undo });
+    else showToast({ title: whole ? `${called} is hidden on Home` : `You don\u2019t follow ${called} any more`, line: whole ? `You still follow ${name}` : "What you ticked stays", action: undo });
   });
   return (
     <FollowMenu on={on} pending={pending} label={called} onFollow={() => follow(true)}>
       <TracksWhat listId={listId} tracks={tracks} />
       {!whole && <><OnHome listId={listId} now={onHome} /><ShowTotal listId={listId} {...total} /><OthersSee listId={listId} hidden={hidden} /></>}
-      <Choice ends onSelect={() => follow(false)}>{whole ? "Take it off Home" : "Stop following"}</Choice>
+      <Choice ends onSelect={() => follow(false)}>{whole ? "Hide it on Home" : "Stop following"}</Choice>
     </FollowMenu>
   );
 }
@@ -140,7 +140,7 @@ function OnHome({ listId, now, plain }: { listId: string; now: boolean; plain?: 
     const r = await setListOnHome(listId, yes);
     if (!r.ok) failed();
   });
-  return <li role="none"><button type="button" role={plain ? "switch" : "menuitemcheckbox"} tabIndex={plain ? 0 : -1} aria-checked={home} onClick={() => show(!home)} className={ITEM}>Show on Home<Switch on={home} /></button></li>;
+  return <li role="none"><button type="button" role={plain ? "switch" : "menuitemcheckbox"} tabIndex={plain ? 0 : -1} aria-checked={!home} onClick={() => show(!home)} className={ITEM}>In Other lists<Switch on={!home} /></button></li>;
 }
 /** You hid the list from everybody else. Null: others never see it anyway, so there is nothing to choose. */
 export type Hidden = boolean | null;
