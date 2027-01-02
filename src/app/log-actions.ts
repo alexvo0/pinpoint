@@ -10,6 +10,7 @@ import { nameRow, namesNotOurs } from "@/lib/known-names";
 import { spelled } from "@/lib/short-names";
 import { setOf, type NameSet } from "@/lib/name-files";
 import { getNearSpot, spotOf } from "@/lib/nearby";
+import { firstTry, otherHouse } from "@/lib/address";
 import { branchOut, chainIn, wordsFor } from "@/lib/missing-words";
 import type { Place } from "@/lib/own-lists";
 import { readFields, shared, sharedFields, type FieldBase } from "@/lib/shared";
@@ -71,10 +72,19 @@ export async function logThings(q: string, at: { lat: number; lng: number } | nu
   const phone = !city && at && [at.lat, at.lng].every((v) => typeof v === "number" && Number.isFinite(v)) && Math.abs(at.lat) <= 90 && Math.abs(at.lng) <= 180 ? at : null;
   const guess = phone || city ? null : await getNearSpot().catch(() => null);
   const spot = phone ?? chosen ?? guess, supabase = await createClient();
-  const { data, error } = await supabase.rpc("my_log_things", { p_q: spelled(q.trim()).slice(0, 80) || null, p_lat: spot?.lat ?? null, p_lng: spot?.lng ?? null });
+  const typed = q.trim().slice(0, 160), ask = (q: string) => supabase.rpc("my_log_things", { p_q: q || null, p_lat: spot?.lat ?? null, p_lng: spot?.lng ?? null });
+  const first = await ask(spelled(typed)), { error } = first;
+  let { data } = first;
   if (error || !data) return null;
   type Row = Omit<LogThing, "closed" | "fields"> & { street: string | null; closed: unknown; reopens: unknown; kind: number; asks: Switches | null; uses: string[] | null };
-  const d = data as { here: Row | null; mine: Row[]; others: Row[]; lists: (Omit<LogThings["lists"][number], "look"> & ListLook)[]; close: boolean };
+  type Got = { here: Row | null; mine: Row[]; others: Row[]; lists: (Omit<LogThings["lists"][number], "look"> & ListLook)[]; close: boolean };
+  // Nothing with all these words: perhaps an address as a map gives it, which ours writes shorter.
+  const names = (x: Got) => [...x.mine, ...x.others];
+  if (typed && ((data as Got).close || !names(data as Got).length)) data = (await firstTry(typed, async (x) => {
+    const got = (await ask(x)).data as Got | null, right = (r: Row) => !otherHouse(x, r.name);
+    return got && !got.close && names(got).some(right) ? { ...got, mine: got.mine.filter(right), others: got.others.filter(right) } : null;
+  }))?.got ?? data;
+  const d = data as Got;
   // In the middle of a city nobody stands anywhere: that spot is only a guess.
   const here = phone ? d.here : null;
   const [fields, own] = await Promise.all([
@@ -96,7 +106,7 @@ export async function logInList(list: Pick<LogList, "id" | "name" | "part" | "wa
   if (!list || !idOk(list.id) || (list.part !== null && !idOk(list.part)) || (list.way !== null && !isWay(list.way)) || typeof q !== "string") return null;
   const supabase = await createClient();
   const [got, { data: types }, { data: asks }] = await Promise.all([
-    getRowsToAdd(list.id, wordsFor(typeof list.type === "string" && typeof list.name === "string" ? chainIn(list.type, list.name) : null, q.slice(0, 80)), null, list.part).catch(() => null),
+    getRowsToAdd(list.id, wordsFor(typeof list.type === "string" && typeof list.name === "string" ? chainIn(list.type, list.name) : null, q.slice(0, 160)), null, list.part).catch(() => null),
     supabase.from("entity_types").select("id,key,repeatable"),
     supabase.from("list_log_fields").select("field_key,placement,position,label_override,options_override").eq("list_id", Number(list.id)),
   ]);

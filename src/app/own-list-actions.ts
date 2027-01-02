@@ -3,6 +3,7 @@
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { getIdeaList, getUser } from "@/lib/data";
+import { firstTry, otherHouse } from "@/lib/address";
 import { branchOut } from "@/lib/missing-words";
 import { cityNamed, knownPlaces, placeCities, placesNamed } from "@/lib/known-places";
 import { plain } from "@/lib/list-words";
@@ -311,7 +312,11 @@ export async function findThings(q: string, /** The list it is for, and what is 
   const term = String(q).trim().slice(0, 80);
   if (term.length < 2) return { ok: true, data: [] };
   const [hits, own, city] = await Promise.all([
-    call<Found[]>("search_things", { p_q: term, p_limit: 24 }, false),
+    call<Found[]>("search_things", { p_q: term, p_limit: 24 }, false).then(async (r) => {
+      if (!r.ok || r.data.length) return r;
+      const again = await firstTry(term, async (q) => { const next = await call<Found[]>("search_things", { p_q: q, p_limit: 24 }, false), hits = next.ok ? next.data.filter((h) => !otherHouse(q, h.name)) : []; return hits.length ? { ok: true as const, data: hits } : null; });
+      return again?.got ?? r;
+    }),
     call<NameMatch[]>("my_match", { p_names: [term] }, false),
     list ? cityNamed(String(list).slice(0, 120)).catch(() => null) : null,
   ]);

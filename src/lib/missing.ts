@@ -1,4 +1,5 @@
 import "server-only";
+import { firstTry, otherHouse } from "@/lib/address";
 import { askedOfFestival, askedOn, type Asked } from "@/lib/answers";
 import { sharedAnswers } from "@/lib/shared";
 import { knownPlaces } from "@/lib/known-places";
@@ -104,7 +105,10 @@ export async function missingFor(list: string, q: string): Promise<{ missing: Mi
   if (!of || !kind || !claims?.claims?.sub) return null;
   const every = askedOn(await sharedAnswers().catch(() => ({})), kind, of.under), asks = kind === "festival" ? askedOfFestival(every, of.slug) : every;
   if (of.named) return { asks, missing: kind === "animal" ? await speciesFor(db, list, q).catch(() => []) : [], named: true, around: null };
-  const near = await getNearSpot().catch(() => null), all = await found(of, q, near).catch(() => []);
+  const near = await getNearSpot().catch(() => null), look = (words: string) => found(of, words, near).catch(() => []);
+  let all = await look(q);
+  // Our own files of a chain know its streets, as short as the list does: an address as a map gives it has more words.
+  if (!all.length && of.chain) all = (await firstTry(q, async (x) => { const got = (await look(x)).filter((m) => !otherHouse(x, m.name)); return got.length ? got : null; }))?.got ?? [];
   // The list may have it by now, from somebody or from a later import.
   // One question for all of them: this goes with every search.
   const { data, error } = all.length ? await db.rpc("list_has_close", { p_list: Number(list), p_lats: all.map((m) => m.place!.lat), p_lngs: all.map((m) => m.place!.lng), p_metres: sameWithin(kind) }) : { data: [], error: null };

@@ -60,20 +60,16 @@ function finder(v: View, typed: string, /** Of a very long list one or two lette
     const place = at.size ? byTrail((t) => t.up.some((i) => at.has(i))) : () => false;
     return (r: ShelfRow) => place(r) || (r.town !== null && (r.town.startsWith(word) || also.has(r.town)));
   };
+  const inStreet = (parts: string[]) => new Set(streetsOf(v.shelf).filter((x) => parts.every((w) => x.whole.includes(w))).map((x) => x.r));
   const [longest] = [...all].sort((a, b) => b.length - a.length), whole = named(all);
   const tests = [long && q.length > 1 && longest.length < 3 ? (r: ShelfRow) => whole(r) && (r.key.startsWith(longest) || r.key.includes(` ${longest}`)) : whole, under(q)];
   if (all.length <= 8) {
     tests.push(town(q));
-    if (all.some((w) => w.length > 2)) tests.push((r) => {
-      const { address, brand } = r.attributes;
-      if (typeof address !== "string" || brand !== undefined) return false;
-      const whole = plain(`${r.name} ${r.attributes.city ?? r.attributes.town ?? ""} ${address}`);
-      return all.every((w) => whole.includes(w));
-    });
+    if (all.some((w) => w.length > 2)) { const at = inStreet(all); if (at.size) tests.push((r) => at.has(r)); }
     for (let k = 1; k < all.length; k++) for (const [place, rest] of [[all.slice(0, k), all.slice(k)], [all.slice(k), all.slice(0, k)]]) {
       const name = place.join(" ");
       if (name.length < 3) continue;
-      const here = under(name), there = town(name), fits = named(rest);
+      const here = under(name), there = town(name), byName = named(rest), street = inStreet(rest), fits = (r: ShelfRow) => byName(r) || street.has(r);
       tests.push((r) => fits(r) && (here(r) || there(r)));
     }
   }
@@ -228,6 +224,24 @@ export function facts(v: View, a: Json, got: Asked): Json {
   }) };
 }
 
+/** What is known by another name than its street, with that street: the others have it in their name. Worked out once. */
+const streets = new WeakMap<Shelf, { r: ShelfRow; at: string; whole: string }[]>();
+function streetsOf(shelf: Shelf) {
+  let x = streets.get(shelf);
+  if (!x) streets.set(shelf, x = shelf.rows.flatMap((r) => {
+    const { address, brand } = r.attributes;
+    if (typeof address !== "string" || (brand !== undefined && r.name.includes(address))) return [];
+    const at = shelf.plain(address);
+    return [{ r, at, whole: `${r.key} ${r.town ?? ""} ${at}` }];
+  }));
+  return x;
+}
+/** address_hits(): with the number of the house and a word of the street. */
+function byStreet(v: View, q: string): Set<ShelfRow> {
+  const all = words(q), numbers = all.filter((w) => /^\d+$/.test(w)).map((n) => new RegExp(`(?<!\\d)${n}(?!\\d)`)), names = all.filter((w) => /^\p{L}{3,}$/u.test(w));
+  if (!numbers.length || !names.length || all.length > 8) return new Set();
+  return new Set(streetsOf(v.shelf).filter((x) => all.every((w) => x.whole.includes(w)) && numbers.every((n) => n.test(x.at)) && names.some((w) => x.at.includes(w))).map((x) => x.r));
+}
 /** What a search by name through everything finds in the files, as search_candidates() does. */
 function named(v: View, typed: string): { r: ShelfRow; score: number; prefix: boolean }[] {
   const q = v.shelf.plain(typed.trim()), all = words(q).sort((a, b) => b.length - a.length);
@@ -245,8 +259,9 @@ function named(v: View, typed: string): { r: ShelfRow; score: number; prefix: bo
     }
     return wordsAlike(of, threes(key));
   };
+  const street = byStreet(v, q);
   for (const r of v.shelf.rows) {
-    if (!all.every((w) => r.key.includes(w)) || (!long && !r.key.startsWith(all[0]) && !r.key.includes(` ${all[0]}`)) || !on(r)) continue;
+    if (!street.has(r) && (!all.every((w) => r.key.includes(w)) || (!long && !r.key.startsWith(all[0]) && !r.key.includes(` ${all[0]}`))) || !on(r)) continue;
     out.push({ r, prefix: r.key.startsWith(q), score: likeness(r.key) });
   }
   return out;
