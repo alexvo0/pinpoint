@@ -31,7 +31,7 @@ const CREDITS: { what: string; who: string; url: string; licence: string }[] = [
 /** Settings: rows in groups, all at once. Photos credit their maker when opened large. */
 export default function SettingsPage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-5 desk:px-6">
+    <main className="on-sheet mx-auto max-w-2xl px-4 pt-5 desk:px-6">
       <Suspense fallback={<><Top back="/me" /><Waiting /></>}><Everything /></Suspense>
     </main>
   );

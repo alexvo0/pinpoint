@@ -6,7 +6,7 @@ import { CONTACT } from "@/lib/site";
 /** The privacy and terms pages: the short lines first, the rest folded (Alex, 28 Dec 2026). */
 export function PlainPage({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-5 desk:px-6">
+    <main className="on-sheet mx-auto max-w-2xl px-4 pt-5 desk:px-6">
       <div className="flex min-h-11 items-center gap-3"><BackButton /><h1 className="page-title min-w-0 flex-1">{title}</h1></div>
       {children}
     </main>

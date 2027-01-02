@@ -137,7 +137,7 @@ export function ExploreShell({ q, category, base, lists, words, rules, themes, m
 
   return (
     <>
-      <div className={`${open ? "max-desk:sr-only" : ""} flex items-center justify-between gap-3 desk:float-left desk:min-h-12`}>
+      <div className={`${open ? "max-desk:sr-only" : ""} flex items-center justify-between gap-3 desk:float-left desk:min-h-11`}>
         <h1 className="page-title">Explore</h1>
         <Link href="/make" aria-label="New list" title="New list" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-edge bg-pill desk:hidden"><NewListIcon size={23} /></Link>
       </div>

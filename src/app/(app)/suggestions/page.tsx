@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Your suggestions" };
 
 export default function SuggestionsPage() {
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-5 desk:px-6">
+    <main className="on-sheet mx-auto max-w-2xl px-4 pt-5 desk:px-6">
       <PageTop title="Your suggestions" back="/settings" label="Back to Settings" />
       <Suspense fallback={<LoadingRows rows={3} className="mt-4" />}><Mine /></Suspense>
     </main>

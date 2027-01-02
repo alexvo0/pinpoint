@@ -183,6 +183,11 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   [data-side] ~ [data-sheet], [data-ahead] [data-sheet] { --card: var(--fill); --bg: var(--main); background: var(--main); }
   [data-side] ~ [data-sheet] { margin: 10px 10px 10px 0; border-radius: 24px; min-height: calc(100dvh - 20px); }
   [data-sheet] :is([role="menu"], input, textarea, select) { --card: var(--c0); }
+  /* The title of every page stands on one spot: as far from the left and the top of the sheet, whatever is below it (Alex, 2 Jan 2027). */
+  [data-side] ~ [data-sheet] .on-sheet, [data-ahead] .on-sheet { margin-inline: 0; padding: 28px 32px 0; max-width: 900px; }
+  [data-side] ~ [data-sheet] .on-sheet-wide, [data-ahead] .on-sheet-wide { max-width: 1480px; }
+  /* A list without a map, inside a page with an edge of its own. */
+  [data-side] ~ [data-sheet] .on-list { margin: -24px 0 0 -24px; padding: 25px 32px 0; max-width: 900px; }
   /* Rows that stand on the sheet itself, without a card. */
   [data-side] ~ [data-sheet] .loose, [data-ahead] .loose { --card: var(--main); --bg: var(--fill); }
   /* A row of a list: its box at the left, the small pencil only while somebody points at it, because a tap on the row opens it. */
@@ -194,7 +199,7 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   li[data-unfolded] { border-radius: 0 0 18px 18px; }
 }
 
-@media (min-width: 1240px) { body:has([data-side]) { --left: 248px; } }
+@media (min-width: 1240px) { body:has([data-side]) { --left: 248px; } [data-side] ~ [data-sheet] .on-sheet, [data-ahead] .on-sheet, [data-side] ~ [data-sheet] .on-list { padding-inline: 40px; } }
 @media (min-width: 1700px) { body:has([data-side]) { --left: 276px; } }
 
 @media (prefers-reduced-motion: reduce) {

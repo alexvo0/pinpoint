@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Made by you" };
 /** What you look after: every list you made, who sees it, and what there is to do (Alex, 2 Jan 2027). Your own counts stand on Home. */
 export default function MadePage() {
   return (
-    <main className="mx-auto max-w-[1240px] px-4 pt-5 desk:px-9 desk:pt-8">
+    <main className="on-sheet on-sheet-wide mx-auto max-w-[1240px] px-4 pt-5 desk:px-9 desk:pt-8">
       <div className="flex items-center justify-between gap-3">
         <BackButton />
         <h1 className="page-title min-w-0 flex-1">Made by you</h1>

@@ -350,12 +350,12 @@ export function MapExplorer({ listId, part, fact, rev, shapes, bounds, all, labe
               </button>
             </div>
           )}
-          <div className={`absolute right-2.5 ${big ? "bottom-[max(28px,env(safe-area-inset-bottom))]" : "bottom-2.5 max-desk:hidden"} ${GROUP}`}>
+          <div className={`absolute right-2.5 ${big ? "bottom-[max(28px,env(safe-area-inset-bottom))]" : "bottom-2.5 max-desk:hidden desk:[[data-split]_&]:bottom-6"} ${GROUP}`}>
             <button type="button" className={`${BUTTON} border-b border-line`} onClick={() => engine.current?.zoom(1)} aria-label="Zoom in"><Plus size={20} aria-hidden /></button>
             <button type="button" className={BUTTON} onClick={() => engine.current?.zoom(-1)} aria-label="Zoom out"><Minus size={20} aria-hidden /></button>
           </div>
           {tiles && (
-            <p className="absolute bottom-0 left-0 rounded-tr-lg bg-card/80 px-2 py-0.5 text-[10px] text-mut">
+            <p className="absolute bottom-0 left-0 desk:[[data-split]_&]:bottom-2.5 rounded-tr-lg bg-card/80 px-2 py-0.5 text-[10px] text-mut">
               <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>{" "}
               <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a>{" "}
               <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>

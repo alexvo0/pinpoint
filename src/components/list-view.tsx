@@ -65,8 +65,8 @@ async function KnownNow({ id, name }: { id: string; name: string }) {
 /** With fewer of your own than this on a catalogue, a few close by stand below them. */
 const FEW_OF_YOURS = 5;
 /** On a computer the list stands at the left, on a little of its own colour, and its map fills the right side from top to bottom (Alex, 2 Jan 2027). */
-const SPLIT = "desk:-mx-6 desk:-mb-10 desk:-mt-6 desk:min-h-[calc(100dvh-20px)] desk:rounded-l-[24px] desk:bg-[linear-gradient(180deg,color-mix(in_srgb,var(--wash)_62%,transparent),transparent_230px)] desk:bg-[length:min(46%,760px)_230px] desk:bg-no-repeat", LEFT = "desk:px-8 wider:px-10";
-const MAP_BOX = "aspect-[2/1] desk:aspect-auto desk:h-[calc(100dvh-44px)]";
+const SPLIT = "desk:-mx-6 desk:-mb-10 desk:-mt-6 desk:min-h-[calc(100dvh-20px)] desk:rounded-l-[24px] desk:bg-[linear-gradient(180deg,color-mix(in_srgb,var(--wash)_62%,transparent),transparent_230px)] desk:bg-[length:min(46%,760px)_230px] desk:bg-no-repeat desk:overflow-clip desk:rounded-r-[24px]", LEFT = "desk:px-8 wide:px-10";
+const MAP_BOX = "aspect-[2/1] desk:aspect-auto desk:h-dvh desk:rounded-none desk:border-0";
 
 async function MapOf({ list, name }: { list: List; name: string }) {
   const map = list.map ?? await list.soon.map;
@@ -85,7 +85,7 @@ export function ListView({ list, ours = null }: { list: List; /** Its boxes tick
     : list.filter === "through" ? "Nothing here is ticked through another log"
     : list.filter === "later" ? "Nothing saved for later on this list"
     : list.filter === "notyet" ? "You have them all" : "This list is empty for now";
-  const forRows: RowList = { id: list.id, slug: list.slug, categoryKey: list.categoryKey, ranked: list.ranked, wide: list.total > 99, byYear: list.sort === "newest" || list.sort === "oldest", few: list.cut ? FEW : null, same: list.same, way: list.way, saw: list.saw, sport: list.sport, photos: list.photos, guide: list.guide, word: list.word, which: list.which.length ? list.which : undefined, pull: list.signedIn, later: list.signedIn && !ours, opens: list.signedIn && !ours && !list.guide };
+  const forRows: RowList = { id: list.id, slug: list.slug, categoryKey: list.categoryKey, ranked: list.ranked, wide: list.total > 99, byYear: list.sort === "newest" || list.sort === "oldest", few: list.cut ? Math.max(FEW, list.rows.findLastIndex((r) => r.done) + 1) : null, same: list.same, way: list.way, saw: list.saw, sport: list.sport, photos: list.photos, guide: list.guide, word: list.word, which: list.which.length ? list.which : undefined, pull: list.signedIn, later: list.signedIn && !ours, opens: list.signedIn && !ours && !list.guide };
   // A catalogue that shows what you logged: your list, that you add to.
   const mineOnly = list.yoursFirst && list.filter === "logged" && !list.q;
   if (mineOnly) forRows.own = true;
@@ -113,8 +113,8 @@ export function ListView({ list, ours = null }: { list: List; /** Its boxes tick
   const place = part ? listHref(list.slug, part.part) : list.path;
   const page = (
     <div data-split={two || undefined} style={two ? { "--wash": hueVars(listLook(list.categoryKey, list.look).hue).tint } as CSSProperties : undefined}
-      className={two ? `${SPLIT} desk:grid desk:grid-cols-[minmax(400px,46%)_minmax(0,1fr)] desk:grid-rows-[auto_1fr] wider:grid-cols-[760px_minmax(0,1fr)]` : "mx-auto max-w-3xl"}>
-    <div className={two ? `desk:col-start-1 desk:row-start-1 desk:pt-7 ${LEFT}` : ""}>
+      className={two ? `${SPLIT} desk:grid desk:grid-cols-[minmax(400px,46%)_minmax(0,1fr)] desk:grid-rows-[auto_1fr] wider:grid-cols-[760px_minmax(0,1fr)]` : "on-list mx-auto max-w-3xl"}>
+    <div className={two ? `desk:col-start-1 desk:row-start-1 desk:pt-[25px] ${LEFT}` : ""}>
       <Suspense><ListArrival /></Suspense>
       {list.signedIn && !ours && !list.failed && (
         <NoteOpened list={{ href: place, name: open.name, categoryKey: list.categoryKey, look: list.look, line: open.done ? doneText(open, list.rule, countWord(list.categoryKey, list.word)) : sizeText({ ...open, categoryKey: list.categoryKey, under: list.sport, word: list.word, catalogue: part ? part.large : list.catalogue }) ?? "", follow: list.followed || list.mine || list.left ? null : { list: list.id, part: part?.part?.id ?? null } }} />
@@ -168,8 +168,8 @@ export function ListView({ list, ours = null }: { list: List; /** Its boxes tick
     </div>
     {/* One map: under the title on a phone, the right column on a computer. */}
     {mapped && (
-      <div className={`mt-2.5 ${two ? "desk:col-start-2 desk:row-span-2 desk:row-start-1 desk:mt-0 desk:py-3 desk:pr-3" : ""}`}>
-        <div className={two ? "desk:sticky desk:top-[22px]" : ""}>
+      <div className={`mt-2.5 ${two ? "desk:col-start-2 desk:row-span-2 desk:row-start-1 desk:mt-0" : ""}`}>
+        <div className={two ? "desk:sticky desk:top-0" : ""}>
           {/* The rows never wait for the map: it comes in where it will stand. */}
           <Suspense fallback={<LastPage piece="map"><div aria-hidden className={`rounded-map border border-edge bg-[var(--sea)] ${MAP_BOX}`} /></LastPage>}><Piece name="map"><MapOf list={list} name={name} /></Piece></Suspense>
         </div>

@@ -268,6 +268,8 @@ const LONG = 30;
 export const FEW_LEFT = 3;
 /** Names shown before "Show all": 8 on a phone, 16 on a computer (the extra 8 are hidden by CSS below 1000 px). */
 export const FEW = 8, FEW_DESK = 16;
+/** What you ticked shows at once, up to so many. */
+const TICKED = 200;
 /** Rows per page once "Show all" is on. */
 const PAGE = 500;
 /** From here on the first names come from my_long_list_page(), which doesn't read the whole list. */
@@ -506,10 +508,10 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   // Nearest first: until the phone says where it is, the middle of the city somebody seems to be in will do.
   const measurable = base.placed && catKey !== "country" && catKey !== "continent";
   const spot = measurable && (opts.sort || l.default_order) === "near" ? await getNearSpot().catch(() => null) : null;
-  const page = async (sort: ListSort, limit: number, whole = false) => {
+  const page = async (sort: ListSort, limit: number, whole = false, from = opts.from ?? 0) => {
     const args = {
       p_list_id: l.id, p_part: partId, p_filter: whole ? "all" : filter, p_sort: sort, p_q: whole ? null : q || null,
-      p_limit: limit, p_offset: whole ? 0 : opts.from ?? 0, ...byFact,
+      p_limit: limit, p_offset: whole ? 0 : from, ...byFact,
       ...(sort === "near" && spot ? { p_lat: spot.lat, p_lng: spot.lng } : {}),
     };
     const keep = !args.p_q && sort !== "near";
@@ -597,7 +599,14 @@ export async function getList(slug: string, opts: ListOpts = {}) {
   }
   const rowsIn = pg.rows.slice(0, limit);
   const { total, done, matched } = pg;
-  const cut = limit === FEW_DESK && matched > FEW_DESK + 2;
+  // What you ticked comes first in this order, and all of it shows at once (Alex, 2 Jan 2027). Only who ticked more than the first rows waits for the others.
+  const yours = limit === FEW_DESK && sort === "logged" && !!user && rowsIn.length === FEW_DESK && rowsIn.every((r) => r.done) ? Math.min(done, TICKED) : 0;
+  if (yours > FEW_DESK) {
+    const had = new Set(rowsIn.map((r) => r.id)), rest = await page(sort, yours - FEW_DESK, false, FEW_DESK);
+    failed = false;
+    rowsIn.push(...rest.rows.filter((r) => r.done && !had.has(r.id)));
+  }
+  const shows = rowsIn.length, cut = limit === FEW_DESK && matched > shows + 2;
   const more = !cut && matched > (opts.from ?? 0) + rowsIn.length ? (opts.from ?? 0) + rowsIn.length : null;
 
   const [followedRes, explainedRes, ownerRes, sharedRes, countRes, joinedRes, linksRes, ideasRes, photoRes, whichRes, hadRes] = await aboutYou;

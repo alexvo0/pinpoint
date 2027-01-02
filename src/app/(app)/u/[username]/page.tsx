@@ -106,7 +106,7 @@ async function AsOthers({ username, as }: { username: string; as: "everyone" | "
 }
 
 /** What stands on the sheet of a computer: never wider than reads well. */
-const IN = "desk:mx-auto desk:w-full desk:max-w-[1320px] desk:px-8 wide:px-10";
+const IN = "desk:w-full desk:max-w-[1400px] desk:px-8 wide:px-10";
 
 /** Your name, and everything below it: on a phone in the order somebody chose. On a computer a soft band with the name, the pins in one row, and the diary in a card beside the rest (Alex, 2 Jan 2027). */
 function Columns({ top, below, parts, order }: { top: ReactNode; /** Right below the name. */ below?: ReactNode; parts: Partial<Record<Part, ReactNode>>; order: Part[] }) {

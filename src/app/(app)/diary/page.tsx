@@ -20,7 +20,7 @@ const PAGE = 100, MOST = 1000;
 
 export default function DiaryPage({ searchParams }: PageProps<"/diary">) {
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-5 desk:px-6">
+    <main className="on-sheet mx-auto max-w-2xl px-4 pt-5 desk:px-6">
       <PageTop inMenu title="Diary" back="/me" label="Back to your profile" />
       <Suspense fallback={<LastPage><LoadingRows className="mt-4" /></LastPage>}>
         <KeptPage><DiaryContent searchParams={searchParams} /></KeptPage>

@@ -19,7 +19,7 @@ type Props = PageProps<"/u/[username]/l/[slug]">;
 
 export default function ComparePage(props: Props) {
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-5 desk:px-6">
+    <main className="on-sheet mx-auto max-w-2xl px-4 pt-5 desk:px-6">
       <Suspense fallback={<LoadingRows />}>
         <Compare {...props} />
       </Suspense>

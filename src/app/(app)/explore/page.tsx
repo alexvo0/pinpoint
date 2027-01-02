@@ -36,7 +36,7 @@ const chip = (on: boolean) => `tap-tall inline-flex min-h-10 items-center whites
 
 export default function Explore({ searchParams }: PageProps<"/explore">) {
   return (
-    <main className="mx-auto max-w-[1180px] px-4 pt-6 desk:px-9 desk:pt-7 desk:has-[[data-map]]:max-w-none">
+    <main className="on-sheet on-sheet-wide mx-auto max-w-[1180px] px-4 pt-6 desk:px-9 desk:pt-7 desk:has-[[data-map]]:max-w-none">
       <Suspense fallback={(
         <LastPage>
           <h1 className="page-title flex min-h-11 items-center">Explore</h1>

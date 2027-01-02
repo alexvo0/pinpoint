@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "How it’s doing" };
 
 export default function FollowersPage({ params }: PageProps<"/make/[id]/followers">) {
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-5 desk:px-6">
+    <main className="on-sheet mx-auto max-w-2xl px-4 pt-5 desk:px-6">
       <Suspense fallback={<LoadingRows />}><Stats params={params} /></Suspense>
     </main>
   );

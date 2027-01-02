@@ -20,7 +20,7 @@ import { KeptPage, LastPage, Piece } from "@/components/last-page";
 import { partQuery } from "@/lib/list-parts";
 
 /** A computer has your lists in the middle and a soft column beside them: your map and your diary. */
-const SPLIT = "desk:-mb-10 desk:flex desk:min-h-[calc(100dvh-20px)]", MIDDLE = "desk:min-w-0 desk:flex-1 desk:px-9 desk:pb-10 desk:pt-7 wider:px-14", LISTS = "loose desk:mx-auto desk:max-w-[760px]";
+const SPLIT = "desk:-mb-10 desk:flex desk:min-h-[calc(100dvh-20px)]", MIDDLE = "desk:min-w-0 desk:flex-1 desk:px-8 desk:pb-10 desk:pt-7 wide:px-10", LISTS = "loose desk:max-w-[760px]";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (

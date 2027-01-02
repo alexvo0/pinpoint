@@ -53,7 +53,7 @@ async function Soon({ params }: { params: PageProps<"/e/[id]/[[...slug]]">["para
 }
 
 /** What stands below the coloured top on a computer, and the words in it: never wider than reads well. */
-const IN = "desk:mx-auto desk:max-w-[1240px] desk:px-8 wide:px-10";
+const IN = "desk:max-w-[1400px] desk:px-8 wide:px-10";
 
 /** The top of the page: what it is, where, and its photo. On a computer it runs along the whole sheet, with the photo at the right. */
 function Head({ e, menu, children }: { e: ThingHead; menu?: ReactNode; /** What you can do with it. */ children: ReactNode }) {
