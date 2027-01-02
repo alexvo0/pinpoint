@@ -177,7 +177,9 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 
 /* A computer: a white sheet beside the left column (src/components/side.tsx), with soft grey cards on it. Without that column, such as a shared list for who has no account, the page stands alone. */
 @media (min-width: 1000px) {
-  body:has([data-side]) { background: var(--canvas) fixed; }
+  body:has([data-side]) { --left: 76px; background: var(--canvas) fixed; }
+  /* What floats stands in the middle of the sheet, not of the window. */
+  body:has([data-side]) .mid { left: calc(var(--left) + 16px); right: 16px; }
   [data-side] ~ [data-sheet], [data-ahead] [data-sheet] { --card: var(--fill); --bg: var(--main); background: var(--main); }
   [data-side] ~ [data-sheet] { margin: 10px 10px 10px 0; border-radius: 24px; min-height: calc(100dvh - 20px); }
   [data-sheet] :is([role="menu"], input, textarea, select) { --card: var(--c0); }
@@ -191,6 +193,9 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   li[data-id]:has(+ li[data-unfolded]) { border-radius: 18px 18px 0 0; }
   li[data-unfolded] { border-radius: 0 0 18px 18px; }
 }
+
+@media (min-width: 1240px) { body:has([data-side]) { --left: 248px; } }
+@media (min-width: 1700px) { body:has([data-side]) { --left: 276px; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

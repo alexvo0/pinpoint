@@ -115,7 +115,7 @@ export function KeepBar({ list }: { list: OpenInfo }) {
 }
 /** Stays at the bottom of a visual list: how far you are, and the one button. */
 export const GlassBar = ({ count, tabs, children }: { count: ReactNode; /** The tabs of the app stand below it. */ tabs: boolean; children: ReactNode }) => (
-  <div className={`glass fixed inset-x-3 z-30 mx-auto flex min-h-15 max-w-md items-center gap-3 rounded-full py-1.5 pl-5 pr-1.5 ${tabs ? `${OVER_TABS} desk:bottom-6` : AT_BOTTOM}`}>{count}{children}</div>
+  <div className={`glass mid fixed inset-x-3 z-30 mx-auto flex min-h-15 max-w-md items-center gap-3 rounded-full py-1.5 pl-5 pr-1.5 ${tabs ? `${OVER_TABS} desk:bottom-6` : AT_BOTTOM}`}>{count}{children}</div>
 );
 
 const partKeyOf = (list: OpenInfo) => (list.ours?.ask ? [list.id, list.ours.ask.part, list.ours.ask.fact].join("|") : null);

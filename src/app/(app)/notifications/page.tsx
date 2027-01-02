@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Notifications" };
 export default function NotificationsPage() {
   return (
     <main className="mx-auto max-w-2xl px-4 pt-5 desk:px-6">
-      <PageTop title="Notifications" back="/" label="Back to Home" />
+      <PageTop inMenu title="Notifications" back="/" label="Back to Home" />
       <Suspense fallback={<LastPage><LoadingRows rows={4} className="mt-5" /></LastPage>}><KeptPage><Content /></KeptPage></Suspense>
     </main>
   );

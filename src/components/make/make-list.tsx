@@ -299,7 +299,7 @@ function Form({ options, start: first, source = null, at, draft, again }: Props 
     </div>
     <div className="desk:sticky desk:top-6 desk:mt-12"><Beside /></div>
     {!pasting && (
-      <div className="glass fixed inset-x-4 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-[640px] items-center gap-1 rounded-full p-1.5">
+      <div className="glass mid fixed inset-x-4 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-[640px] items-center gap-1 rounded-full p-1.5">
         <button type="button" onClick={() => setWho(true)} aria-label={`Who sees it: ${seen}`} className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold"><Seen size={18} aria-hidden />{seen}<CaretDown size={13} aria-hidden /></button>
         <button type="button" onClick={save} disabled={pending || !name.trim()} className="btn min-h-12 flex-1 rounded-full! disabled:opacity-50">{pending ? "Making your list" : "Make the list"}</button>
       </div>

@@ -41,7 +41,7 @@ const Cross = ({ onClick }: { onClick: () => void }) => <button type="button" on
 export function FollowBar({ list, onDone, onNo }: { list: { id: string; name: string; part?: string | null; count: string }; onDone: () => void; onNo: () => void }) {
   const { busy, follow, sheet } = useFollow(list, onDone);
   return (
-    <section data-follow-ask aria-label={`Follow ${list.name}?`} className={`fixed inset-x-4 z-30 mx-auto max-w-sm rounded-[30px] bg-tint shadow-xl ${OVER_TABS} desk:bottom-6`}>
+    <section data-follow-ask aria-label={`Follow ${list.name}?`} className={`mid fixed inset-x-4 z-30 mx-auto max-w-sm rounded-[30px] bg-tint shadow-xl ${OVER_TABS} desk:bottom-6`}>
       <div className="flex min-h-15 items-center gap-1 py-1.5 pl-5 pr-1.5">
         <p className="min-w-0 flex-1 leading-tight"><b className="block font-semibold [overflow-wrap:anywhere]">{list.name}</b><span role="status" className="text-sm text-mut">{list.count}</span></p>
         <Cross onClick={onNo} />

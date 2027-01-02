@@ -27,7 +27,7 @@ const AROUND_KM = 40;
 export default function LaterPage({ searchParams }: PageProps<"/later">) {
   return (
     <main className="mx-auto max-w-[1180px] px-4 pt-5 desk:px-6">
-      <PageTop title="For later" back="/me" label="Back to your profile" />
+      <PageTop inMenu title="For later" back="/me" label="Back to your profile" />
       <Suspense fallback={<LastPage><LoadingRows rows={4} className="mt-4" /></LastPage>}>
         <KeptPage><LaterContent searchParams={searchParams} /></KeptPage>
       </Suspense>
