@@ -1,7 +1,7 @@
 import type { Counts, HomeList } from "@/lib/data";
 import type { ListLook } from "@/lib/categories";
 import type { MadeCount } from "@/lib/made";
-import { groupByTheme, THEMES_FROM, type HomeLayout, type HomeTheme } from "@/lib/home-themes";
+import { groupByTheme, themesAs, type HomeLayout, type HomeTheme } from "@/lib/home-themes";
 import { followedName, listHref } from "@/lib/list-parts";
 import { isFinished } from "@/lib/total";
 
@@ -11,7 +11,7 @@ export type SideRow = { id: string; name: string; href: string; categoryKey: str
 /** Your lists as Home has them: by theme, what is finished at the end, and nothing that is off Home. */
 export function sideRows(all: HomeList[], themes: HomeTheme[], layout: HomeLayout, counts: Counts): SideRow[] {
   const lists = all.filter((l) => l.onHome);
-  const inThemes = layout.themes === "none" || (layout.themes === null && lists.length >= THEMES_FROM) ? lists : groupByTheme(lists, themes).flatMap((g) => lists.filter((l) => g.ids.includes(l.id)));
+  const inThemes = themesAs(layout) === "none" ? lists : groupByTheme(lists, themes).flatMap((g) => lists.filter((l) => g.ids.includes(l.id)));
   const over = (l: HomeList) => { const c = counts.get(l.id); return !!c && isFinished(c, l.rule); };
   return [...inThemes.filter((l) => !over(l)), ...inThemes.filter(over)].map((l) => ({
     id: l.id, name: followedName(l.name, l.parts), href: listHref(l.slug, l.parts?.length === 1 ? l.parts[0] : null), categoryKey: l.categoryKey, look: l.look, done: counts.get(l.id)?.done ?? 0,

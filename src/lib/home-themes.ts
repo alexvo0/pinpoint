@@ -3,7 +3,7 @@ export type HomeTheme = { id: number; key: string; name: string; shown: boolean 
 /** How themes show on Home, chosen under Arrange. Not chosen (null): without headings, because the pills above them, and on a phone the menu of the title, do that already (Alex, 2 Jan 2027). `open`: the folded themes that are open, by key ("" is Other lists). */
 export type ThemesAs = "headings" | "folded" | "none";
 export type HomeLayout = { themes: ThemesAs | null; open: string[] };
-/** From how many lists on Home the themes stand above them. Fewer fit on a screen, and the colour of the icons groups them. */
+/** From how many lists on Home somebody can choose a theme above them. Fewer fit on a screen. */
 export const THEMES_FROM = 9;
 export const themesAs = (layout: HomeLayout): ThemesAs => layout.themes ?? "none";
 type Listed = { id: string; themes: number[] };

@@ -26,3 +26,17 @@ create function public.my_made_count() returns jsonb language sql stable securit
 $$;
 revoke execute on function public.my_made_lists(), public.my_made_count() from public, anon;
 grant execute on function public.my_made_lists(), public.my_made_count() to authenticated;
+
+-- Health counts the questions of Home and of the page with your own lists where they belong.
+create or replace function public.health_area(p_what text) returns text
+language sql immutable set search_path = '' as $$
+  select case
+    when p_what like 'admin\_%' or p_what like 'page:/admin%' or p_what = 'is_admin' then 'admin'
+    when p_what like '%search%' then 'search'
+    when p_what like 'explore%' or p_what in ('lists_near', 'city_near', 'friends_newest', 'part_follower_counts', 'page:/explore') then 'explore'
+    when p_what like 'my\_home%' or p_what like 'my\_followed%' or p_what in ('my_lists_reached', 'my_list_lines', 'my_log_things', 'my_this_day', 'my_been', 'my_made_count', 'page:/', 'page:/home') then 'home'
+    when p_what like 'my\_list\_%' or p_what like 'list\_%' or p_what in ('my_long_list_page', 'my_part_pills', 'my_ticked_points', 'my_type_ticks', 'my_chosen_parts', 'my_moments', 'my_made_lists', 'page:/made')
+      or p_what like 'page:/l/%' then 'list'
+    when p_what like 'thing\_%' or p_what in ('entity_images', 'my_through', 'my_linked') or p_what like 'page:/e/%' then 'thing'
+    else 'rest' end;
+$$;
