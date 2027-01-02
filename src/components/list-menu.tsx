@@ -12,6 +12,7 @@ import { OwnSettings, type Hidden, type Settings } from "@/components/follow-but
 import { followList } from "@/components/way-sheet";
 import { ListAbout, type About } from "@/components/list-about";
 import { SuggestPanel } from "@/components/make/suggest-to";
+import { useRemoveTicks } from "@/components/remove-ticks";
 import { ShareOwn } from "@/components/make/share-own";
 import { MoreMenu } from "@/components/more-menu";
 import { SuggestEdit } from "@/components/suggest-edit";
@@ -24,9 +25,9 @@ import { sharePath } from "@/lib/share";
 
 const dayMonth = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
 /** The three dots on a list. The maker edits where others suggest an edit. `left`: its maker took it back, so nobody can change or share it. */
-export function ListMenu({ listId, name, category, mark, about, mine, adds, settings, hides = null, onlyMe, left, guest, signedIn, parts, part, partName, fact, typeId, copyable, share }: {
+export function ListMenu({ listId, name, category, mark, about, mine, adds, settings, hides = null, onlyMe, left, guest, signedIn, parts, part, partName, fact, typeId, copyable, share, ticks = null }: {
   listId: string; name: string; /** What it is a list of. */ category: string | null; /** What Share sends: this list, or the part that stands here as one. */ share: { path: string; name: string; /** Not a part of it. */ whole?: boolean }; mark: Mark | null; about: About; mine: boolean; /** Somebody else’s, and you may put things on it. */ adds: boolean; onlyMe: boolean; left: boolean; /** Private, and shared with you by link. */ guest: boolean; signedIn: boolean;
-  /** Your own list: how you follow it. */ settings: Settings | null; /** You did something on it without following it whole: whether you hid that. Null: nothing to choose here. */ hides?: Hidden; /** Parts of it can be followed. */ parts: boolean; /** The part on screen. */ part: string | null; partName: string | null; /** The type on screen: its number, and how the address says it ("setting:indoor"). */ typeId: string | null; fact: string | null; copyable: boolean;
+  /** Your own list: how you follow it. */ settings: Settings | null; /** You did something on it without following it whole: whether you hid that. Null: nothing to choose here. */ hides?: Hidden; /** Parts of it can be followed. */ parts: boolean; /** The part on screen. */ part: string | null; partName: string | null; /** The type on screen: its number, and how the address says it ("setting:indoor"). */ typeId: string | null; fact: string | null; copyable: boolean; /** What "Remove all my logs" is about: the list, or the part that stands here as one. Null: not here. */ ticks?: { some: boolean; part: string | null; fact: string | null } | null;
 }) {
   const router = useRouter();
   const path = usePathname();
@@ -39,7 +40,11 @@ export function ListMenu({ listId, name, category, mark, about, mine, adds, sett
   const [pending, start] = useTransition();
   // What was merged into it, up to thirty days ago. Only asked when somebody opens the menu.
   const [merged, setMerged] = useState<MergedInto[]>([]);
-  const look = () => { if (signedIn && !left && !guest) void mergedInto(listId).then(setMerged, () => {}); };
+  const remove = useRemoveTicks({ listId, name: share.name, category, part: ticks?.part ?? null, fact: ticks?.fact ?? null, some: !!ticks?.some });
+  const look = () => {
+    if (ticks) remove.look();
+    if (signedIn && !left && !guest) void mergedInto(listId).then(setMerged, () => {});
+  };
   const back = (m: MergedInto) => start(async () => {
     const r = await undoMerge(m.id, false).catch(() => ({ ok: false as const, error: "No connection. Try again." }));
     if (!r.ok) return showToast({ title: "That didn\u2019t work", line: r.error });
@@ -84,7 +89,9 @@ export function ListMenu({ listId, name, category, mark, about, mine, adds, sett
         // Left out when a list of facts has nothing to say about itself.
         ...(mark || about.by.kind !== "pinpoint" || about.line || about.source || about.data ? [{ label: "About this list", icon: <SealCheck size={21} />, onSelect: () => who.current?.showModal() }] : []),
         ...(byPerson ? [{ label: "Report this list", icon: <Flag size={21} />, onSelect: () => report.current?.showModal() }] : []),
+        ...(ticks ? remove.items : []),
       ]} />
+      {remove.sheet}
       {ask && <FollowSheet listId={listId} name={name} choices={ask} onClose={() => setAsk(null)} />}
       {shareOwn && <ShareOwn listId={listId} name={name} path={share.path} onClose={() => setShareOwn(false)} />}
       {home && settings && <OwnSettings listId={listId} {...settings} onClose={() => setHome(false)} />}

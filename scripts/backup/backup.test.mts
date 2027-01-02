@@ -255,3 +255,19 @@ test("the photos of a list that was merged stay a month, and one without its cop
   assert.deepEqual([photo(1), photo(1, "small-"), photo(2), photo(2, "small-")].map((p) => store.files.has(`list-photos/${p}`)), [false, false, true, true]);
   assert.equal((await db.query("select count(*)::int as n from public.list_merges where saved is null")).rows[0].n, 1);
 });
+
+test("the photos of ticks taken off a whole list stay a month, and one that came back stays", options, async () => {
+  const store = memoryStore(), night = (day: number) => nightly(db, store, new Date(Date.UTC(2026, 0, day, 2, 23)));
+  await db.query("delete from storage.objects");
+  const at = (n: number) => `${ANNA}/off-${n}.webp`, theirs = "00000000-0000-0000-0000-0000000000ff/x.webp";
+  for (const f of [at(1), at(2), theirs]) await store.upload(`log-photos/${f}`, Buffer.from("a photo"));
+  const { rows: [l] } = await db.query("insert into public.logs (user_id, entity_id, status) select $1, min(id), 'logged' from public.entities returning id", [ANNA]);
+  await db.query("insert into public.log_photos (log_id, storage_path) values ($1, $2)", [l.id, at(2)]);
+  await db.query("insert into public.removed_ticks (id, user_id, things, saved, removed_at) values (gen_random_uuid(), $1, 1, $2, '2026-01-01T12:00:00Z')",
+    [ANNA, JSON.stringify({ photos: [at(1), at(2), theirs].map((f) => ({ storage_path: f })), way_photos: [] })]);
+  await night(30);
+  assert.ok(store.files.has(`log-photos/${at(1)}`));
+  await night(33);
+  assert.deepEqual([at(1), at(2), theirs].map((f) => store.files.has(`log-photos/${f}`)), [false, true, true]);
+  assert.equal((await db.query("select count(*)::int as n from public.removed_ticks")).rows[0].n, 0);
+});
